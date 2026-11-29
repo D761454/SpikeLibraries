@@ -53,11 +53,10 @@ File Summary:
 #include "spike/stl_aliases.h"
 #include "spike/error.hpp"
 
+#include "spike/assetimp/aicollection.h"
+
 namespace assimp {
 	class BaseImporter;
-
-	/*return type for an imported asset file*/
-	struct Collection;
 
 	/// <summary>
 	/// Importer object used for importing assets, claiming ownership of an imported scene
