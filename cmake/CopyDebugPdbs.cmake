@@ -1,0 +1,25 @@
+if(NOT IS_DEBUG)
+  return()
+endif()
+
+if(NOT DEFINED DEST_DIR OR "${DEST_DIR}" STREQUAL "")
+  message(FATAL_ERROR "CopyDepPdbs.cmake requires -DDEST_DIR=<path>")
+endif()
+
+file(MAKE_DIRECTORY "${DEST_DIR}")
+
+if(NOT DEFINED DEP_DIRS OR "${DEP_DIRS}" STREQUAL "")
+  return()
+endif()
+
+foreach(_dir IN LISTS DEP_DIRS)
+  if(_dir AND EXISTS "${_dir}")
+    file(GLOB_RECURSE _pdbs "${_dir}/*.pdb")
+    foreach(_pdb IN LISTS _pdbs)
+      get_filename_component(_pdb_name "${_pdb}" NAME)
+      if(NOT _pdb_name MATCHES "^vc[0-9]+\\.pdb$")
+        file(COPY_FILE "${_pdb}" "${DEST_DIR}/${_pdb_name}" ONLY_IF_DIFFERENT)
+      endif()
+    endforeach()
+  endif()
+endforeach()
