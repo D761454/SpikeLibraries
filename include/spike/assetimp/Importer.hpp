@@ -83,7 +83,6 @@ namespace assimp {
 		const errlib::Error& GetLastError() const noexcept { return lastError; }
 
 		/// <summary>Retrieves the last imported asset collection.</summary>
-		const Collection* GetCollection();
 		const Collection* GetCollection() const noexcept;
 
 		/// <summary>

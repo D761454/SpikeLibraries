@@ -102,10 +102,6 @@ const assimp::Collection* assimp::Importer::ReadFile(const string& path, u32 ppS
 	return nullptr;
 }
 
-const assimp::Collection* assimp::Importer::GetCollection() {
-	return scene;
-}
-
 const assimp::Collection* assimp::Importer::GetCollection() const noexcept {
 	return scene;
 }
