@@ -63,10 +63,12 @@ include(FetchContent)
 # Zstd: Disable CLI binaries and shared library targets
 set(ZSTD_BUILD_PROGRAMS OFF CACHE BOOL "" FORCE)
 set(ZSTD_BUILD_SHARED OFF CACHE BOOL "" FORCE)
+set(ZSTD_BUILD_TESTS OFF CACHE BOOL "" FORCE)
 
 # Zlib
 set(ZLIB_BUILD_SHARED OFF CACHE BOOL "" FORCE)
 set(ZLIB_BUILD_TESTING OFF CACHE BOOL "" FORCE)
+set(ZLIB_BUILD_EXAMPLES OFF CACHE BOOL "" FORCE)
 
 # JsonCpp: Turn off internal unit tests
 set(JSONCPP_WITH_TESTS OFF CACHE BOOL "" FORCE)
@@ -101,8 +103,6 @@ FetchContent_Declare(
     GIT_REPOSITORY https://github.com/open-source-parsers/jsoncpp.git
     GIT_TAG        1.9.8
 )
-set(JSONCPP_WITH_TESTS OFF CACHE BOOL "" FORCE)
-set(JSONCPP_WITH_POST_BUILD_UNITTEST OFF CACHE BOOL "" FORCE)
 FetchContent_MakeAvailable(jsoncpp)
 
 FetchContent_Declare(
@@ -110,7 +110,6 @@ FetchContent_Declare(
     GIT_REPOSITORY https://github.com/jbeder/yaml-cpp.git
     GIT_TAG        yaml-cpp-0.9.0
 )
-set(YAML_CPP_BUILD_TESTS OFF CACHE BOOL "" FORCE)
 FetchContent_MakeAvailable(yaml-cpp)
 
 set_target_properties(zlibstatic libzstd_static jsoncpp_static yaml-cpp PROPERTIES
@@ -118,9 +117,11 @@ set_target_properties(zlibstatic libzstd_static jsoncpp_static yaml-cpp PROPERTI
 )
 
 # Define unified output directories at the root workspace level
-set(CMAKE_RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin/$<CONFIG>")
-set(CMAKE_LIBRARY_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin/$<CONFIG>")
-set(CMAKE_ARCHIVE_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin/$<CONFIG>")
+set(STAGED_BIN_DIR "${CMAKE_BINARY_DIR}/bin/$<CONFIG>" CACHE PATH "Staged binary output directory" FORCE)
+
+set(CMAKE_RUNTIME_OUTPUT_DIRECTORY "${STAGED_BIN_DIR}")
+set(CMAKE_LIBRARY_OUTPUT_DIRECTORY "${STAGED_BIN_DIR}")
+set(CMAKE_ARCHIVE_OUTPUT_DIRECTORY "${STAGED_BIN_DIR}")
 
 if(SPIKE_LIBRARIES_BUILD_ALL_LIBRARIES)
     # Every immediate directory in include/spike is treated as a component.
