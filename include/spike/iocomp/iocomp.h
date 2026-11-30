@@ -51,12 +51,12 @@ File Summary:
 #include <memory>
 #include <string>
 #include <type_traits>
+#include <vector>
+#include <ios>
 
 #include "spike/def_aliases.h"
-#include "spike/stl_aliases.h"
 #include "spike/podio.hpp"
 #include "spike/nivector.h"
-#include <ios>
 
 namespace iocomp {
 	enum CompressionMethod_ : u32 {

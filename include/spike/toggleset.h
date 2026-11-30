@@ -41,6 +41,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include <stdexcept>
 #include <string_view>
 #include <vector>
+#include <span>
 
 /*
 ----------------------------------------------------------------------
@@ -55,24 +56,24 @@ File Summary:
 
 struct toggle_set {
 private:
-	const std::vector<std::string_view>* _strArr;
+	std::vector<std::string_view> _strArr;
 	std::uint64_t _data;
 
 public:
 	static constexpr std::size_t capacity = 64;
 
 	toggle_set() noexcept
-		: _strArr(nullptr), _data(0) {
+		: _strArr(), _data(0) {
 	}
 
-	explicit toggle_set(const std::vector<std::string_view>& strArr) : _strArr(&strArr), _data(0) {
+	explicit toggle_set(std::span<const std::string_view> strArr) : _strArr(strArr.begin(), strArr.end()), _data(0) {
 		if (strArr.size() > capacity) {
 			throw std::length_error("A toggle_set supports at most 64 flags");
 		}
 	}
 
 	bool set(std::uint32_t index) noexcept {
-		if (index >= capacity || (_strArr != nullptr && index >= _strArr->size())) {
+		if (index >= capacity || index >= _strArr.size()) {
 			return false;
 		}
 
@@ -81,12 +82,8 @@ public:
 	}
 
 	bool set(std::string_view key) noexcept {
-		if (_strArr == nullptr) {
-			return false;
-		}
-
-		for (std::size_t i = 0; i < _strArr->size() && i < capacity; ++i) {
-			if ((*_strArr)[i] == key) {
+		for (std::size_t i = 0; i < _strArr.size() && i < capacity; ++i) {
+			if (_strArr[i] == key) {
 				_data = std::uint64_t{1} << i;
 				return true;
 			}
@@ -96,7 +93,7 @@ public:
 	}
 
 	[[nodiscard]] bool get(std::uint32_t index) const noexcept {
-		if (index >= capacity || (_strArr != nullptr && index >= _strArr->size())) {
+		if (index >= capacity || index >= _strArr.size()) {
 			return false;
 		}
 
@@ -104,12 +101,8 @@ public:
 	}
 
 	[[nodiscard]] bool get(std::string_view key) const noexcept {
-		if (_strArr == nullptr) {
-			return false;
-		}
-
-		for (std::size_t i = 0; i < _strArr->size() && i < capacity; ++i) {
-			if ((*_strArr)[i] == key) {
+		for (std::size_t i = 0; i < _strArr.size() && i < capacity; ++i) {
+			if (_strArr[i] == key) {
 				return (_data & (std::uint64_t{1} << i)) != 0;
 			}
 		}
@@ -122,7 +115,7 @@ public:
 	}
 
 	[[nodiscard]] std::size_t size() const noexcept {
-		return _strArr == nullptr ? 0 : _strArr->size();
+		return _strArr.size();
 	}
 };
 

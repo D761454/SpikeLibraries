@@ -2,6 +2,7 @@
 #define __SPIKE_HASHES_H
 
 #include <cstdint>
+#include <span>
 
 /*
 ----------------------------------------------------------------------
@@ -26,11 +27,11 @@ namespace hash {
 	/// <param name="data">pointer to the buffer to hash</param>
 	/// <param name="len">length of the buffer</param>
 	/// <returns>hash value corresponding to the buffer</returns>
-	[[nodiscard]] uint32_t fnv1a32(const char* data, size_t len) noexcept {
+	[[nodiscard]] uint32_t fnv1a32(std::span<const char> arr) noexcept {
 		uint32_t hash = k32fnvOffset;
-		const uint8_t* ptr = reinterpret_cast<const uint8_t*>(data);
+		const uint8_t* ptr = reinterpret_cast<const uint8_t*>(arr.data());
 
-		for (size_t i = 0; i < len; i++) {
+		for (size_t i = 0; i < arr.size(); i++) {
 			hash ^= static_cast<uint32_t>(ptr[i]);
 			hash *= k32fnvPrime;
 		}
@@ -54,10 +55,10 @@ namespace hash {
 	/// <param name="data">pointer to the buffer to hash</param>
 	/// <param name="len">length of the buffer</param>
 	/// <returns>hash value corresponding to the buffer</returns>
-	[[nodiscard]] uint64_t fnv1a64(const char* data, size_t len) noexcept {
+	[[nodiscard]] uint64_t fnv1a64(std::span<const char> arr) noexcept {
 		uint64_t hash = k64fnvOffset;
-		const uint8_t* ptr = reinterpret_cast<const uint8_t*>(data);
-		for (size_t i = 0; i < len; i++) {
+		const uint8_t* ptr = reinterpret_cast<const uint8_t*>(arr.data());
+		for (size_t i = 0; i < arr.size(); i++) {
 			hash ^= static_cast<uint64_t>(ptr[i]);
 			hash *= k64fnvPrime;
 		}

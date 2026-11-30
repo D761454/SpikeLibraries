@@ -87,26 +87,26 @@ namespace errlib {
 	constexpr std::string_view to_string_view(ErrorCode_ ec) noexcept {
 		switch (ec) {
 
-		case ErrorCode_success: return "success";
-		case ErrorCode_invalidArgument: return "invalid argument";
-		case ErrorCode_notFound: return "not found";
-		case ErrorCode_IOerror: return "I/O error";
-		case ErrorCode_outOfMemory: return "out of memory";
-		case ErrorCode_alreadyExists: return "already exists";
-		case ErrorCode_outOfBounds: return "out of bounds";
-		case ErrorCode_magicMismatch: return "magic value mismatch";
-		case ErrorCode_versionMismatch: return "version value mismatch";
-		case ErrorCode_failedCompression: return "failed compression";
-		case ErrorCode_failedDecompression: return "failed decompression";
-		case ErrorCode_invalidCRC32: return "invalid CRC32";
-		case ErrorCode_invalidAsset: return "invalid asset";
-		case ErrorCode_missingFile: return "missing file";
-		case ErrorCode_IDmismatch: return "id mismatch";
-		case ErrorCode_missingAsset: return "missing asset";
-		case ErrorCode_attemptingUseOfNullptr: return "attempting to use a nullptr";
-		case ErrorCode_memoryCorruption: return "memory corruption";
-		case ErrorCode_emptyContainer: return "attempted use of an empty container";
-		case ErrorCode_unknown: return "unknown error";
+		case ErrorCode_success: return "EC0: success";
+		case ErrorCode_invalidArgument: return "EC1: invalid argument";
+		case ErrorCode_notFound: return "EC2: not found";
+		case ErrorCode_IOerror: return "EC3: I/O error";
+		case ErrorCode_outOfMemory: return "EC4: out of memory";
+		case ErrorCode_alreadyExists: return "EC5: already exists";
+		case ErrorCode_outOfBounds: return "EC6: out of bounds";
+		case ErrorCode_magicMismatch: return "EC7: magic value mismatch";
+		case ErrorCode_versionMismatch: return "EC8: version value mismatch";
+		case ErrorCode_failedCompression: return "EC9: failed compression";
+		case ErrorCode_failedDecompression: return "EC10: failed decompression";
+		case ErrorCode_invalidCRC32: return "EC11: invalid CRC32";
+		case ErrorCode_invalidAsset: return "EC12: invalid asset";
+		case ErrorCode_missingFile: return "EC13: missing file";
+		case ErrorCode_IDmismatch: return "EC14: id mismatch";
+		case ErrorCode_missingAsset: return "EC15: missing asset";
+		case ErrorCode_attemptingUseOfNullptr: return "EC16: attempting to use a nullptr";
+		case ErrorCode_memoryCorruption: return "EC17: memory corruption";
+		case ErrorCode_emptyContainer: return "EC18: attempted use of an empty container";
+		case ErrorCode_unknown: return "EC65535: unknown error";
 		default: return "Invalid Error Code!";
 		}
 	}
