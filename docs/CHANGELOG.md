@@ -8,7 +8,7 @@ Please refer to the [Wiki](https://github.com/D761454/SpikeLibraries/wiki) for d
 
 This is the final stable library isolation related rleease. Within this update, the asset importer library has been both isolated
 and improved with better error handling and support for more of the import flags. Equally, index buffer optimisation has been
-implemented, reducing the memory footprint per mesh.
+implemented, reducing the memory footprint per mesh on gltf and fbx imports (obj had this first).
 
 Ontop of this, many file related methods have had improvements to their handling, that being they no longer return false on eof, and throw on 
 errors in read/write appropriately.
