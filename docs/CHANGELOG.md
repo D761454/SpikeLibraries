@@ -1,17 +1,19 @@
-## SpikeLibraries v1.0.0
+## SpikeLibraries v1.2.2
 
 Reading this change-log is the recommended way to keep up to date with each libraries capabilities alongside the addition of any new libraries.
 
 Please refer to the [Wiki](https://github.com/D761454/SpikeLibraries/wiki) for details on using each library within your projects.
 
-## Spike Libraries v1.2.1
+## Changes in v1.2.2 (since [v1.2.1](https://github.com/D761454/SpikeLibraries/releases/v1.2.1))
 
-This is a quick change ot make using my libraries far easier. This being that external includes to other libraries will have their 
-binaries included within the bin folder.
+This is the final stable library isolation related rleease. Within this update, the asset importer library has been both isolated
+and improved with better error handling and support for more of the import flags.
 
-This extends to debug data files for debug builds.
+Ontop of this, many file related methods have had improvements to their handling, that being they no longer return false on eof, and throw on 
+errors in read/write appropriately.
 
-However, the pre-built binaries for releases only contain release build binaries.
+Finally, the libraries have been improved through the use of spans, reducing duplicated methods and providing more flexibility on integration
+with users code.
 
 ## Binaries Info
 
@@ -21,4 +23,4 @@ If you need the fbx importer, you can download the [fbx sdks](https://aps.autode
 FBXSDK_ROOT environment variable pointing to the sdks directory. Doing so will allow cmake to locate the sdks and generate the 
 asset importer project with the working fbx importer.
 
-**Full Changelog**: https://github.com/D761454/SpikeLibraries/commits/v1.2.1
+**Full Changelog**: https://github.com/D761454/SpikeLibraries/commits/v1.2.2
