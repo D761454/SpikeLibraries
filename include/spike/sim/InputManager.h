@@ -52,11 +52,18 @@ namespace sim {
 		umap<string, InputAction> _mappings;
 
 	public:
-        void UpdateState() {
+        void Update() {
             for (auto& [name, record] : _mappings) {
+                if (!record.enabled) {
+                    record.state.down = false;
+                    record.state.pressed = false;
+                    record.state.released = false;
+                    continue;
+                }
+
                 bool activeNow = false;
                 for (const auto& binding : record.keys) {
-                    if (_rawInputs.find(binding.key) != _rawInputs.end()) {
+                    if (_rawInputs.find(binding) != _rawInputs.end()) {
                         activeNow = true;
                         break;
                     }
@@ -85,10 +92,10 @@ namespace sim {
             }
         }
 
-        void BindAction(const string& actionName, InputDevice_ device, i32 code, InputState_ state) {
+        void BindAction(const string& actionName, InputDevice_ device, i32 code) {
             CreateAction(actionName);
             auto& bindings = _mappings[actionName].keys;
-            InputBinding binding{ device, code, state };
+            KeyInput binding{ device, code };
             if (std::find(bindings.begin(), bindings.end(), binding) == bindings.end()) {
                 bindings.push_back(binding);
             }
@@ -98,7 +105,7 @@ namespace sim {
             auto it = _mappings.find(actionName);
             if (it == _mappings.end()) return;
             auto& bindings = it->second.keys;
-            bindings.erase(std::remove(bindings.begin(), bindings.end(), InputBinding{ device, code }), bindings.end());
+            bindings.erase(std::remove(bindings.begin(), bindings.end(), KeyInput{ device, code }), bindings.end());
         }
 
         bool IsPressed(const string& actionName) const {

@@ -55,17 +55,8 @@ namespace sim {
 		bool released = false;
 	};
 
-	struct ActionMapping {
-		KeyInput key;
-		Trigger_ triggerState;
-
-		bool operator==(const ActionMapping& other) const noexcept {
-			return key == other.key;
-		}
-	};
-
 	struct InputAction {
-		std::vector<ActionMapping> keys;
+		std::vector<KeyInput> keys;
 		ActionState state;
 		bool enabled = true;
 	};

@@ -47,6 +47,10 @@ namespace sim {
 		InputDevice_controller = 2
 	};
 
+	enum InputCodes : i32 {
+
+	};
+
 	struct KeyInput {
 		InputDevice_ device;
 		i32 code;
