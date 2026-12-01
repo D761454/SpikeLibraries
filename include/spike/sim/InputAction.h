@@ -38,7 +38,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 #include <vector>
 
-#include "spike/def_aliases.h"
+#include <spike/def_aliases.h>
 
 #include "spike/sim/KeyInput.h"
 

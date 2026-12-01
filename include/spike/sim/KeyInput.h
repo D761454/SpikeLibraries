@@ -38,7 +38,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 #include <type_traits>
 
-#include "spike/def_aliases.h"
+#include <spike/def_aliases.h>
 
 namespace sim {
 	enum InputDevice_ : i32 {

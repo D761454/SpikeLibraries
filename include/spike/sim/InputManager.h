@@ -41,7 +41,8 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include <string>
 
 #include <spike/def_aliases.h>
-#include "spike/stl_aliases.h"
+#include <spike/stl_aliases.h>
+#include <spike/hashes.h>
 
 #include "spike/sim/KeyInput.h"
 #include "spike/sim/InputAction.h"

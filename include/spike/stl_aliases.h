@@ -31,7 +31,7 @@ using string_view = std::string_view;
 template<typename Key, typename Hash = std::hash<Key>>
 using uset = std::unordered_set<Key, Hash>;
 
-template<typename Key, typename T, typename Hash = std::hash<T>>
+template<typename Key, typename T, typename Hash = std::hash<Key>>
 using umap = std::unordered_map<Key, T, Hash>;
 
 #endif
