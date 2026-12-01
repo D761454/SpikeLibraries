@@ -40,6 +40,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include <utility>
 
 #include <spike/def_aliases.h>
+#include <spike/stl_aliases.h>
 
 #include "spike/sim/KeyInput.h"
 
@@ -57,12 +58,14 @@ namespace sim {
 	};
 
 	struct ButtonInputAction {
+		string name;
 		std::vector<KeyInput> keys;
 		ActionState state;
 		bool enabled = true;
 	};
 
 	struct Axis1DInputAction {
+		string name;
 		std::vector<KeyInput> analogKeys;
 		std::vector<KeyInput> positiveKeys;
 		std::vector<KeyInput> negativeKeys;
@@ -78,6 +81,7 @@ namespace sim {
 			i32 xCode;
 			i32 yCode;
 		};
+		string name;
 		std::vector<AnalogStick> analogSticks;
 		std::vector<KeyInput> upKeys;
 		std::vector<KeyInput> downKeys;
