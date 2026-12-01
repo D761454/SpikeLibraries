@@ -37,6 +37,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #define __SPIKE_SIM_INPUT_ACTION_H
 
 #include <vector>
+#include <utility>
 
 #include <spike/def_aliases.h>
 
@@ -55,9 +56,35 @@ namespace sim {
 		bool released = false;
 	};
 
-	struct InputAction {
+	struct ButtonInputAction {
 		std::vector<KeyInput> keys;
 		ActionState state;
+		bool enabled = true;
+	};
+
+	struct Axis1DInputAction {
+		std::vector<KeyInput> analogKeys;
+		std::vector<KeyInput> positiveKeys;
+		std::vector<KeyInput> negativeKeys;
+		f32 deadZone = 0.15f;
+		f32 scale = 1.f;
+		f32 value = 0.f;
+		bool enabled = true;
+	};
+
+	struct Axis2DInputAction {
+		struct AnalogStick {
+			InputDevice_ device;
+			i32 xCode;
+			i32 yCode;
+		};
+		std::vector<AnalogStick> analogSticks;
+		std::vector<KeyInput> upKeys;
+		std::vector<KeyInput> downKeys;
+		std::vector<KeyInput> leftKeys;
+		std::vector<KeyInput> rightKeys;
+		f32 deadZone = 0.2f;
+		std::pair<f32, f32> value = { 0.f , 0.f };
 		bool enabled = true;
 	};
 }
