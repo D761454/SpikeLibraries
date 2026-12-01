@@ -7,7 +7,8 @@ Please refer to the [Wiki](https://github.com/D761454/SpikeLibraries/wiki) for d
 ## Changes in v1.2.2 (since [v1.2.1](https://github.com/D761454/SpikeLibraries/releases/v1.2.1))
 
 This is the final stable library isolation related rleease. Within this update, the asset importer library has been both isolated
-and improved with better error handling and support for more of the import flags.
+and improved with better error handling and support for more of the import flags. Equally, index buffer optimisation has been
+implemented, reducing the memory footprint per mesh.
 
 Ontop of this, many file related methods have had improvements to their handling, that being they no longer return false on eof, and throw on 
 errors in read/write appropriately.
