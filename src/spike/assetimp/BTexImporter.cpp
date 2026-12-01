@@ -61,31 +61,31 @@ namespace {
 	std::mutex imageDecodeMutex;
 }
 
-assimp::BTexImporter::BTexImporter() : BaseImporter(), sourcePath() {
+imp::BTexImporter::BTexImporter() : BaseImporter(), sourcePath() {
 	extensions = { ".png", ".jpg", ".jpeg", ".tga", ".bmp", ".hdr" };
 }
 
-assimp::BTexImporter::~BTexImporter() {}
+imp::BTexImporter::~BTexImporter() {}
 
-//void assimp::Texture::STBImageDeleter::operator()(u8* ptr) const {
+//void imp::Texture::STBImageDeleter::operator()(u8* ptr) const {
 //	stbi_image_free(ptr);
 //}
 //
-//void assimp::Texture::STBImageDeleter::operator()(f32* ptr) const {
+//void imp::Texture::STBImageDeleter::operator()(f32* ptr) const {
 //	stbi_image_free(ptr);
 //}
 
 template<>
-void assimp::STBImageDeleter<u8>::release(void* ptr) const {
+void imp::STBImageDeleter<u8>::release(void* ptr) const {
 	stbi_image_free(ptr);
 }
 
 template<>
-void assimp::STBImageDeleter<f32>::release(void* ptr) const {
+void imp::STBImageDeleter<f32>::release(void* ptr) const {
 	stbi_image_free(ptr);
 }
 
-errlib::Error assimp::BTexImporter::InternReadFile(const string& file, Collection* scene) {
+errlib::Error imp::BTexImporter::InternReadFile(const string& file, Collection* scene) {
 	std::lock_guard<std::mutex> imageDecodeLock(imageDecodeMutex);
 	const bool flipY = (ppFlags & PostProcessingFlags_flipTextureYOnImport) != 0;
 	stbi_set_flip_vertically_on_load(flipY ? 1 : 0);

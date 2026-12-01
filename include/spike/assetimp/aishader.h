@@ -109,7 +109,7 @@ void main() {
 #include "spike/def_aliases.h"
 #include "spike/stl_aliases.h"
 
-namespace assimp {
+namespace imp {
 	enum ShaderType_ : u32 {
 		ShaderType_vertex = 0,
 		ShaderType_geometry = 1,

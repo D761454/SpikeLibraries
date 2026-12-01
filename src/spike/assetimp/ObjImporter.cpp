@@ -98,11 +98,11 @@ namespace std {
 	};
 }
 
-assimp::ObjImporter::ObjImporter() : BaseImporter(), sourcePath() {
+imp::ObjImporter::ObjImporter() : BaseImporter(), sourcePath() {
 	extensions = { ".obj" };
 }
 
-assimp::ObjImporter::~ObjImporter() {}
+imp::ObjImporter::~ObjImporter() {}
 
 static bool parse_obj_index(const string& text, usize count, u32& index, bool optional) {
 	if (text.empty()) {
@@ -153,12 +153,12 @@ static bool parse_face(const std::vector<string>& verts, std::vector<ObjTuple>& 
 
 /*Generates raw data buffers and sub-mesh offsets (pre validation)*/
 static errlib::Error raw_import(const string& file,
-	std::vector<assimp::vector3>& positionBuffer,
-	std::vector<assimp::vector3>& normalBuffer,
-	std::vector<assimp::vector2>& uvBuffer,
-	std::vector<assimp::vector4>& tangentBuffer,
+	std::vector<imp::vector3>& positionBuffer,
+	std::vector<imp::vector3>& normalBuffer,
+	std::vector<imp::vector2>& uvBuffer,
+	std::vector<imp::vector4>& tangentBuffer,
 	std::vector<Poly>& faceBuffer,
-	assimp::Mesh& model)
+	imp::Mesh& model)
 {
 	std::ifstream fileStream;
 	fileStream.exceptions(std::ifstream::badbit);
@@ -172,7 +172,7 @@ static errlib::Error raw_import(const string& file,
 		tangentBuffer.reserve(100);
 		faceBuffer.reserve(100);
 
-		assimp::SubMesh sm;
+		imp::SubMesh sm;
 		auto finishSubMesh = [&]() {
 			if (model.subMeshes.size() > 0) {
 				const auto& last = model.subMeshes[model.subMeshes.size() - 1];
@@ -181,7 +181,7 @@ static errlib::Error raw_import(const string& file,
 			else sm.indexCount = static_cast<u32>(faceBuffer.size());
 
 			model.subMeshes.push_back(std::move(sm));
-			sm = assimp::SubMesh();
+			sm = imp::SubMesh();
 			sm.indexOffset = static_cast<u32>(faceBuffer.size());
 		};
 
@@ -199,19 +199,19 @@ static errlib::Error raw_import(const string& file,
 				f32 x = 0, y = 0, z = 0;
 				if (!(iss >> x >> y >> z) || !std::isfinite(x) || !std::isfinite(y) || !std::isfinite(z))
 					return errlib::Error::FromCode(errlib::ErrorCode_invalidAsset, "Invalid position record in " + file);
-				positionBuffer.emplace_back(assimp::vector3(x, y, z));
+				positionBuffer.emplace_back(imp::vector3(x, y, z));
 			}
 			else if (pref == "vn") {
 				f32 x = 0, y = 0, z = 0;
 				if (!(iss >> x >> y >> z) || !std::isfinite(x) || !std::isfinite(y) || !std::isfinite(z))
 					return errlib::Error::FromCode(errlib::ErrorCode_invalidAsset, "Invalid normal record in " + file);
-				normalBuffer.emplace_back(assimp::vector3(x, y, z));
+				normalBuffer.emplace_back(imp::vector3(x, y, z));
 			}
 			else if (pref == "vt") {
 				f32 u = 0, v = 0;
 				if (!(iss >> u >> v) || !std::isfinite(u) || !std::isfinite(v))
 					return errlib::Error::FromCode(errlib::ErrorCode_invalidAsset, "Invalid texture-coordinate record in " + file);
-				uvBuffer.emplace_back(assimp::vector2(u, v));
+				uvBuffer.emplace_back(imp::vector2(u, v));
 			}
 			else if (pref == "f") {
 				std::vector<string> face;
@@ -290,13 +290,13 @@ static void validate_faces(std::vector<Poly>& faces) {
 	}
 }
 
-static void generate_normals(std::vector<Poly>& faces, const std::vector<assimp::vector3>& positions, std::vector<assimp::vector3>& normals) {
+static void generate_normals(std::vector<Poly>& faces, const std::vector<imp::vector3>& positions, std::vector<imp::vector3>& normals) {
 	for (auto& face : faces) {
 		if (face.indices.size() < 3 || std::all_of(face.indices.begin(), face.indices.end(), [](const ObjTuple& vertex) { return vertex.normIdx != kMaxU32; })) continue;
-		const assimp::vector3& a = positions[face.indices[0].posIdx];
-		const assimp::vector3& b = positions[face.indices[1].posIdx];
-		const assimp::vector3& c = positions[face.indices[2].posIdx];
-		const assimp::vector3 normal = assimp::normalize(assimp::cross(b - a, c - a));
+		const imp::vector3& a = positions[face.indices[0].posIdx];
+		const imp::vector3& b = positions[face.indices[1].posIdx];
+		const imp::vector3& c = positions[face.indices[2].posIdx];
+		const imp::vector3 normal = imp::normalize(imp::cross(b - a, c - a));
 		const u32 normalIndex = static_cast<u32>(normals.size());
 		normals.push_back(normal);
 		for (auto& vertex : face.indices) {
@@ -305,19 +305,19 @@ static void generate_normals(std::vector<Poly>& faces, const std::vector<assimp:
 	}
 }
 
-static void generate_missing_uvs(std::vector<Poly>& faces, const std::vector<assimp::vector3>& positions, std::vector<assimp::vector2>& uvs) {
+static void generate_missing_uvs(std::vector<Poly>& faces, const std::vector<imp::vector3>& positions, std::vector<imp::vector2>& uvs) {
 	for (auto& face : faces) {
 		if (face.indices.size() < 3 || std::all_of(face.indices.begin(), face.indices.end(), [](const ObjTuple& vertex) { return vertex.tcIdx != kMaxU32; })) continue;
-		const assimp::vector3& a = positions[face.indices[0].posIdx];
-		const assimp::vector3& b = positions[face.indices[1].posIdx];
-		const assimp::vector3& c = positions[face.indices[2].posIdx];
-		const assimp::vector3 normal = assimp::cross(b - a, c - a);
+		const imp::vector3& a = positions[face.indices[0].posIdx];
+		const imp::vector3& b = positions[face.indices[1].posIdx];
+		const imp::vector3& c = positions[face.indices[2].posIdx];
+		const imp::vector3 normal = imp::cross(b - a, c - a);
 		const f32 absX = std::abs(normal.x), absY = std::abs(normal.y), absZ = std::abs(normal.z);
 		for (auto& vertex : face.indices) {
 			if (vertex.tcIdx != kMaxU32) continue;
-			const assimp::vector3& position = positions[vertex.posIdx];
-			const assimp::vector2 uv = absX >= absY && absX >= absZ ? assimp::vector2(position.y, position.z)
-				: absY >= absZ ? assimp::vector2(position.x, position.z) : assimp::vector2(position.x, position.y);
+			const imp::vector3& position = positions[vertex.posIdx];
+			const imp::vector2 uv = absX >= absY && absX >= absZ ? imp::vector2(position.y, position.z)
+				: absY >= absZ ? imp::vector2(position.x, position.z) : imp::vector2(position.x, position.y);
 			vertex.tcIdx = static_cast<u32>(uvs.size());
 			uvs.push_back(uv);
 		}
@@ -326,12 +326,12 @@ static void generate_missing_uvs(std::vector<Poly>& faces, const std::vector<ass
 
 template<typename T, typename U>
 void generate_buffer(
-	std::vector<assimp::vector3>& positionBuffer,
-	std::vector<assimp::vector3>& normalBuffer,
-	std::vector<assimp::vector2>& uvBuffer,
-	std::vector<assimp::vector4>& tangentBuffer,
+	std::vector<imp::vector3>& positionBuffer,
+	std::vector<imp::vector3>& normalBuffer,
+	std::vector<imp::vector2>& uvBuffer,
+	std::vector<imp::vector4>& tangentBuffer,
 	std::vector<Poly>& faceBuffer,
-	assimp::Mesh& model, std::vector<T>& vertexBuffer, std::vector<U>& indexBuffer)
+	imp::Mesh& model, std::vector<T>& vertexBuffer, std::vector<U>& indexBuffer)
 {
 	umap<ObjTuple, U> tupleToIndex;
 
@@ -352,8 +352,8 @@ void generate_buffer(
 					tupleToIndex.emplace(tup, s);
 					indexBuffer.emplace_back(s);
 					vertexBuffer.emplace_back(positionBuffer[tup.posIdx],
-						tup.normIdx == kMaxU32 ? assimp::vector3() : normalBuffer[tup.normIdx],
-						tup.tcIdx == kMaxU32 ? assimp::vector2() : uvBuffer[tup.tcIdx]);
+						tup.normIdx == kMaxU32 ? imp::vector3() : normalBuffer[tup.normIdx],
+						tup.tcIdx == kMaxU32 ? imp::vector2() : uvBuffer[tup.tcIdx]);
 				}
 			}
 		}
@@ -362,8 +362,8 @@ void generate_buffer(
 }
 
 template<typename T>
-inline void generate_tangents(assimp::Mesh& model, std::vector<T>& idxBuff) {
-	std::vector<assimp::vector3> tan1(model.vertices48.size()), tan2(model.vertices48.size());
+inline void generate_tangents(imp::Mesh& model, std::vector<T>& idxBuff) {
+	std::vector<imp::vector3> tan1(model.vertices48.size()), tan2(model.vertices48.size());
 
 	for (usize i = 0; i + 2 < idxBuff.size(); i += 3) {
 		const usize i1 = idxBuff[i];
@@ -372,9 +372,9 @@ inline void generate_tangents(assimp::Mesh& model, std::vector<T>& idxBuff) {
 		assert(i1 < model.vertices48.size() && i2 < model.vertices48.size() && i3 < model.vertices48.size());
 		if (i1 >= model.vertices48.size() || i2 >= model.vertices48.size() || i3 >= model.vertices48.size()) return;
 
-		const assimp::VertexP3N3T2T4& v1 = model.vertices48[i1];
-		const assimp::VertexP3N3T2T4& v2 = model.vertices48[i2];
-		const assimp::VertexP3N3T2T4& v3 = model.vertices48[i3];
+		const imp::VertexP3N3T2T4& v1 = model.vertices48[i1];
+		const imp::VertexP3N3T2T4& v2 = model.vertices48[i2];
+		const imp::VertexP3N3T2T4& v3 = model.vertices48[i3];
 
 		const f32 x1 = v2.position.x - v1.position.x;
 		const f32 x2 = v3.position.x - v1.position.x;
@@ -391,13 +391,13 @@ inline void generate_tangents(assimp::Mesh& model, std::vector<T>& idxBuff) {
 		f32 r = (s1 * t2 - s2 * t1);
 		r = (std::abs(r) < 1e-8f) ? 1.0f : (1.0f / r);
 
-		assimp::vector3 sdir = { // tangent dir
+		imp::vector3 sdir = { // tangent dir
 			(t2 * x1 - t1 * x2) * r,
 			(t2 * y1 - t1 * y2) * r,
 			(t2 * z1 - t1 * z2) * r
 		};
 
-		assimp::vector3 tdir = { // bitangent dir
+		imp::vector3 tdir = { // bitangent dir
 			(s1 * x2 - s2 * x1) * r,
 			(s1 * y2 - s2 * y1) * r,
 			(s1 * z2 - s2 * z1) * r
@@ -413,12 +413,12 @@ inline void generate_tangents(assimp::Mesh& model, std::vector<T>& idxBuff) {
 	}
 
 	for (usize i = 0; i < model.vertices48.size(); ++i) {
-		const assimp::vector3& norm = model.vertices48[i].normal;
-		const assimp::vector3& tangent = tan1[i];
-		const assimp::vector3& bitangent = tan2[i];
+		const imp::vector3& norm = model.vertices48[i].normal;
+		const imp::vector3& tangent = tan1[i];
+		const imp::vector3& bitangent = tan2[i];
 
-		const assimp::vector3 tangentXYZ = assimp::normalize(tangent - norm * assimp::dot(norm, tangent));
-		const f32 handedness = assimp::dot(assimp::cross(norm, tangent), bitangent) < 0.f ? -1.f : 1.f;
+		const imp::vector3 tangentXYZ = imp::normalize(tangent - norm * imp::dot(norm, tangent));
+		const f32 handedness = imp::dot(imp::cross(norm, tangent), bitangent) < 0.f ? -1.f : 1.f;
 		model.vertices48[i].tangent = { tangentXYZ.x, tangentXYZ.y, tangentXYZ.z, handedness };
 	}
 }
@@ -430,11 +430,11 @@ inline void flip_winding_order(std::vector<T>& indexBuffer) {
 	}
 }
 
-errlib::Error assimp::ObjImporter::InternReadFile(const string& file, Collection* scene) {
-	std::vector<assimp::vector3> tmpPos;
-	std::vector<assimp::vector3> tmpNorm;
-	std::vector<assimp::vector2> tmpUV;
-	std::vector<assimp::vector4> tmpTang;
+errlib::Error imp::ObjImporter::InternReadFile(const string& file, Collection* scene) {
+	std::vector<imp::vector3> tmpPos;
+	std::vector<imp::vector3> tmpNorm;
+	std::vector<imp::vector2> tmpUV;
+	std::vector<imp::vector4> tmpTang;
 	std::vector<Poly> faces;
 
 	Mesh model;

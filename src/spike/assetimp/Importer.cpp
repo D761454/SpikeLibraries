@@ -46,21 +46,21 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "spike/assetimp/ImporterRegistry.h"
 #include "spike/assetimp/aicollection.h"
 
-assimp::Importer::Importer() : importers(), scene(nullptr), lastError(), pp(0) {
+imp::Importer::Importer() : importers(), scene(nullptr), lastError(), pp(0) {
 	get_importer_instances(importers);
 }
 
-assimp::Importer::~Importer() {
+imp::Importer::~Importer() {
 	delete_importer_instances(importers);
 	delete scene;
 	scene = nullptr;
 }
 
-const assimp::Collection* assimp::Importer::ReadFile(const string& path) {
+const imp::Collection* imp::Importer::ReadFile(const string& path) {
 	return ReadFile(path, pp);
 }
 
-const assimp::Collection* assimp::Importer::ReadFile(const string& path, u32 ppSteps) {
+const imp::Collection* imp::Importer::ReadFile(const string& path, u32 ppSteps) {
 	FreeCollection();
 	lastError = {};
 	if (path.empty()) {
@@ -102,16 +102,16 @@ const assimp::Collection* assimp::Importer::ReadFile(const string& path, u32 ppS
 	return nullptr;
 }
 
-const assimp::Collection* assimp::Importer::GetCollection() const noexcept {
+const imp::Collection* imp::Importer::GetCollection() const noexcept {
 	return scene;
 }
 
-void assimp::Importer::FreeCollection() {
+void imp::Importer::FreeCollection() {
 	if (scene) delete scene;
 	scene = nullptr;
 }
 
-bool assimp::Importer::IsExtensionSupported(const string& extn) const {
+bool imp::Importer::IsExtensionSupported(const string& extn) const {
 	for (auto* bi : importers) {
 		if (bi && bi->SupportsExtension(extn)) return true;
 	}

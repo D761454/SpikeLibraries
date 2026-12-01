@@ -49,7 +49,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "spike/assetimp/BTexImporter.h"
 #include "spike/assetimp/ShaderImporter.h"
 
-void assimp::get_importer_instances(std::vector<BaseImporter*>& out) {
+void imp::get_importer_instances(std::vector<BaseImporter*>& out) {
 	std::vector<std::unique_ptr<BaseImporter>> instances;
 	instances.reserve(5);
 	instances.push_back(std::make_unique<ObjImporter>());
@@ -64,7 +64,7 @@ void assimp::get_importer_instances(std::vector<BaseImporter*>& out) {
 	for (auto& instance : instances) out.push_back(instance.release());
 }
 
-void assimp::delete_importer_instances(std::vector<BaseImporter*>& del) {
+void imp::delete_importer_instances(std::vector<BaseImporter*>& del) {
 	for (size_t i = 0; i < del.size(); ++i) {
 		delete del[i];
 		del[i] = nullptr;

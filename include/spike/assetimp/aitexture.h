@@ -52,7 +52,7 @@ File Summary:
 #include "spike/def_aliases.h"
 #include "spike/stl_aliases.h"
 
-namespace assimp {
+namespace imp {
 	template<typename T>
 	struct STBImageDeleter {
 		void operator()(T* ptr) const {

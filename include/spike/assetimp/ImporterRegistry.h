@@ -48,7 +48,7 @@ File Summary:
 
 #include <vector>
 
-namespace assimp {
+namespace imp {
 	class BaseImporter;
 
 	/// <summary>

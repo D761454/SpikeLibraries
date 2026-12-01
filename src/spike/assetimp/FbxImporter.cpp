@@ -87,11 +87,11 @@ namespace {
 	};
 }
 
-assimp::FbxImporter::FbxImporter() : BaseImporter(), sourcePath() {
+imp::FbxImporter::FbxImporter() : BaseImporter(), sourcePath() {
 	extensions = { ".fbx" };
 }
 
-assimp::FbxImporter::~FbxImporter() {}
+imp::FbxImporter::~FbxImporter() {}
 
 namespace {
 	struct Poly {
@@ -128,10 +128,10 @@ namespace {
 		}
 	};
 
-	umap<assimp::VertexP3N3T2, u32, assimp::VertexHash> vertexCache;
+	umap<imp::VertexP3N3T2, u32, imp::VertexHash> vertexCache;
 }
 
-static void read_normal(FbxMesh* inMesh, i32 ctrlPtIdx, i32 vertCounter, assimp::vector3& outNormal) {
+static void read_normal(FbxMesh* inMesh, i32 ctrlPtIdx, i32 vertCounter, imp::vector3& outNormal) {
 	if (inMesh->GetElementNormalCount() < 1) throw std::exception("Invalid Normal Number");
 
 	FbxGeometryElementNormal* vertNormal = inMesh->GetElementNormal(0);
@@ -171,7 +171,7 @@ static void read_normal(FbxMesh* inMesh, i32 ctrlPtIdx, i32 vertCounter, assimp:
 	}
 }
 
-static void read_texture_coordinate(FbxMesh* inMesh, i32 ctrlPtIdx, i32 uvIndex, assimp::vector2& outTC) {
+static void read_texture_coordinate(FbxMesh* inMesh, i32 ctrlPtIdx, i32 uvIndex, imp::vector2& outTC) {
 	FbxGeometryElementUV* vertUV = inMesh->GetElementUV(0);
 	switch (vertUV->GetMappingMode()) {
 	case FbxGeometryElement::eByControlPoint:
@@ -201,7 +201,7 @@ static void read_texture_coordinate(FbxMesh* inMesh, i32 ctrlPtIdx, i32 uvIndex,
 	}
 }
 
-static void process_ctrl_points(FbxMesh* mesh, assimp::Mesh& model, bool flipUV, bool generateUV) {
+static void process_ctrl_points(FbxMesh* mesh, imp::Mesh& model, bool flipUV, bool generateUV) {
 	u32 vertexCounter = 0;
 	const u32 polyCount = mesh->GetPolygonCount();
 
@@ -220,18 +220,18 @@ static void process_ctrl_points(FbxMesh* mesh, assimp::Mesh& model, bool flipUV,
 			if (ctrlPtIdx < 0 || ctrlPtIdx >= mesh->GetControlPointsCount())
 				throw std::runtime_error("FBX polygon references an invalid control point.");
 			FbxVector4& currCtrlPoint = mesh->mControlPoints[ctrlPtIdx];
-			assimp::vector3 normal;
+			imp::vector3 normal;
 			if (mesh->GetElementNormalCount() > 0) read_normal(mesh, ctrlPtIdx, vertexCounter, normal);
-			assimp::vector2 uv;
+			imp::vector2 uv;
 			if (mesh->GetElementUVCount() > 0) read_texture_coordinate(mesh, ctrlPtIdx, mesh->GetTextureUVIndex(i, j), uv);
-			if (generateUV && mesh->GetElementUVCount() == 0) uv = assimp::vector2(static_cast<f32>(currCtrlPoint.mData[0]), static_cast<f32>(currCtrlPoint.mData[1]));
+			if (generateUV && mesh->GetElementUVCount() == 0) uv = imp::vector2(static_cast<f32>(currCtrlPoint.mData[0]), static_cast<f32>(currCtrlPoint.mData[1]));
 			if (flipUV) uv.y *= -1.0f;
-			assimp::vector3 position(
+			imp::vector3 position(
 				static_cast<f32>(currCtrlPoint.mData[0]),
 				static_cast<f32>(currCtrlPoint.mData[1]),
 				static_cast<f32>(currCtrlPoint.mData[2]));
 
-			assimp::VertexP3N3T2 vert = { position, normal, uv };
+			imp::VertexP3N3T2 vert = { position, normal, uv };
 
 			if (auto it = vertexCache.find(vert); it != vertexCache.end()) {
 				model.indexBuffer32.push_back(it->second);
@@ -248,7 +248,7 @@ static void process_ctrl_points(FbxMesh* mesh, assimp::Mesh& model, bool flipUV,
 	}
 }
 
-errlib::Error assimp::FbxImporter::InternReadFile(const string& file, Collection* scene) {
+errlib::Error imp::FbxImporter::InternReadFile(const string& file, Collection* scene) {
 	std::unique_ptr<fbxsdk::FbxManager, FbxManagerDeleter> manager(fbxsdk::FbxManager::Create());
 	if (!manager) return errlib::Error::FromCode(errlib::ErrorCode_outOfMemory, "Could not create the FBX manager.");
 	fbxsdk::FbxManager* lSdkManager = manager.get();
@@ -379,13 +379,13 @@ errlib::Error assimp::FbxImporter::InternReadFile(const string& file, Collection
 				f32 r = s1 * t2 - s2 * t1;
 				r = (std::abs(r) < 1e-8f) ? 1.0f : (1.0f / r);
 
-				assimp::vector3 sdir = { // tangent dir
+				imp::vector3 sdir = { // tangent dir
 					(t2 * x1 - t1 * x2) * r,
 					(t2 * y1 - t1 * y2) * r,
 					(t2 * z1 - t1 * z2) * r
 				};
 
-				assimp::vector3 tdir = { // bitangent dir
+				imp::vector3 tdir = { // bitangent dir
 					(s1 * x2 - s2 * x1) * r,
 					(s1 * y2 - s2 * y1) * r,
 					(s1 * z2 - s2 * z1) * r

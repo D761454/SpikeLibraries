@@ -57,18 +57,18 @@ namespace {
 	}
 }
 
-assimp::BaseImporter::BaseImporter() noexcept : extensions(), lastError(), ppFlags(0) {}
+imp::BaseImporter::BaseImporter() noexcept : extensions(), lastError(), ppFlags(0) {}
 
-bool assimp::BaseImporter::CanParse(const string& file) const {
+bool imp::BaseImporter::CanParse(const string& file) const {
 	const std::filesystem::path path(file);
 	return path.has_extension() && SupportsExtension(path.extension().string());
 }
 
-bool assimp::BaseImporter::SupportsExtension(const string& extn) const {
+bool imp::BaseImporter::SupportsExtension(const string& extn) const {
 	return extensions.contains(normalize_extension(extn));
 }
 
-assimp::Collection* assimp::BaseImporter::ReadFile(const string& file) {
+imp::Collection* imp::BaseImporter::ReadFile(const string& file) {
 	lastError = {};
 	if (file.empty()) {
 		lastError = errlib::Error::FromCode(errlib::ErrorCode_invalidArgument, "The import path is empty.");

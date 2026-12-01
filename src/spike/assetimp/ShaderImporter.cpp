@@ -54,34 +54,34 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "spike/assetimp/BaseImporter.h"
 
 namespace {
-	const assimp::ShaderType_ get_stage_type(string& str) {
+	const imp::ShaderType_ get_stage_type(string& str) {
 		if (str == "VERTEX")
-			return assimp::ShaderType_::ShaderType_vertex;
+			return imp::ShaderType_::ShaderType_vertex;
 		else if (str == "FRAGMENT")
-			return assimp::ShaderType_::ShaderType_fragment;
+			return imp::ShaderType_::ShaderType_fragment;
 		else if (str == "GEOMETRY")
-			return assimp::ShaderType_::ShaderType_geometry;
+			return imp::ShaderType_::ShaderType_geometry;
 		else if (str == "TESS_CONTROL")
-			return assimp::ShaderType_::ShaderType_tesc;
+			return imp::ShaderType_::ShaderType_tesc;
 		else if (str == "TESS_EVAL")
-			return assimp::ShaderType_::ShaderType_tese;
+			return imp::ShaderType_::ShaderType_tese;
 		else if (str == "COMPUTE")
-			return assimp::ShaderType_::ShaderType_compute;
+			return imp::ShaderType_::ShaderType_compute;
 		else if (str == "MESH")
-			return assimp::ShaderType_::ShaderType_mesh;
+			return imp::ShaderType_::ShaderType_mesh;
 		else if (str == "TASK")
-			return assimp::ShaderType_::ShaderType_task;
-		return assimp::ShaderType_::ShaderType_unknown;
+			return imp::ShaderType_::ShaderType_task;
+		return imp::ShaderType_::ShaderType_unknown;
 	}
 }
 
-assimp::ShaderImporter::ShaderImporter() : BaseImporter(), sourcePath() {
+imp::ShaderImporter::ShaderImporter() : BaseImporter(), sourcePath() {
 	extensions = { ".glsl", ".vert", ".geom", ".frag", ".comp", ".task", ".tesc", ".tese", ".mesh" };
 }
 
-assimp::ShaderImporter::~ShaderImporter() {}
+imp::ShaderImporter::~ShaderImporter() {}
 
-errlib::Error assimp::ShaderImporter::InternReadFile(const string& file, Collection* scene) {
+errlib::Error imp::ShaderImporter::InternReadFile(const string& file, Collection* scene) {
 	std::ifstream ifs(file, std::ios::in | std::ios::binary);
 	if (!ifs.is_open()) {
 		return errlib::Error::FromCode(errlib::ErrorCode_missingFile, "Could not open shader file: " + file);

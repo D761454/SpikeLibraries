@@ -684,8 +684,8 @@ static bool read_accessor_indices(const GLTFData& gltf, const GLTFData::Accessor
 }
 
 template<typename T>
-inline void generate_tangents(assimp::Mesh& model, const std::vector<T>& idxBuff) {
-	std::vector<assimp::vector3> tan1(model.vertices48.size()), tan2(model.vertices48.size());
+inline void generate_tangents(imp::Mesh& model, const std::vector<T>& idxBuff) {
+	std::vector<imp::vector3> tan1(model.vertices48.size()), tan2(model.vertices48.size());
 
 	for (usize i = 0; i + 2 < idxBuff.size(); i += 3) {
 		const usize i1 = idxBuff[i];
@@ -694,9 +694,9 @@ inline void generate_tangents(assimp::Mesh& model, const std::vector<T>& idxBuff
 		if (i1 >= model.vertices48.size() || i2 >= model.vertices48.size() || i3 >= model.vertices48.size())
 			throw std::runtime_error("glTF index exceeds the vertex buffer.");
 
-		const assimp::VertexP3N3T2T4& v1 = model.vertices48[i1];
-		const assimp::VertexP3N3T2T4& v2 = model.vertices48[i2];
-		const assimp::VertexP3N3T2T4& v3 = model.vertices48[i3];
+		const imp::VertexP3N3T2T4& v1 = model.vertices48[i1];
+		const imp::VertexP3N3T2T4& v2 = model.vertices48[i2];
+		const imp::VertexP3N3T2T4& v3 = model.vertices48[i3];
 
 		const f32 x1 = v2.position.x - v1.position.x;
 		const f32 x2 = v3.position.x - v1.position.x;
@@ -713,13 +713,13 @@ inline void generate_tangents(assimp::Mesh& model, const std::vector<T>& idxBuff
 		f32 r = (s1 * t2 - s2 * t1);
 		r = (std::abs(r) < 1e-8f) ? 1.0f : (1.0f / r);
 
-		assimp::vector3 sdir = { // tangent dir
+		imp::vector3 sdir = { // tangent dir
 			(t2 * x1 - t1 * x2) * r,
 			(t2 * y1 - t1 * y2) * r,
 			(t2 * z1 - t1 * z2) * r
 		};
 
-		assimp::vector3 tdir = { // bitangent dir
+		imp::vector3 tdir = { // bitangent dir
 			(s1 * x2 - s2 * x1) * r,
 			(s1 * y2 - s2 * y1) * r,
 			(s1 * z2 - s2 * z1) * r
@@ -735,11 +735,11 @@ inline void generate_tangents(assimp::Mesh& model, const std::vector<T>& idxBuff
 	}
 
 	for (usize i = 0; i < model.vertices48.size(); ++i) {
-		const assimp::vector3& norm = model.vertices48[i].normal;
-		const assimp::vector3& tangent = tan1[i];
-		const assimp::vector3& bitangent = tan2[i];
+		const imp::vector3& norm = model.vertices48[i].normal;
+		const imp::vector3& tangent = tan1[i];
+		const imp::vector3& bitangent = tan2[i];
 
-		const assimp::vector3 tangentXYZ = normalize(tangent - norm * dot(norm, tangent));
+		const imp::vector3 tangentXYZ = normalize(tangent - norm * dot(norm, tangent));
 		const f32 handedness = dot(cross(norm, tangent), bitangent) < 0.f ? -1.f : 1.f;
 		model.vertices48[i].tangent = { tangentXYZ.x, tangentXYZ.y, tangentXYZ.z, handedness };
 	}
@@ -771,14 +771,14 @@ static void triangulate_primitive(std::vector<u32>& indices, u32 mode) {
 	indices.swap(triangles);
 }
 
-static void construct_mesh(const GLTFData& gltf, const u32 idx, const string&, assimp::Collection* scene, const u32 ppSteps) {
+static void construct_mesh(const GLTFData& gltf, const u32 idx, const string&, imp::Collection* scene, const u32 ppSteps) {
 	if (idx >= gltf.meshes.size()) throw std::runtime_error("glTF mesh index is out of range.");
-	assimp::Mesh model;
+	imp::Mesh model;
 	const GLTFData::Mesh& meshData = gltf.meshes[idx];
 	model.name = meshData.name;
-	const bool useTangents = (ppSteps & assimp::PostProcessingFlags_importTangents) || (ppSteps & assimp::PostProcessingFlags_pbrImport);
-	const bool makeNormals = (ppSteps & assimp::PostProcessingFlags_generateMissingNormals) || useTangents;
-	const bool makeUVs = (ppSteps & assimp::PostProcessingFlags_generateMissingUVs) || useTangents;
+	const bool useTangents = (ppSteps & imp::PostProcessingFlags_importTangents) || (ppSteps & imp::PostProcessingFlags_pbrImport);
+	const bool makeNormals = (ppSteps & imp::PostProcessingFlags_generateMissingNormals) || useTangents;
+	const bool makeUVs = (ppSteps & imp::PostProcessingFlags_generateMissingUVs) || useTangents;
 	std::set<u32> materials;
 	std::vector<u32> missingTangentIndices;
 	model.subMeshes.reserve(meshData.primitives.size());
@@ -819,7 +819,7 @@ static void construct_mesh(const GLTFData& gltf, const u32 idx, const string&, a
 		for (u32 index : indices) {
 			if (index >= vertexCount) throw std::runtime_error("glTF index exceeds the primitive vertex count.");
 		}
-		if (primitive.mode != 4 && !(ppSteps & assimp::PostProcessingFlags_triangulateFaces))
+		if (primitive.mode != 4 && !(ppSteps & imp::PostProcessingFlags_triangulateFaces))
 			throw std::runtime_error("glTF non-triangle primitive requires triangulateFaces.");
 		triangulate_primitive(indices, primitive.mode);
 		if (indices.size() % 3 != 0) throw std::runtime_error("glTF triangle primitive has an invalid index count.");
@@ -829,16 +829,16 @@ static void construct_mesh(const GLTFData& gltf, const u32 idx, const string&, a
 		for (u32 vertex = 0; vertex < vertexCount; ++vertex) {
 			const usize p = static_cast<usize>(vertex) * 3;
 			const usize t = static_cast<usize>(vertex) * 2;
-			assimp::vector3 position(positions[p], positions[p + 1], positions[p + 2]);
-			assimp::vector3 normal = normalAccessor ? assimp::vector3(normals[p], normals[p + 1], normals[p + 2]) : assimp::vector3();
-			assimp::vector2 uv = uvAccessor ? assimp::vector2(uvs[t], uvs[t + 1])
-				: makeUVs ? assimp::vector2(position.x, position.y) : assimp::vector2();
-			if (ppSteps & assimp::PostProcessingFlags_flipUVs) uv.y *= -1.0f;
+			imp::vector3 position(positions[p], positions[p + 1], positions[p + 2]);
+			imp::vector3 normal = normalAccessor ? imp::vector3(normals[p], normals[p + 1], normals[p + 2]) : imp::vector3();
+			imp::vector2 uv = uvAccessor ? imp::vector2(uvs[t], uvs[t + 1])
+				: makeUVs ? imp::vector2(position.x, position.y) : imp::vector2();
+			if (ppSteps & imp::PostProcessingFlags_flipUVs) uv.y *= -1.0f;
 			if (useTangents) {
-				assimp::VertexP3N3T2T4 output(position, normal, uv);
-				if (tangentAccessor && !(ppSteps & assimp::PostProcessingFlags_flipUVs)) {
+				imp::VertexP3N3T2T4 output(position, normal, uv);
+				if (tangentAccessor && !(ppSteps & imp::PostProcessingFlags_flipUVs)) {
 					const usize tangentIndex = static_cast<usize>(vertex) * 4;
-					output.tangent = assimp::vector4(tangents[tangentIndex], tangents[tangentIndex + 1], tangents[tangentIndex + 2], tangents[tangentIndex + 3]);
+					output.tangent = imp::vector4(tangents[tangentIndex], tangents[tangentIndex + 1], tangents[tangentIndex + 2], tangents[tangentIndex + 3]);
 				}
 				model.vertices48.push_back(output);
 			}
@@ -848,27 +848,27 @@ static void construct_mesh(const GLTFData& gltf, const u32 idx, const string&, a
 		for (u32 index : indices) model.indexBuffer32.push_back(static_cast<u32>(vertexStart + index));
 
 		if (makeNormals && !normalAccessor) {
-			std::vector<assimp::vector3> generated(vertexCount);
+			std::vector<imp::vector3> generated(vertexCount);
 			for (usize i = 0; i < indices.size(); i += 3) {
 				const u32 ia = indices[i], ib = indices[i + 1], ic = indices[i + 2];
-				const assimp::vector3 a = useTangents ? model.vertices48[vertexStart + ia].position : model.vertices32[vertexStart + ia].position;
-				const assimp::vector3 b = useTangents ? model.vertices48[vertexStart + ib].position : model.vertices32[vertexStart + ib].position;
-				const assimp::vector3 c = useTangents ? model.vertices48[vertexStart + ic].position : model.vertices32[vertexStart + ic].position;
-				const assimp::vector3 faceNormal = cross(b - a, c - a);
+				const imp::vector3 a = useTangents ? model.vertices48[vertexStart + ia].position : model.vertices32[vertexStart + ia].position;
+				const imp::vector3 b = useTangents ? model.vertices48[vertexStart + ib].position : model.vertices32[vertexStart + ib].position;
+				const imp::vector3 c = useTangents ? model.vertices48[vertexStart + ic].position : model.vertices32[vertexStart + ic].position;
+				const imp::vector3 faceNormal = cross(b - a, c - a);
 				generated[ia] += faceNormal; generated[ib] += faceNormal; generated[ic] += faceNormal;
 			}
 			for (u32 vertex = 0; vertex < vertexCount; ++vertex) {
-				const assimp::vector3 normal = normalize(generated[vertex]);
+				const imp::vector3 normal = normalize(generated[vertex]);
 				if (useTangents) model.vertices48[vertexStart + vertex].normal = normal;
 				else model.vertices32[vertexStart + vertex].normal = normal;
 			}
 		}
 
-		if (useTangents && (!tangentAccessor || (ppSteps & assimp::PostProcessingFlags_flipUVs))) {
+		if (useTangents && (!tangentAccessor || (ppSteps & imp::PostProcessingFlags_flipUVs))) {
 			for (u32 index : indices) missingTangentIndices.push_back(static_cast<u32>(vertexStart + index));
 		}
 
-		assimp::SubMesh subMesh;
+		imp::SubMesh subMesh;
 		subMesh.indexOffset = static_cast<u32>(indexStart);
 		subMesh.indexCount = static_cast<u32>(indices.size());
 		if (primitive.material > kMaxU8) throw std::runtime_error("glTF material index exceeds the collection format limit.");
@@ -878,7 +878,7 @@ static void construct_mesh(const GLTFData& gltf, const u32 idx, const string&, a
 	}
 
 	if (useTangents && !missingTangentIndices.empty()) generate_tangents(model, missingTangentIndices);
-	if (ppSteps & assimp::PostProcessingFlags_flipWindingOrder) flip_winding_order(model.indexBuffer32);
+	if (ppSteps & imp::PostProcessingFlags_flipWindingOrder) flip_winding_order(model.indexBuffer32);
 	if (materials.size() > kMaxU8) throw std::runtime_error("glTF material count exceeds the collection format limit.");
 	model.materialCount = static_cast<u8>(std::max<usize>(1, materials.size()));
 	for (auto& subMesh : model.subMeshes) {
@@ -888,20 +888,20 @@ static void construct_mesh(const GLTFData& gltf, const u32 idx, const string&, a
 	scene->models.push_back(std::move(model));
 }
 
-static void construct_meshes(const GLTFData& gltf, const string& path, assimp::Collection* scene, const u32 ppSteps) {
+static void construct_meshes(const GLTFData& gltf, const string& path, imp::Collection* scene, const u32 ppSteps) {
 	const u32 meshCount = static_cast<const u32>(gltf.meshes.size());
 	for (u32 i = 0; i < meshCount; i++) {
 		construct_mesh(gltf, i, path, scene, ppSteps);
 	}
 }
 
-assimp::GltfImporter::GltfImporter() : BaseImporter(), sourcePath() {
+imp::GltfImporter::GltfImporter() : BaseImporter(), sourcePath() {
 	extensions = { ".gltf", ".glb" };
 }
 
-assimp::GltfImporter::~GltfImporter() {}
+imp::GltfImporter::~GltfImporter() {}
 
-errlib::Error assimp::GltfImporter::InternReadFile(const string& file, Collection* scene) {
+errlib::Error imp::GltfImporter::InternReadFile(const string& file, Collection* scene) {
 	std::ifstream fileStream(file, std::ios::in | std::ios::binary);
 	if (!fileStream.is_open()) return errlib::Error::FromCode(errlib::ErrorCode_missingFile, "Could not open glTF file: " + file);
 

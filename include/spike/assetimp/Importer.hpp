@@ -55,7 +55,7 @@ File Summary:
 
 #include "spike/assetimp/aicollection.h"
 
-namespace assimp {
+namespace imp {
 	class BaseImporter;
 
 	/// <summary>

@@ -38,7 +38,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 #include "spike/def_aliases.h"
 
-namespace assimp {
+namespace imp {
 	/// <summary>
 	/// processing flags used on import, modifying what data is read, generated or modifying the data post parsing
 	/// </summary>

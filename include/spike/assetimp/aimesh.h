@@ -58,7 +58,7 @@ File Summary:
 #include "spike/assetimp/aivector3.h"
 #include "spike/assetimp/aivector4.h"
 
-namespace assimp {
+namespace imp {
 	/*default layout*/
 	struct VertexP3N3T2 {
 		vector3 position;
@@ -182,7 +182,7 @@ namespace assimp {
 		const usize end = std::min(start + subMesh.indexCount, indices.size());
 		bool hasBounds = false;
 		for (usize i = start; i < end; ++i) {
-			const assimp::vector3& position = vertices[indices[i]].position;
+			const imp::vector3& position = vertices[indices[i]].position;
 			if (!hasBounds) {
 				subMesh.min = position;
 				subMesh.max = position;

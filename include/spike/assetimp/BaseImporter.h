@@ -53,7 +53,7 @@ File Summary:
 #include "spike/stl_aliases.h"
 #include "spike/error.hpp"
 
-namespace assimp {
+namespace imp {
 	struct Collection;
 
 	/// <summary>
