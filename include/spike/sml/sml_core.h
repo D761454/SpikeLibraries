@@ -82,6 +82,11 @@ namespace sml {
 	/// </summary>
 	inline constexpr f32 k255to1 = 1.0f / 255.0f;
 
+	template<ArithmeticType T>
+	inline constexpr T sqr(T value) noexcept {
+		return value * value;
+	}
+
 	/// <summary>
 	/// Returns the absolute value of value.
 	/// </summary>

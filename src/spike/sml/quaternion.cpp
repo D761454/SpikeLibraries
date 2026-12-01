@@ -89,8 +89,12 @@ namespace sml {
 		w = sml::cos(rad * 0.5f);
 	}
 
-	const f32 quaternion::Length() const noexcept {
-		return sml::sqrt(SQUARE(x) + SQUARE(y) + SQUARE(z) + SQUARE(w));
+	f32 quaternion::Length() const noexcept {
+		return sml::sqrt((x * x) + (y * y) + (z * z) + (w * w));
+	}
+
+	f32 quaternion::LengthSquared() const noexcept {
+		return (x * x) + (y * y) + (z * z) + (w * w);
 	}
 
 	quaternion quaternion::Normalized() const noexcept {

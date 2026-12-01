@@ -54,7 +54,11 @@ namespace sml {
 	const vector3 vector3::zero = vector3(0.0f, 0.0f, 0.0f);
 
 	f32 vector3::Magnitude() const noexcept {
-		return sml::sqrt(SQUARE(x) + SQUARE(y) + SQUARE(z));
+		return sml::sqrt((x * x) + (y * y) + (z * z));
+	}
+
+	f32 vector3::MagnitudeSquared() const noexcept {
+		return (x * x) + (y * y) + (z * z);
 	}
 
 	vector3 vector3::Normalized() const noexcept {
@@ -102,11 +106,17 @@ namespace sml {
 	}
 
 	f32 vector3::Distance(const vector3& lhs, const vector3& rhs) noexcept {
-		return sml::sqrt(
-			SQUARE(lhs.x - rhs.x) +
-			SQUARE(lhs.y - rhs.y) +
-			SQUARE(lhs.z - rhs.z)
-		);
+		const f32 a = lhs.x - rhs.x;
+		const f32 b = lhs.y - rhs.y;
+		const f32 c = lhs.z - rhs.z;
+		return sml::sqrt((a * a) + (b * b) + (c * c));
+	}
+
+	f32 vector3::DistanceSquared(const vector3& lhs, const vector3& rhs) noexcept {
+		const f32 a = lhs.x - rhs.x;
+		const f32 b = lhs.y - rhs.y;
+		const f32 c = lhs.z - rhs.z;
+		return (a * a) + (b * b) + (c * c);
 	}
 
 	vector3 vector3::Normalize(const vector3& v) noexcept {
@@ -204,19 +214,19 @@ namespace sml {
 	}
 
 	bool vector3::operator>(const vector3& other) const {
-		return Magnitude() > other.Magnitude();
+		return MagnitudeSquared() > other.MagnitudeSquared();
 	}
 
 	bool vector3::operator<(const vector3& other) const {
-		return Magnitude() < other.Magnitude();
+		return MagnitudeSquared() < other.MagnitudeSquared();
 	}
 
 	bool vector3::operator>=(const vector3& other) const {
-		return Magnitude() >= other.Magnitude();
+		return MagnitudeSquared() >= other.MagnitudeSquared();
 	}
 
 	bool vector3::operator<=(const vector3& other) const {
-		return Magnitude() <= other.Magnitude();
+		return MagnitudeSquared() <= other.MagnitudeSquared();
 	}
 
 	bool vector3::operator==(const vector3& other) const {

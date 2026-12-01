@@ -128,6 +128,7 @@ namespace sml {
 		/// </summary>
 		/// <returns>vector length</returns>
 		f32 Magnitude() const noexcept;
+		f32 MagnitudeSquared() const noexcept;
 
 		/// <summary>
 		/// Returns a normalized vector based on the current vector.
@@ -187,6 +188,7 @@ namespace sml {
 		/// </summary>
 		/// <returns>Distance between lhs and rhs</returns>
 		static f32 Distance(const vector2& lhs, const vector2& rhs) noexcept;
+		static f32 DistanceSquared(const vector2& lhs, const vector2& rhs) noexcept;
 
 		/// <summary>
 		/// Modifies this vector to ensure a magnitude of 1 while preserving direction.

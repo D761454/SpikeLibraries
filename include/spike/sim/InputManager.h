@@ -39,15 +39,30 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include <algorithm>
 #include <memory>
 #include <string>
+#include <cmath>
+#include <utility>
 
 #include <spike/def_aliases.h>
 #include <spike/stl_aliases.h>
-#include <spike/hashes.h>
 
 #include "spike/sim/KeyInput.h"
 #include "spike/sim/InputAction.h"
 
 namespace sim {
+    inline f32 apply_deadzone1D(f32 raw, f32 deadZone) {
+        deadZone = std::clamp(deadZone, 0.f, 0.99f);
+        f32 mag = std::fabs(raw);
+        if (mag <= deadZone) return 0.f;
+        f32 sign = (raw >= 0.f) ? 1.f : -1.f;
+        f32 scaled = (mag - deadZone) / (1.f - deadZone);
+        return sign * std::clamp(scaled, 0.f, 1.f);
+    }
+
+    inline std::pair<f32, f32> apply_radial_deadzone2D(std::pair<f32, f32> raw, f32 deadZone) {
+        deadZone = std::clamp(deadZone, 0.0f, 0.99f);
+        float len = std::hypot(raw.first, raw.second); // valid usage here as less frequent
+    }
+
 	class InputManager {
 		uset<KeyInput, KeyInputHash> _rawInputs;
 		umap<string, InputAction> _mappings;

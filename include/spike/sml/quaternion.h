@@ -78,7 +78,8 @@ namespace sml {
 		/// Calculates the length (magnitude) of this quaternion.
 		/// </summary>
 		/// <returns>length of the quaternion</returns>
-		const f32 Length() const noexcept;
+		f32 Length() const noexcept;
+		f32 LengthSquared() const noexcept;
 
 	public:
 		/// <summary>
