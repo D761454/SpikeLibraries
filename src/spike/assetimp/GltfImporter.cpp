@@ -39,10 +39,8 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include <string.h>
 #include <algorithm>
 #include <array>
-#include <cstdlib>
 #include <concepts>
 #include <cctype>
-#include <cstdint>
 #include <deque>
 #include <exception>
 #include <filesystem>
@@ -73,7 +71,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 DISABLE_WARNING_PUSH
 DISABLE_WARNING_PDB_NOT_FOUND
-#include <json/json.h>
 #include <json/reader.h>
 #include <json/value.h>
 DISABLE_WARNING_POP
@@ -885,6 +882,15 @@ static void construct_mesh(const GLTFData& gltf, const u32 idx, const string&, i
 		if (useTangents) calculate_submesh_bounds(subMesh, model.vertices48, model.indexBuffer32);
 		else calculate_submesh_bounds(subMesh, model.vertices32, model.indexBuffer32);
 	}
+
+	if (useTangents ? model.vertices48.size() <= static_cast<usize>(kMaxU16) : model.vertices32.size() <= static_cast<usize>(kMaxU16)) {
+		model.indexBuffer16.reserve(model.indexBuffer32.size());
+		for (auto& it : model.indexBuffer32) {
+			model.indexBuffer16.push_back(static_cast<u16>(it));
+		}
+		model.indexBuffer32.clear();
+	}
+
 	scene->models.push_back(std::move(model));
 }
 
