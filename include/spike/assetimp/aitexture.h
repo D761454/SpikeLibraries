@@ -52,7 +52,7 @@ File Summary:
 #include "spike/def_aliases.h"
 #include "spike/stl_aliases.h"
 
-namespace assimp {
+namespace imp {
 	template<typename T>
 	struct STBImageDeleter {
 		void operator()(T* ptr) const {
@@ -65,11 +65,9 @@ namespace assimp {
 	using StbImagePtr = std::unique_ptr<T, STBImageDeleter<T>>;
 
 	struct Texture {
-		u32 width;
-		u32 height;
-		i32 depth;
+		i32 width;
+		i32 height;
 		i32 channels;
-		i32 mipLevels;
 		bool sRGB;
 		bool flippedY;
 		StbImagePtr<u8> pixelDataSDR;
@@ -78,13 +76,13 @@ namespace assimp {
 
 		Texture() noexcept :
 			width(0), height(0),
-			depth(1), mipLevels(1), channels(0),
+			channels(0),
 			fileName(), flippedY(false), sRGB(false) {
 		}
 
 		Texture(Texture&& other) noexcept :
 			width(other.width), height(other.height),
-			depth(other.depth), mipLevels(other.mipLevels), channels(other.channels),
+			channels(other.channels),
 			fileName(other.fileName), flippedY(other.flippedY), sRGB(other.sRGB) {
 			pixelDataSDR = std::move(other.pixelDataSDR); pixelDataHDR = std::move(other.pixelDataHDR);
 		}

@@ -54,7 +54,7 @@ File Summary:
 #include "spike/assetimp/aishader.h"
 #include "spike/assetimp/aitexture.h"
 
-namespace assimp {
+namespace imp {
 	struct Collection {
 		std::vector<Mesh> models;
 		std::vector<Texture> textures;

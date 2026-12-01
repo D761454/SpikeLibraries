@@ -42,7 +42,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 #include "spike/assetimp/BaseImporter.h"
 
-namespace assimp {
+namespace imp {
 	class FbxImporter final : public BaseImporter {
 	public:
 		FbxImporter();

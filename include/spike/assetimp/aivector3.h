@@ -45,9 +45,11 @@ File Summary:
 ----------------------------------------------------------------------
 */
 
+#include <cmath>
+
 #include <spike/def_aliases.h>
 
-namespace assimp {
+namespace imp {
 	struct vector3 {
 		f32 x, y, z;
 
@@ -77,6 +79,27 @@ namespace assimp {
 			return x != other.x || y != other.y || z != other.z;
 		}
 	};
+
+	inline f32 dot(const imp::vector3& lhs, const imp::vector3& rhs) noexcept {
+		return lhs.x * rhs.x + lhs.y * rhs.y + lhs.z * rhs.z;
+	}
+
+	inline imp::vector3 cross(const imp::vector3& lhs, const imp::vector3& rhs) noexcept {
+		return {
+			lhs.y * rhs.z - lhs.z * rhs.y,
+			lhs.z * rhs.x - lhs.x * rhs.z,
+			lhs.x * rhs.y - lhs.y * rhs.x
+		};
+	}
+
+	inline imp::vector3 normalize(const imp::vector3& v) noexcept {
+		f32 lenSq = dot(v, v);
+		if (lenSq > 1e-8f) {
+			f32 invLen = 1.0f / std::sqrt(lenSq);
+			return v * invLen;
+		}
+		return { 0.0f, 0.0f, 0.0f };
+	}
 }
 
 #endif

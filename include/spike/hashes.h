@@ -1,42 +1,8 @@
-/*
-----------------------------------------------------------------------
-
-BSD 3-Clause License
-
-Copyright (c) 2026, Cayden Andrews
-
-Redistribution and use in source and binary forms, with or without
-modification, are permitted provided that the following conditions are met:
-
-1. Redistributions of source code must retain the above copyright notice, this
-   list of conditions and the following disclaimer.
-
-2. Redistributions in binary form must reproduce the above copyright notice,
-   this list of conditions and the following disclaimer in the documentation
-   and/or other materials provided with the distribution.
-
-3. Neither the name of the copyright holder nor the names of its
-   contributors may be used to endorse or promote products derived from
-   this software without specific prior written permission.
-
-THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS"
-AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
-IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
-DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE
-FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL
-DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR
-SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER
-CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
-OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
-OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
-
-----------------------------------------------------------------------
-*/
-
 #ifndef __SPIKE_HASHES_H
 #define __SPIKE_HASHES_H
 
 #include <cstdint>
+#include <span>
 
 /*
 ----------------------------------------------------------------------
@@ -61,11 +27,11 @@ namespace hash {
 	/// <param name="data">pointer to the buffer to hash</param>
 	/// <param name="len">length of the buffer</param>
 	/// <returns>hash value corresponding to the buffer</returns>
-	[[nodiscard]] uint32_t fnv1a32(const char* data, size_t len) noexcept {
+	[[nodiscard]] uint32_t fnv1a32(std::span<const char> arr) noexcept {
 		uint32_t hash = k32fnvOffset;
-		const uint8_t* ptr = reinterpret_cast<const uint8_t*>(data);
+		const uint8_t* ptr = reinterpret_cast<const uint8_t*>(arr.data());
 
-		for (size_t i = 0; i < len; i++) {
+		for (size_t i = 0; i < arr.size(); i++) {
 			hash ^= static_cast<uint32_t>(ptr[i]);
 			hash *= k32fnvPrime;
 		}
@@ -89,10 +55,10 @@ namespace hash {
 	/// <param name="data">pointer to the buffer to hash</param>
 	/// <param name="len">length of the buffer</param>
 	/// <returns>hash value corresponding to the buffer</returns>
-	[[nodiscard]] uint64_t fnv1a64(const char* data, size_t len) noexcept {
+	[[nodiscard]] uint64_t fnv1a64(std::span<const char> arr) noexcept {
 		uint64_t hash = k64fnvOffset;
-		const uint8_t* ptr = reinterpret_cast<const uint8_t*>(data);
-		for (size_t i = 0; i < len; i++) {
+		const uint8_t* ptr = reinterpret_cast<const uint8_t*>(arr.data());
+		for (size_t i = 0; i < arr.size(); i++) {
 			hash ^= static_cast<uint64_t>(ptr[i]);
 			hash *= k64fnvPrime;
 		}

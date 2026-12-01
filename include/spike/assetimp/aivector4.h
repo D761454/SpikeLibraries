@@ -48,7 +48,7 @@ File Summary:
 
 #include <spike/def_aliases.h>
 
-namespace assimp {
+namespace imp {
 	struct vector4 {
 		f32 x, y, z, w;
 

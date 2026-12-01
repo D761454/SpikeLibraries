@@ -1,44 +1,10 @@
-/*
-----------------------------------------------------------------------
-
-BSD 3-Clause License
-
-Copyright (c) 2026, Cayden Andrews
-
-Redistribution and use in source and binary forms, with or without
-modification, are permitted provided that the following conditions are met:
-
-1. Redistributions of source code must retain the above copyright notice, this
-   list of conditions and the following disclaimer.
-
-2. Redistributions in binary form must reproduce the above copyright notice,
-   this list of conditions and the following disclaimer in the documentation
-   and/or other materials provided with the distribution.
-
-3. Neither the name of the copyright holder nor the names of its
-   contributors may be used to endorse or promote products derived from
-   this software without specific prior written permission.
-
-THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS"
-AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
-IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
-DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE
-FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL
-DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR
-SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER
-CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
-OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
-OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
-
-----------------------------------------------------------------------
-*/
-
 #ifndef __SPIKE_PODIO_HPP
 #define __SPIKE_PODIO_HPP
 
 #include <cstring>
 #include <type_traits>
 #include <fstream>
+#include <span>
 
 /*
 ----------------------------------------------------------------------
@@ -78,10 +44,12 @@ namespace podio {
 	/// <param name="obj">Object to write</param>
 	/// <returns>if the write / os is good</returns>
 	template <typename T>
-	inline bool write_pod(std::ofstream& os, T const& obj) {
+	inline bool write_pod(std::ofstream& os, const T& obj) {
 		static_assert(is_pod_writable_v<T>, "write_pod requires trivially copyable, standard-layout type");
+		if (!os) throw std::runtime_error("Output stream is not open");
 		os.write(reinterpret_cast<char const*>(&obj), sizeof(T));
-		return os.good();
+		if (!os) throw std::runtime_error("Failed to write to file");
+		return static_cast<bool>(os);
 	}
 
 	/// <summary>
@@ -94,8 +62,28 @@ namespace podio {
 	template <typename T>
 	[[nodiscard]] inline bool read_pod(std::ifstream& is, T& out) {
 		static_assert(is_pod_writable_v<T>, "read_pod requires trivially copyable, standard-layout type");
+		if (!is) throw std::runtime_error("Output stream is not open");
 		is.read(reinterpret_cast<char*>(&out), sizeof(T));
-		return is.good();
+		return static_cast<bool>(is);
+	}
+
+	template <typename T>
+	inline bool write_pods(std::ofstream& os, std::span<const T> objArr) {
+		static_assert(is_pod_writable_v<T>, "write_pods requires trivially copyable, standard-layout type");
+		if (!os) throw std::runtime_error("Output stream is not open");
+		if (objArr.empty()) return static_cast<bool>(os);
+		os.write(reinterpret_cast<char const*>(objArr.data()), static_cast<std::streamsize>(objArr.size_bytes()));
+		if (!os) throw std::runtime_error("Failed to write to file");
+		return static_cast<bool>(os);
+	}
+
+	template <typename T>
+	[[nodiscard]] inline bool read_pods(std::ifstream& is, std::span<T> outArr) {
+		static_assert(is_pod_writable_v<T>, "read_pods requires trivially copyable, standard-layout type");
+		if (!is) throw std::runtime_error("Output stream is not open");
+		if (outArr.empty()) return static_cast<bool>(is);
+		is.read(reinterpret_cast<char*>(outArr.data()), static_cast<std::streamsize>(outArr.size_bytes()));
+		return static_cast<bool>(is);
 	}
 
 	/// <summary>

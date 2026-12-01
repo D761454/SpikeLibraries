@@ -51,16 +51,12 @@ File Summary:
 
 #include "spike/def_aliases.h"
 #include "spike/stl_aliases.h"
+#include "spike/error.hpp"
 
-namespace errlib {
-	struct Error;
-}
+#include "spike/assetimp/aicollection.h"
 
-namespace assimp {
+namespace imp {
 	class BaseImporter;
-
-	/*return type for an imported asset file*/
-	struct Collection;
 
 	/// <summary>
 	/// Importer object used for importing assets, claiming ownership of an imported scene
@@ -77,19 +73,17 @@ namespace assimp {
 
 		inline void SetFlags(u32 flags) { pp = flags; }
 
-		/// <summary>
-		/// reads in an asset file using the provided flags, parsing the asset(s) to create an asset colelction for use
-		/// </summary>
-		/// <param name="path">file path to the asset file</param>
-		/// <param name="flags">processing flags that modify the importers behaviour</param>
-		/// <returns>a pointer to the asset collection if import was successful, nullptr if not</returns>
-		const Collection* ReadFile(const string& path, u32 flags = 0);
+		/// <summary>Reads an asset file using the currently configured flags.</summary>
+		const Collection* ReadFile(const string& path);
 
-		/// <summary>
-		/// retrieve the last imported asset collection
-		/// </summary>
-		/// <returns>pointer to the held asset collection</returns>
-		const Collection* GetCollection();
+		/// <summary>Reads an asset file using the provided post-processing flags.</summary>
+		const Collection* ReadFile(const string& path, u32 flags);
+
+		/// <summary>Returns the error from the most recent read attempt.</summary>
+		const errlib::Error& GetLastError() const noexcept { return lastError; }
+
+		/// <summary>Retrieves the last imported asset collection.</summary>
+		const Collection* GetCollection() const noexcept;
 
 		/// <summary>
 		/// deletes the last imported asset collection
@@ -108,6 +102,7 @@ namespace assimp {
 	protected:
 		std::vector<BaseImporter*> importers;
 		Collection* scene;
+		errlib::Error lastError;
 		u32 pp = 0;
 	};
 }
