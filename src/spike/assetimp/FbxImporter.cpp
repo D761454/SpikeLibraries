@@ -407,6 +407,16 @@ errlib::Error imp::FbxImporter::InternReadFile(const string& file, Collection* s
 		}
 	}
 
+	for (Mesh& model : scene->models) {
+		if (useTangents ? model.vertices48.size() <= static_cast<usize>(kMaxU16) : model.vertices32.size() <= static_cast<usize>(kMaxU16)) {
+			model.indexBuffer16.reserve(model.indexBuffer32.size());
+			for (auto& it : model.indexBuffer32) {
+				model.indexBuffer16.push_back(static_cast<u16>(it));
+			}
+			model.indexBuffer32.clear();
+		}
+	}
+
 	scene->name = std::filesystem::path(file).filename().stem().string();
 	sourcePath = std::filesystem::absolute(file).string();
 
