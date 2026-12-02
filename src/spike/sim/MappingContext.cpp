@@ -178,7 +178,7 @@ void sim::MappingContext::UpdateContext(
 	}
 
 	for (auto& [name, act] : _doubleTaps) {
-		act.triggered = false;
+		act.thisFrame = false;
 		bool down = anyDown(act.keys);
 		bool edge = (!act.downPrevFrame && down);
 		act.downPrevFrame = down;
@@ -189,7 +189,7 @@ void sim::MappingContext::UpdateContext(
 				act.waiting = false;
 			}
 			else if (edge) {
-				act.triggered = true;
+				act.thisFrame = true;
 				act.waiting = false;
 				outBuffer.push_back(BufferedAction(_name, name, now));
 				EmitTrigger(name);
@@ -202,6 +202,24 @@ void sim::MappingContext::UpdateContext(
 	}
 
 	for (auto& [name, act] : _chords) {
+		act.thisFrame = false;
+		bool primaryDown = anyDown(act.keys);
+		bool primaryPressed = (!act.prevPrimaryDown && primaryDown);
+		act.prevPrimaryDown = primaryDown;
 
+		bool allModifiersHeld = true;
+		for (const auto& mod : act.holdKeys) {
+			if (!isDown(mod)) {
+				allModifiersHeld = false;
+				break;
+			}
+		}
+
+		bool primaryCond = act.requirePrimaryThisFrame ? primaryPressed : primaryDown;
+		if (allModifiersHeld && primaryCond) {
+			act.thisFrame = true;
+			outBuffer.push_back(BufferedAction(_name, name, now));
+			EmitTrigger(name);
+		}
 	}
 }

@@ -106,7 +106,7 @@ namespace sim {
 		std::chrono::steady_clock::time_point firstInput{};
 		bool downPrevFrame = false;
 		bool waiting = false;
-		bool triggered = false;
+		bool thisFrame = false;
 	};
 
 	struct ChordAction {
@@ -115,7 +115,7 @@ namespace sim {
 		std::vector<KeyInput> keys;
 		bool requirePrimaryThisFrame = true;
 		bool prevPrimaryDown = false;
-		bool triggered = false;
+		bool thisFrame = false;
 	};
 
 	struct BufferedAction {
