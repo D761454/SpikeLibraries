@@ -112,13 +112,13 @@ namespace sim {
 			return false;
 		}
 
-		void SetButtonRaw(InputDevice_ device, InputCode_ code, bool isDown) {
+		inline void SetButtonRaw(InputDevice_ device, InputCode_ code, bool isDown) {
 			KeyInput src(device, code);
 			if (isDown) _downButtons.insert(src);
 			else _downButtons.erase(src);
 		}
 
-		void SetAxisRaw(InputDevice_ device, InputCode_ code, f32 value) {
+		inline void SetAxisRaw(InputDevice_ device, InputCode_ code, f32 value) {
 			_axisValues[KeyInput(device, code)] = value;
 		}
 
@@ -128,16 +128,16 @@ namespace sim {
 			return it->second;
 		}
 
-		void SetActiveContexts(const std::vector<string>& contextNames) {
+		inline void SetActiveContexts(const std::vector<string>& contextNames) {
 			_activeContexts = contextNames;
 		}
 
-		void PushContext(const string& name) {
+		inline void PushContext(const string& name) {
 			if (std::find(_activeContexts.begin(), _activeContexts.end(), name) == _activeContexts.end())
 				_activeContexts.push_back(name);
 		}
 
-		void PopContext(const string& name) {
+		inline void PopContext(const string& name) {
 			_activeContexts.erase(std::remove(_activeContexts.begin(), _activeContexts.end(), name), _activeContexts.end());
 		}
 
