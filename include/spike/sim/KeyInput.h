@@ -47,13 +47,13 @@ namespace sim {
 		InputDevice_controller = 2
 	};
 
-	enum InputCodes : i32 {
+	enum InputCode_ : i32 {
 
 	};
 
 	struct KeyInput {
 		InputDevice_ device;
-		i32 code;
+		InputCode_ code;
 
 		bool operator==(const KeyInput& other) const noexcept {
 			return device == other.device && code == other.code;
@@ -63,7 +63,7 @@ namespace sim {
 	struct KeyInputHash {
 		std::size_t operator()(const KeyInput& b) const noexcept {
 			auto h1 = std::hash<i32>{}(static_cast<i32>(b.device));
-			auto h2 = std::hash<i32>{}(b.code);
+			auto h2 = std::hash<i32>{}(static_cast<i32>(b.code));
 			return h1 ^ (h2 + 0x9e3779b97f4a7c15ULL + (h1 << 6) + (h1 >> 2));
 		}
 	};

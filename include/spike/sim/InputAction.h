@@ -45,12 +45,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "spike/sim/KeyInput.h"
 
 namespace sim {
-	enum Trigger_ : i32 {
-		Trigger_pressed = 0,
-		Trigger_down = 1,
-		Trigger_released = 2
-	};
-
 	struct ActionState {
 		bool pressed = false;
 		bool down = false;
@@ -61,7 +55,6 @@ namespace sim {
 		string name;
 		std::vector<KeyInput> keys;
 		ActionState state;
-		bool enabled = true;
 	};
 
 	struct Axis1DInputAction {
@@ -72,14 +65,18 @@ namespace sim {
 		f32 deadZone = 0.15f;
 		f32 scale = 1.f;
 		f32 value = 0.f;
-		bool enabled = true;
+	};
+
+	struct Axis2D {
+		f32 x;
+		f32 y;
 	};
 
 	struct Axis2DInputAction {
 		struct AnalogStick {
 			InputDevice_ device;
-			i32 xCode;
-			i32 yCode;
+			InputCode_ xCode;
+			InputCode_ yCode;
 		};
 		string name;
 		std::vector<AnalogStick> analogSticks;
@@ -88,8 +85,7 @@ namespace sim {
 		std::vector<KeyInput> leftKeys;
 		std::vector<KeyInput> rightKeys;
 		f32 deadZone = 0.2f;
-		std::pair<f32, f32> value = { 0.f , 0.f };
-		bool enabled = true;
+		Axis2D value = { 0.f , 0.f };
 	};
 }
 

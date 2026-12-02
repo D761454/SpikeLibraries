@@ -49,25 +49,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "spike/sim/InputAction.h"
 
 namespace sim {
-    inline f32 apply_deadzone1D(f32 raw, f32 deadZone) {
-        deadZone = std::clamp(deadZone, 0.f, 0.99f);
-        const f32 mag = std::fabs(raw);
-        if (mag <= deadZone) return 0.f;
-        const f32 sign = (raw >= 0.f) ? 1.f : -1.f;
-        const f32 scaled = (mag - deadZone) / (1.f - deadZone);
-        return sign * std::clamp(scaled, 0.f, 1.f);
-    }
-
-    inline std::pair<f32, f32> apply_radial_deadzone2D(std::pair<f32, f32> raw, f32 deadZone) {
-        deadZone = std::clamp(deadZone, 0.0f, 0.99f);
-        const f32 len = std::hypot(raw.first, raw.second); // valid usage here as less frequent
-        if (len <= deadZone || len == 0.f) return { 0.f, 0.f };
-        const f32 clamped = std::min(len, 1.f);
-        const f32 scaled = (clamped - deadZone) / (1.f - deadZone);
-        const f32 scale = scaled / len;
-        return { raw.first * scale, raw.second * scale };
-    }
-
 	class InputManager {
 		uset<KeyInput, KeyInputHash> _rawInputs;
 		umap<string, InputAction> _mappings;
