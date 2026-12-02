@@ -69,6 +69,11 @@ namespace sim {
 		InputCode_mouse7 = 6,
 		InputCode_mouse8 = 7,
 
+		InputCode_mouse_delta_x = 100,
+		InputCode_mouse_delta_y = 101,
+		InputCode_mouse_scroll_x = 102,
+		InputCode_mouse_scroll_y = 103,
+
 		InputCode_mouse_left = InputCode_mouse1,
 		InputCode_mouse_right = InputCode_mouse2,
 		InputCode_mouse_middle = InputCode_mouse3,
@@ -255,7 +260,7 @@ namespace sim {
 
 	struct KeyInput {
 		InputDevice_ device;
-		InputCode_ code;
+		i32 code;
 
 		bool operator==(const KeyInput& other) const noexcept {
 			return device == other.device && code == other.code;
@@ -265,7 +270,7 @@ namespace sim {
 	struct KeyInputHash {
 		std::size_t operator()(const KeyInput& b) const noexcept {
 			auto h1 = std::hash<i32>{}(static_cast<i32>(b.device));
-			auto h2 = std::hash<i32>{}(static_cast<i32>(b.code));
+			auto h2 = std::hash<i32>{}(b.code);
 			return h1 ^ (h2 + 0x9e3779b97f4a7c15ULL + (h1 << 6) + (h1 >> 2));
 		}
 	};

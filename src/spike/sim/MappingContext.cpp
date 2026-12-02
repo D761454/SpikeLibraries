@@ -158,7 +158,7 @@ void sim::MappingContext::UpdateContext(
 		f32 combinedValue = 0.f;
 		for (const auto& binding : act.analogKeys) {
 			if (isConsumed(binding)) continue;
-			f32 value = ApplyDeadzone1D(getAxis(binding.device, binding.code), act.deadZone);
+			f32 value = ApplyDeadzone1D(getAxis(binding.device, static_cast<InputCode_>(binding.code)), act.deadZone);
 			if (std::fabs(value) > std::fabs(combinedValue)) combinedValue = value;
 		}
 		f32 dig = 0.f;
@@ -177,7 +177,7 @@ void sim::MappingContext::UpdateContext(
 			KeyInput x = { binding.device, binding.xCode };
 			KeyInput y = { binding.device, binding.yCode };
 
-			Axis2D raw(isConsumed(x) ? 0.f : getAxis(x.device, x.code), isConsumed(y) ? 0.f : getAxis(y.device, y.code));
+			Axis2D raw(isConsumed(x) ? 0.f : getAxis(x.device, static_cast<InputCode_>(x.code)), isConsumed(y) ? 0.f : getAxis(y.device, static_cast<InputCode_>(y.code)));
 			Axis2D filtered = ApplyDeadzone2D(raw, act.deadZone);
 			f32 mag = std::sqrtf((filtered.x * filtered.x) + (filtered.y * filtered.y));
 
