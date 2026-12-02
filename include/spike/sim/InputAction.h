@@ -37,7 +37,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #define __SPIKE_SIM_INPUT_ACTION_H
 
 #include <vector>
-#include <utility>
+#include <chrono>
 
 #include <spike/def_aliases.h>
 #include <spike/stl_aliases.h>
@@ -86,6 +86,12 @@ namespace sim {
 		std::vector<KeyInput> rightKeys;
 		f32 deadZone = 0.2f;
 		Axis2D value = { 0.f , 0.f };
+	};
+
+	struct BufferedAction {
+		string context;
+		string action;
+		std::chrono::steady_clock timestamp;
 	};
 }
 

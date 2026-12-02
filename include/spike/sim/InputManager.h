@@ -48,6 +48,10 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "spike/sim/MappingContext.h"
 
 namespace sim {
+	/// <summary>
+	/// Primary input manager used to handle global input state, holding various 
+	/// mapping contexts to allow specific inputs for different scenarios.
+	/// </summary>
 	class InputManager {
 		uset<KeyInput, KeyInputHash> _downButtons;
 		umap<KeyInput, f32, KeyInputHash> _axisValues;
@@ -118,8 +122,6 @@ namespace sim {
 			}
 			return {};
 		}
-
-
 	};
 }
 

@@ -39,6 +39,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include <type_traits>
 
 #include <spike/def_aliases.h>
+#include <spike/stl_aliases.h>
 
 namespace sim {
 	enum InputDevice_ : i32 {
@@ -46,6 +47,15 @@ namespace sim {
 		InputDevice_mouse = 1,
 		InputDevice_controller = 2
 	};
+
+	inline string_view to_string(InputDevice_ device) noexcept {
+		switch (device) {
+		case InputDevice_keyboard: return "Keyboard";
+		case InputDevice_mouse: return "Mouse";
+		case InputDevice_controller: return "Controller";
+		default: return "Keyboard";
+		}
+	}
 
 	enum InputCode_ : i32 {
 		InputCode_unknown = -1,
