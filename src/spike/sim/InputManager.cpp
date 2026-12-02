@@ -33,3 +33,37 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 ----------------------------------------------------------------------
 */
 
+#include "spike/sim/InputManager.h"
+
+#include <chrono>
+#include <memory>
+
+#include <GLFW/glfw3.h>
+
+#include "spike/sim/GlfwInputBackend.h"
+
+void sim::InputManager::AttachGlfwWindow(GLFWwindow* window) {
+	if (!window) {
+		_glfwBackend.reset();
+		return;
+	}
+	if (!_glfwBackend) {
+		_glfwBackend = std::make_unique<GlfwInputBackend>(*this);
+	}
+	_glfwBackend->Attach(window);
+}
+
+void sim::InputManager::Update(std::chrono::steady_clock::time_point now) {
+	if (_glfwBackend) {
+		if (_pollEventsInUpdate) glfwPollEvents();
+		_glfwBackend->PollFrame();
+	}
+
+	for (const auto& name : _activeContexts) {
+		if (auto it = _contexts.find(name); it != _contexts.end())
+			it->second.UpdateContext(_downButtons, _axisValues, now, _actionBuffer);
+	}
+	PruneBuffer(now);
+
+	if (_glfwBackend) _glfwBackend->EndFrame();
+}

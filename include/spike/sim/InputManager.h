@@ -48,7 +48,11 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "spike/sim/InputAction.h"
 #include "spike/sim/MappingContext.h"
 
+struct GLFWwindow;
+
 namespace sim {
+	class GlfwInputBackend;
+
 	/// <summary>
 	/// Primary input manager used to handle global input state, holding various 
 	/// mapping contexts to allow specific inputs for different scenarios.
@@ -61,6 +65,9 @@ namespace sim {
 
 		std::vector<BufferedAction> _actionBuffer;
 		f64 _bufferRetention = 0.25; // most buffers for varuous gameplay systems are short, e.g. pressed jump before hitting ground
+
+		std::unique_ptr<GlfwInputBackend> _glfwBackend;
+		bool _pollEventsInUpdate = true;
 
 		/// <summary>
 		/// removes timed out events from the buffer
@@ -77,13 +84,15 @@ namespace sim {
 		}
 
 	public:
-		void Update(std::chrono::steady_clock::time_point now = std::chrono::steady_clock::now()) {
-			for (const auto& name : _activeContexts) {
-				if (auto it = _contexts.find(name); it != _contexts.end())
-					it->second.UpdateContext(_downButtons, _axisValues, now, _actionBuffer);
-			}
-			PruneBuffer(now);
-		}
+		InputManager() = default;
+		~InputManager() = default;
+
+		void AttachGlfwWindow(GLFWwindow* window);
+
+		void SetPollEventsEnabled(bool enabled) noexcept { _pollEventsInUpdate = enabled; }
+		bool IsPollEventsEnabled() const noexcept { return _pollEventsInUpdate; }
+
+		void Update(std::chrono::steady_clock::time_point now = std::chrono::steady_clock::now());
 
 		inline void SetBufferRetention(f64 seconds) noexcept {
 			_bufferRetention = std::max(0.0, seconds);
@@ -176,6 +185,11 @@ namespace sim {
 			}
 			return false;
 		}
+
+		InputManager(InputManager&&) noexcept = default;
+		InputManager& operator=(InputManager&&) noexcept = default;
+		InputManager(const InputManager&) = delete;
+		InputManager& operator=(const InputManager&) = delete;
 	};
 }
 

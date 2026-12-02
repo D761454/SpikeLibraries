@@ -39,7 +39,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include <GLFW/glfw3.h>
 
 #include <spike/def_aliases.h>
-#include <spike/stl_aliases.h>
 
 #include "KeyInput.h"
 #include "spike/sim/InputManager.h"
@@ -99,9 +98,11 @@ namespace sim {
         explicit GlfwInputBackend(InputManager& manager) : _manager(manager) {}
 
         /// <summary>
-        /// Called once per frame after glfwPollEvents and before managers update
+        /// Called once per frame before the input managers update
         /// </summary>
         void PollFrame() {
+            glfwPollEvents();
+
             _manager.SetAxisRaw(InputDevice_mouse, InputCode_mouse_delta_x, _deltaX);
             _manager.SetAxisRaw(InputDevice_mouse, InputCode_mouse_delta_y, _deltaY);
             _manager.SetAxisRaw(InputDevice_mouse, InputCode_mouse_scroll_x, _scrollX);
