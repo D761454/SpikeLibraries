@@ -55,6 +55,13 @@ namespace sim {
         std::vector<string> _activeContexts;
 
 	public:
+		void Update() {
+			for (const auto& name : _activeContexts) {
+				if (auto it = _contexts.find(name); it != _contexts.end())
+					it->second.UpdateContext(_downButtons, _axisValues);
+			}
+		}
+
 		void SetButtonRaw(InputDevice_ device, InputCode_ code, bool isDown) {
 			KeyInput src(device, code);
 			if (isDown) _downButtons.insert(src);
@@ -67,9 +74,8 @@ namespace sim {
 
 		MappingContext& CreateContext(const string& name) {
 			auto [it, _] = _contexts.emplace(name, MappingContext(name));
-			if (_activeContexts.empty()) {
+			if (_activeContexts.empty())
 				_activeContexts.push_back(name);
-			}
 			return it->second;
 		}
 
@@ -78,14 +84,42 @@ namespace sim {
 		}
 
 		void PushContext(const string& name) {
-			if (std::find(_activeContexts.begin(), _activeContexts.end(), name) == _activeContexts.end()) {
+			if (std::find(_activeContexts.begin(), _activeContexts.end(), name) == _activeContexts.end())
 				_activeContexts.push_back(name);
-			}
 		}
 
 		void PopContext(const string& name) {
 			_activeContexts.erase(std::remove(_activeContexts.begin(), _activeContexts.end(), name), _activeContexts.end());
 		}
+
+		ActionState GetButton(const string& action) const {
+			for (auto it = _activeContexts.rbegin(); it != _activeContexts.rend(); ++it) {
+				if (auto ctxIt = _contexts.find(*it); ctxIt != _contexts.end()) {
+					return ctxIt->second.GetButtonState(action);
+				}
+			}
+			return {};
+		}
+
+		f32 GetAxis1D(const string& action) const {
+			for (auto it = _activeContexts.rbegin(); it != _activeContexts.rend(); ++it) {
+				if (auto ctxIt = _contexts.find(*it); ctxIt != _contexts.end()) {
+					return ctxIt->second.GetAxis1D(action);
+				}
+			}
+			return 0.f;
+		}
+
+		Axis2D GetAxis2D(const string& action) const {
+			for (auto it = _activeContexts.rbegin(); it != _activeContexts.rend(); ++it) {
+				if (auto ctxIt = _contexts.find(*it); ctxIt != _contexts.end()) {
+					return ctxIt->second.GetAxis2D(action);
+				}
+			}
+			return {};
+		}
+
+
 	};
 }
 
