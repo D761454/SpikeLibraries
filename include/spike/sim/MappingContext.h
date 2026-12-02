@@ -47,6 +47,10 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "spike/sim/InputAction.h"
 
 namespace sim {
+	/// <summary>
+	/// This class acts as a unique context for inputs, whereby it contains a list of different 
+	/// button, axis1D and axis2D input actions that may be queried for input.
+	/// </summary>
 	class MappingContext {
 		string _name;
 		umap<string, ButtonInputAction> _buttons;
@@ -105,7 +109,8 @@ namespace sim {
 		}
 
 		/// <summary>
-		/// Updates all mapped input actions states / values based on the current frames input state
+		/// Updates all mapped input actions states / values based on the current frames input state.
+		/// This should be called within an applications main loop to ensure polling each frame.
 		/// </summary>
 		/// <param name="downButtons">currently pressed buttons during this frame</param>
 		/// <param name="axisValues">current axis values during this frame</param>
