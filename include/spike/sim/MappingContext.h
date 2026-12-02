@@ -56,11 +56,15 @@ namespace sim {
 	class MappingContext {
 		using ButtonCallback = std::function<void(const string& actionName)>;
 		using Axis2DCallback = std::function<void(const string& actionName, Axis2D value)>;
+		using TriggerCallback = std::function<void(const string& actionName)>;
 
 		string _name;
 		umap<string, ButtonInputAction> _buttons;
 		umap<string, Axis1DInputAction> _axes1D;
 		umap<string, Axis2DInputAction> _axes2D;
+		umap<string, HoldAction> _holds;
+		umap<string, DoubleTapAction> _doubleTaps;
+		umap<string, ChordAction> _chords;
 
 		struct ButtonListener {
 			i32 id;
@@ -72,14 +76,38 @@ namespace sim {
 			Axis2DCallback callback;
 		};
 
+		struct TriggerListener { 
+			i32 id; 
+			TriggerCallback callback;
+		};
+
 		umap<string, std::vector<ButtonListener>> _pressedListeners;
 		umap<string, std::vector<ButtonListener>> _releasedListeners;
 		umap<string, std::vector<Axis2DListener>> _axis2DListeners;
+		umap<string, std::vector<TriggerListener>> _triggerListeners;
 		i32 _nextListenerId = 1;
 
 		inline f32 ApplyDeadzone1D(f32 raw, f32 deadZone) const;
 
 		inline Axis2D ApplyDeadzone2D(Axis2D raw, f32 deadZone) const;
+
+		inline void EmitButton(const umap<string, std::vector<ButtonListener>>& map, const string& name) const {
+			if (auto it = map.find(name); it != map.end()) {
+				for (const auto& l : it->second) l.callback(name);
+			}
+		}
+
+		inline void EmitAxis(const string& name, const Axis2D& value) const {
+			if (auto it = _axis2DListeners.find(name); it != _axis2DListeners.end()) {
+				for (const auto& l : it->second) l.callback(name, value);
+			}
+		}
+
+		inline void EmitTrigger(const string& name) const {
+			if (auto it = _triggerListeners.find(name); it != _triggerListeners.end()) {
+				for (const auto& l : it->second) l.callback(name);
+			}
+		}
 
 	public:
 		explicit MappingContext(string name) : _name(std::move(name)) {}
@@ -96,6 +124,18 @@ namespace sim {
 
 		void AddAction(const Axis2DInputAction& ia) {
 			_axes2D[ia.name] = ia;
+		}
+
+		void AddAction(const HoldAction& ia) {
+			_holds[ia.name] = ia;
+		}
+
+		void AddAction(const DoubleTapAction& ia) {
+			_doubleTaps[ia.name] = ia;
+		}
+
+		void AddAction(const ChordAction& ia) {
+			_chords[ia.name] = ia;
 		}
 
 		ActionState GetButtonState(const string& name) const {
@@ -132,9 +172,15 @@ namespace sim {
 			return id;
 		}
 
-		i32 OnAxisChanged(const string& name, Axis2DCallback callback) {
+		i32 OnAxis2DChanged(const string& name, Axis2DCallback callback) {
 			i32 id = _nextListenerId++;
 			_axis2DListeners[name].push_back({ id, std::move(callback) });
+			return id;
+		}
+
+		i32 OnTriggered(const string& name, TriggerCallback callback) {
+			i32 id = _nextListenerId++;
+			_triggerListeners[name].push_back({ id, std::move(callback) });
 			return id;
 		}
 

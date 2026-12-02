@@ -76,32 +76,31 @@ void sim::MappingContext::UpdateContext(
 		return downButtons.find(src) != downButtons.end();
 	};
 
+	auto anyDown = [&](const std::vector<KeyInput>& list) {
+		for (const auto& binding : list) {
+			if (isDown(binding)) return true;
+		}
+		return false;
+	};
+
 	auto getAxis = [&](InputDevice_ dev, InputCode_ code) {
 		auto it = axisValues.find({ dev, code });
 		return (it != axisValues.end()) ? it->second : 0.f;
 	};
 
 	for (auto& [name, act] : _buttons) {
-		bool activeNow = false;
-		for (const auto& binding : act.keys) {
-			if (isDown(binding)) { activeNow = true; break; }
-		}
-
+		bool active = anyDown(act.keys);
 		bool wasDown = act.state.down;
-		act.state.down = activeNow;
-		act.state.pressed = (!wasDown && activeNow);
-		act.state.released = (wasDown && !activeNow);
+		act.state.down = active;
+		act.state.pressed = (!wasDown && active);
+		act.state.released = (wasDown && !active);
 
 		if (act.state.pressed) {
 			outBuffer.push_back(BufferedAction(_name, name, now));
-			if (auto it = _pressedListeners.find(name); it != _pressedListeners.end()) {
-				for (const auto& l : it->second) l.callback(name);
-			}
+			EmitButton(_pressedListeners, name);
 		}
 		if (act.state.released) {
-			if (auto it = _releasedListeners.find(name); it != _releasedListeners.end()) {
-				for (const auto& l : it->second) l.callback(name);
-			}
+			EmitButton(_releasedListeners, name);
 		}
 	}
 
