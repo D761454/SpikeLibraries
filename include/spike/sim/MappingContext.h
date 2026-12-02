@@ -39,6 +39,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include <utility>
 #include <functional>
 #include <vector>
+#include <chrono>
 
 #include <spike/def_aliases.h>
 #include <spike/stl_aliases.h>
@@ -142,7 +143,8 @@ namespace sim {
 		/// </summary>
 		/// <param name="downButtons">currently pressed buttons during this frame</param>
 		/// <param name="axisValues">current axis values during this frame</param>
-		void UpdateContext(const uset<KeyInput, KeyInputHash>& downButtons, const umap<KeyInput, f32, KeyInputHash>& axisValues);
+		void UpdateContext(const uset<KeyInput, KeyInputHash>& downButtons, const umap<KeyInput, f32, KeyInputHash>& axisValues, 
+			std::chrono::steady_clock::time_point now, std::vector<BufferedAction>& outBuffer);
 	};
 }
 

@@ -38,6 +38,8 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include <algorithm>
 #include <utility>
 #include <cmath>
+#include <chrono>
+#include <vector>
 
 #include <spike/def_aliases.h>
 #include <spike/stl_aliases.h>
@@ -64,29 +66,38 @@ inline sim::Axis2D sim::MappingContext::ApplyDeadzone2D(Axis2D raw, f32 deadZone
 	return { raw.x * scale, raw.y * scale };
 }
 
-void sim::MappingContext::UpdateContext(const uset<KeyInput, KeyInputHash>& downButtons, const umap<KeyInput, f32, KeyInputHash>& axisValues) {
+void sim::MappingContext::UpdateContext(
+	const uset<KeyInput, KeyInputHash>& downButtons, 
+	const umap<KeyInput, f32, KeyInputHash>& axisValues, 
+	std::chrono::steady_clock::time_point now, 
+	std::vector<BufferedAction>& outBuffer) 
+{
 	auto isDown = [&](const KeyInput& src) {
 		return downButtons.find(src) != downButtons.end();
-		};
+	};
 
 	auto getAxis = [&](InputDevice_ dev, InputCode_ code) {
 		auto it = axisValues.find({ dev, code });
 		return (it != axisValues.end()) ? it->second : 0.f;
-		};
+	};
 
 	for (auto& [name, act] : _buttons) {
 		bool activeNow = false;
 		for (const auto& binding : act.keys) {
-			if (isDown(binding)) {
-				activeNow = true;
-				break;
-			}
+			if (isDown(binding)) { activeNow = true; break; }
 		}
 
 		bool wasDown = act.state.down;
 		act.state.down = activeNow;
 		act.state.pressed = (!wasDown && activeNow);
 		act.state.released = (wasDown && !activeNow);
+
+		if (act.state.pressed) {
+			outBuffer.push_back(BufferedAction(_name, name, now));
+		}
+		if (act.state.released) {
+
+		}
 	}
 
 	for (auto& [name, act] : _axes1D) {

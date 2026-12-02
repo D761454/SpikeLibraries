@@ -91,7 +91,7 @@ namespace sim {
 	struct BufferedAction {
 		string context;
 		string action;
-		std::chrono::steady_clock timestamp;
+		std::chrono::steady_clock::time_point timestamp;
 	};
 }
 
