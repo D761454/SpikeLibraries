@@ -38,6 +38,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 #include <utility>
 #include <functional>
+#include <algorithm>
 #include <vector>
 #include <chrono>
 
@@ -135,6 +136,20 @@ namespace sim {
 			i32 id = _nextListenerId++;
 			_axis2DListeners[name].push_back({ id, std::move(callback) });
 			return id;
+		}
+
+		void RemoveListener(i32 id) {
+			auto eraseFromBtnMap = [&](auto& map) {
+				for (auto& [_, list] : map) {
+					list.erase(std::remove_if(list.begin(), list.end(),
+						[&](const auto& item) { return item.id == id; }),
+						list.end());
+				}
+			};
+
+			eraseFromBtnMap(_pressedListeners);
+			eraseFromBtnMap(_releasedListeners);
+			eraseFromBtnMap(_axis2DListeners);
 		}
 
 		/// <summary>

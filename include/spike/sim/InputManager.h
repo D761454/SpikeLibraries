@@ -85,7 +85,7 @@ namespace sim {
 			PruneBuffer(now);
 		}
 
-		inline void SetBufferRetentionSeconds(f64 seconds) noexcept {
+		inline void SetBufferRetention(f64 seconds) noexcept {
 			_bufferRetention = std::max(0.0, seconds);
 		}
 
