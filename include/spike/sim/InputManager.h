@@ -89,6 +89,22 @@ namespace sim {
 			_bufferRetention = std::max(0.0, seconds);
 		}
 
+		bool ConsumeBufferedAction(const string& name, f64 maxAge, std::chrono::steady_clock::time_point now = std::chrono::steady_clock::now()) {
+			for (auto it = _activeContexts.rbegin(); it != _activeContexts.rend(); ++it) {
+				const string& ctxName = *it;
+				for (auto actIt = _actionBuffer.begin(); actIt != _actionBuffer.end(); ++actIt) {
+					if (actIt->context == ctxName && actIt->action == name) {
+						f64 ageSec = std::chrono::duration<f64>(now - actIt->timestamp).count();
+						if (ageSec <= maxAge) {
+							_actionBuffer.erase(actIt);
+							return true;
+						}
+					}
+				}
+			}
+			return false;
+		}
+
 		void SetButtonRaw(InputDevice_ device, InputCode_ code, bool isDown) {
 			KeyInput src(device, code);
 			if (isDown) _downButtons.insert(src);
