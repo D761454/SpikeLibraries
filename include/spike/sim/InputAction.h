@@ -72,12 +72,17 @@ namespace sim {
 		f32 y;
 	};
 
+	struct AnalogStick {
+		InputDevice_ device = InputDevice_controller;
+		InputCode_ xCode = InputCode_gamepad_axis_left;
+		InputCode_ yCode = InputCode_gamepad_axis_down;
+
+		bool operator==(const AnalogStick& other) const {
+			return device == other.device && xCode == other.xCode && yCode == other.yCode;
+		}
+	};
+
 	struct Axis2DInputAction {
-		struct AnalogStick {
-			InputDevice_ device = InputDevice_controller;
-			InputCode_ xCode = InputCode_gamepad_axis_left;
-			InputCode_ yCode = InputCode_gamepad_axis_down;
-		};
 		string name;
 		std::vector<AnalogStick> analogSticks;
 		std::vector<KeyInput> upKeys;

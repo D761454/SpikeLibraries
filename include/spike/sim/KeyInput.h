@@ -262,7 +262,7 @@ namespace sim {
 		InputDevice_ device;
 		i32 code;
 
-		bool operator==(const KeyInput& other) const noexcept {
+		bool operator==(const KeyInput& other) const {
 			return device == other.device && code == other.code;
 		}
 	};

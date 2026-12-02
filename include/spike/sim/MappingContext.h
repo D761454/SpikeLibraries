@@ -209,11 +209,16 @@ namespace sim {
 			srcs3.erase(std::remove(srcs3.begin(), srcs3.end(), src), srcs3.end());
 		}
 
-		void UnbindAxis2DSource(const string& name, KeyInput src) {
+		void UnbindAxis2DSource(const string& name, AnalogStick src) {
 			auto it = _axes2D.find(name);
 			if (it == _axes2D.end()) return;
 			auto& srcs = it->second.analogSticks;
 			srcs.erase(std::remove(srcs.begin(), srcs.end(), src), srcs.end());
+		}
+
+		void UnbindAxis2DSource(const string& name, KeyInput src) {
+			auto it = _axes2D.find(name);
+			if (it == _axes2D.end()) return;
 			auto& srcs2 = it->second.upKeys;
 			srcs2.erase(std::remove(srcs2.begin(), srcs2.end(), src), srcs2.end());
 			auto& srcs3 = it->second.downKeys;
