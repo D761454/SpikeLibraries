@@ -94,9 +94,14 @@ void sim::MappingContext::UpdateContext(
 
 		if (act.state.pressed) {
 			outBuffer.push_back(BufferedAction(_name, name, now));
+			if (auto it = _pressedListeners.find(name); it != _pressedListeners.end()) {
+				for (const auto& l : it->second) l.callback(name);
+			}
 		}
 		if (act.state.released) {
-
+			if (auto it = _releasedListeners.find(name); it != _releasedListeners.end()) {
+				for (const auto& l : it->second) l.callback(name);
+			}
 		}
 	}
 
