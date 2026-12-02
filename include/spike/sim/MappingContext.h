@@ -153,6 +153,13 @@ namespace sim {
 			return (it != _axes2D.end()) ? it->second.value : Axis2D(0.f, 0.f);
 		}
 
+		bool WasTriggered(const string& name) const {
+			if (auto it = _holds.find(name); it != _holds.end()) return it->second.thisFrame;
+			if (auto it = _doubleTaps.find(name); it != _doubleTaps.end()) return it->second.thisFrame;
+			if (auto it = _chords.find(name); it != _chords.end()) return it->second.thisFrame;
+			return false;
+		}
+
 		void SetButtonSources(const string& name, const std::vector<KeyInput>& sources) {
 			auto it = _buttons.find(name);
 			if (it != _buttons.end()) {

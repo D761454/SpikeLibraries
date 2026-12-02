@@ -167,6 +167,15 @@ namespace sim {
 			}
 			return {};
 		}
+
+		bool WasTriggered(const string& action) const {
+			for (auto it = _activeContexts.rbegin(); it != _activeContexts.rend(); ++it) {
+				if (auto ctxIt = _contexts.find(*it); ctxIt != _contexts.end()) {
+					return ctxIt->second.WasTriggered(action);
+				}
+			}
+			return false;
+		}
 	};
 }
 
