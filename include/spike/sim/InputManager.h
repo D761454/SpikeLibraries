@@ -39,6 +39,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include <algorithm>
 #include <memory>
 #include <vector>
+#include <chrono>
 
 #include <spike/def_aliases.h>
 #include <spike/stl_aliases.h>
@@ -58,12 +59,34 @@ namespace sim {
         umap<string, MappingContext> _contexts;
         std::vector<string> _activeContexts;
 
+		std::vector<BufferedAction> _actionBuffer;
+		f64 _bufferRetention = 0.25;
+
+		/// <summary>
+		/// removes timed out events from the buffer
+		/// </summary>
+		/// <param name="now"></param>
+		void PruneBuffer(std::chrono::steady_clock::time_point now) {
+			_actionBuffer.erase(
+				std::remove_if(_actionBuffer.begin(), _actionBuffer.end(),
+					[&](const BufferedAction& act) {
+						f64 age = std::chrono::duration<f64>(now - act.timestamp).count();
+						return age > _bufferRetention;
+					}
+				), _actionBuffer.end());
+		}
+
 	public:
-		void Update() {
+		void Update(std::chrono::steady_clock::time_point now = std::chrono::steady_clock::now()) {
 			for (const auto& name : _activeContexts) {
 				if (auto it = _contexts.find(name); it != _contexts.end())
-					it->second.UpdateContext(_downButtons, _axisValues);
+					it->second.UpdateContext(_downButtons, _axisValues, now, _actionBuffer);
 			}
+			PruneBuffer(now);
+		}
+
+		inline void SetBufferRetentionSeconds(f64 seconds) noexcept {
+			_bufferRetention = std::max(0.0, seconds);
 		}
 
 		void SetButtonRaw(InputDevice_ device, InputCode_ code, bool isDown) {
@@ -78,8 +101,7 @@ namespace sim {
 
 		MappingContext& CreateContext(const string& name) {
 			auto [it, _] = _contexts.emplace(name, MappingContext(name));
-			if (_activeContexts.empty())
-				_activeContexts.push_back(name);
+			if (_activeContexts.empty()) _activeContexts.push_back(name);
 			return it->second;
 		}
 
