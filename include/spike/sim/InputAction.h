@@ -74,9 +74,9 @@ namespace sim {
 
 	struct Axis2DInputAction {
 		struct AnalogStick {
-			InputDevice_ device;
-			InputCode_ xCode;
-			InputCode_ yCode;
+			InputDevice_ device = InputDevice_controller;
+			InputCode_ xCode = InputCode_gamepad_axis_left;
+			InputCode_ yCode = InputCode_gamepad_axis_down;
 		};
 		string name;
 		std::vector<AnalogStick> analogSticks;
@@ -86,6 +86,36 @@ namespace sim {
 		std::vector<KeyInput> rightKeys;
 		f32 deadZone = 0.2f;
 		Axis2D value = { 0.f , 0.f };
+	};
+
+	struct HoldAction {
+		string name;
+		std::vector<KeyInput> keys;
+		f64 minHold = 0.5;
+		bool oncePerHold = true;
+		bool isHolding = false;
+		bool thisHold = false;
+		bool thisFrame = false;
+		std::chrono::steady_clock::time_point start{};
+	};
+
+	struct DoubleTapAction {
+		string name;
+		std::vector<KeyInput> keys;
+		f64 maxSpacing = 0.25;
+		std::chrono::steady_clock::time_point firstInput{};
+		bool downPrevFrame = false;
+		bool waiting = false;
+		bool triggered = false;
+	};
+
+	struct ChordAction {
+		string name;
+		std::vector<KeyInput> holdKeys;
+		std::vector<KeyInput> keys;
+		bool requirePrimaryThisFrame = true;
+		bool prevPrimaryDown = false;
+		bool triggered = false;
 	};
 
 	struct BufferedAction {

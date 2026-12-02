@@ -138,6 +138,10 @@ namespace sim {
 			return id;
 		}
 
+		/// <summary>
+		/// Used to remove a function callback when the entity who registered a callback is destroyed
+		/// </summary>
+		/// <param name="id"></param>
 		void RemoveListener(i32 id) {
 			auto eraseFromBtnMap = [&](auto& map) {
 				for (auto& [_, list] : map) {
