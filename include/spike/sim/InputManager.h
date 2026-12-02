@@ -60,7 +60,7 @@ namespace sim {
         std::vector<string> _activeContexts;
 
 		std::vector<BufferedAction> _actionBuffer;
-		f64 _bufferRetention = 0.25;
+		f64 _bufferRetention = 0.25; // most buffers for varuous gameplay systems are short, e.g. pressed jump before hitting ground
 
 		/// <summary>
 		/// removes timed out events from the buffer
@@ -89,6 +89,13 @@ namespace sim {
 			_bufferRetention = std::max(0.0, seconds);
 		}
 
+		/// <summary>
+		/// returns if an input action of name was triggered within the timespan of maxAge before now
+		/// </summary>
+		/// <param name="name"></param>
+		/// <param name="maxAge"></param>
+		/// <param name="now"></param>
+		/// <returns></returns>
 		bool ConsumeBufferedAction(const string& name, f64 maxAge, std::chrono::steady_clock::time_point now = std::chrono::steady_clock::now()) {
 			for (auto it = _activeContexts.rbegin(); it != _activeContexts.rend(); ++it) {
 				const string& ctxName = *it;
