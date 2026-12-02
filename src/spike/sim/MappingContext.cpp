@@ -109,8 +109,7 @@ void sim::MappingContext::UpdateContext(
 		f32 combinedValue = 0.f;
 		for (const auto& binding : act.analogKeys) {
 			f32 value = ApplyDeadzone1D(getAxis(binding.device, binding.code), act.deadZone);
-			if (std::fabs(value) > std::fabs(combinedValue))
-				combinedValue = value;
+			if (std::fabs(value) > std::fabs(combinedValue)) combinedValue = value;
 		}
 		f32 dig = 0.f;
 		for (const auto& binding : act.negativeKeys) if (isDown(binding)) dig -= 1.f;
@@ -147,6 +146,14 @@ void sim::MappingContext::UpdateContext(
 			dig.y /= digLen;
 		}
 
-		act.value = (digLen > bestMag) ? dig : bestAxis;
+		Axis2D nextVal = (digLen > bestMag) ? dig : bestAxis;
+		bool changed = (std::fabs(nextVal.x - act.value.x) > 1e-4f) || (std::fabs(nextVal.y - act.value.y) > 1e-4f);
+		act.value = nextVal;
+
+		if (changed) {
+			if (auto it = _axis2DListeners.find(name); it != _axis2DListeners.end()) {
+				for (const auto& l : it->second) l.callback(name, act.value);
+			}
+		}
 	}
 }
