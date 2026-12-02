@@ -39,6 +39,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include <utility>
 #include <functional>
 #include <algorithm>
+#include <memory>
 #include <vector>
 #include <chrono>
 
@@ -160,11 +161,50 @@ namespace sim {
 			return false;
 		}
 
-		void SetButtonSources(const string& name, const std::vector<KeyInput>& sources) {
+		ButtonInputAction* GetButtonIA(const string& name) {
 			auto it = _buttons.find(name);
-			if (it != _buttons.end()) {
-				it->second.keys = sources;
-			}
+			return it == _buttons.end() ? nullptr : &it->second;
+		}
+
+		Axis1DInputAction* GetAxis1DIA(const string& name) {
+			auto it = _axes1D.find(name);
+			return it == _axes1D.end() ? nullptr : &it->second;
+		}
+
+		Axis2DInputAction* GetAxes2DIA(const string& name) {
+			auto it = _axes2D.find(name);
+			return it == _axes2D.end() ? nullptr : &it->second;
+		}
+
+		HoldAction* GetHoldIA(const string& name) {
+			auto it = _holds.find(name);
+			return it == _holds.end() ? nullptr : &it->second;
+		}
+
+		DoubleTapAction* GetDoubleTapIA(const string& name) {
+			auto it = _doubleTaps.find(name);
+			return it == _doubleTaps.end() ? nullptr : &it->second;
+		}
+
+		ChordAction* GetChordIA(const string& name) {
+			auto it = _chords.find(name);
+			return it == _chords.end() ? nullptr : &it->second;
+		}
+
+		void UnbindButtonSource(const string& name, KeyInput src) {
+			auto it = _buttons.find(name);
+			if (it == _buttons.end()) return;
+			auto& srcs = it->second.keys;
+			srcs.erase(std::remove(srcs.begin(), srcs.end(), src), srcs.end());
+		}
+
+		void UnbindChordSource(const string& name, KeyInput src) {
+			auto it = _chords.find(name);
+			if (it == _chords.end()) return;
+			auto& pri = it->second.keys;
+			pri.erase(std::remove(pri.begin(), pri.end(), src), pri.end());
+			auto& req = it->second.holdKeys;
+			req.erase(std::remove(req.begin(), req.end(), src), req.end());
 		}
 
 		i32 OnPressed(const string& name, ButtonCallback callback) {
