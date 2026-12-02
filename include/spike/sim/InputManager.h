@@ -38,96 +38,53 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 #include <algorithm>
 #include <memory>
-#include <string>
-#include <cmath>
-#include <utility>
+#include <vector>
 
 #include <spike/def_aliases.h>
 #include <spike/stl_aliases.h>
 
 #include "spike/sim/KeyInput.h"
 #include "spike/sim/InputAction.h"
+#include "spike/sim/MappingContext.h"
 
 namespace sim {
 	class InputManager {
-		uset<KeyInput, KeyInputHash> _rawInputs;
-		umap<string, InputAction> _mappings;
+		uset<KeyInput, KeyInputHash> _downButtons;
+		umap<KeyInput, f32, KeyInputHash> _axisValues;
+        umap<string, MappingContext> _contexts;
+        std::vector<string> _activeContexts;
 
 	public:
-        void Update() {
-            for (auto& [name, record] : _mappings) {
-                if (!record.enabled) {
-                    record.state.down = false;
-                    record.state.pressed = false;
-                    record.state.released = false;
-                    continue;
-                }
+		void SetButtonRaw(InputDevice_ device, InputCode_ code, bool isDown) {
+			KeyInput src(device, code);
+			if (isDown) _downButtons.insert(src);
+			else _downButtons.erase(src);
+		}
 
-                bool activeNow = false;
-                for (const auto& binding : record.keys) {
-                    if (_rawInputs.find(binding) != _rawInputs.end()) {
-                        activeNow = true;
-                        break;
-                    }
-                }
+		void SetAxisRaw(InputDevice_ device, InputCode_ code, f32 value) {
+			_axisValues[KeyInput(device, code)] = value;
+		}
 
-                bool wasDown = record.state.down;
-                record.state.down = activeNow;
-                record.state.pressed = (!wasDown && activeNow);
-                record.state.released = (wasDown && !activeNow);
-            }
-        }
+		MappingContext& CreateContext(const string& name) {
+			auto [it, _] = _contexts.emplace(name, MappingContext(name));
+			if (_activeContexts.empty()) {
+				_activeContexts.push_back(name);
+			}
+			return it->second;
+		}
 
-        void SetRawInputState(InputDevice_ device, i32 code, bool isDown) {
-            KeyInput binding{ device, code };
-            if (isDown) {
-                _rawInputs.insert(binding);
-            }
-            else {
-                _rawInputs.erase(binding);
-            }
-        }
+		void SetActiveContexts(const std::vector<string>& contextNames) {
+			_activeContexts = contextNames;
+		}
 
-        void CreateAction(const string& actionName) {
-            if (_mappings.find(actionName) == _mappings.end()) {
-                _mappings[actionName] = InputAction{};
-            }
-        }
+		void PushContext(const string& name) {
+			if (std::find(_activeContexts.begin(), _activeContexts.end(), name) == _activeContexts.end()) {
+				_activeContexts.push_back(name);
+			}
+		}
 
-        void BindAction(const string& actionName, InputDevice_ device, i32 code) {
-            CreateAction(actionName);
-            auto& bindings = _mappings[actionName].keys;
-            KeyInput binding{ device, code };
-            if (std::find(bindings.begin(), bindings.end(), binding) == bindings.end()) {
-                bindings.push_back(binding);
-            }
-        }
-
-        void UnbindAction(const std::string& actionName, InputDevice_ device, i32 code) {
-            auto it = _mappings.find(actionName);
-            if (it == _mappings.end()) return;
-            auto& bindings = it->second.keys;
-            bindings.erase(std::remove(bindings.begin(), bindings.end(), KeyInput{ device, code }), bindings.end());
-        }
-
-        bool IsPressed(const string& actionName) const {
-            auto it = _mappings.find(actionName);
-            return (it != _mappings.end()) ? it->second.state.pressed : false;
-        }
-
-        bool IsHeld(const string& actionName) const {
-            auto it = _mappings.find(actionName);
-            return (it != _mappings.end()) ? it->second.state.down : false;
-        }
-
-        bool IsReleased(const string& actionName) const {
-            auto it = _mappings.find(actionName);
-            return (it != _mappings.end()) ? it->second.state.released : false;
-        }
-
-		ActionState GetState(const string& actionName) const {
-			auto it = _mappings.find(actionName);
-			return (it != _mappings.end()) ? it->second.state : ActionState{};
+		void PopContext(const string& name) {
+			_activeContexts.erase(std::remove(_activeContexts.begin(), _activeContexts.end(), name), _activeContexts.end());
 		}
 	};
 }
