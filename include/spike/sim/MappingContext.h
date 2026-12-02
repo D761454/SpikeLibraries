@@ -97,7 +97,7 @@ namespace sim {
 			}
 		}
 
-		inline void EmitAxis(const string& name, const Axis2D& value) const {
+		inline void EmitAxis2D(const string& name, const Axis2D& value) const {
 			if (auto it = _axis2DListeners.find(name); it != _axis2DListeners.end()) {
 				for (const auto& l : it->second) l.callback(name, value);
 			}

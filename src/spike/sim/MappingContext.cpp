@@ -150,9 +150,38 @@ void sim::MappingContext::UpdateContext(
 		act.value = nextVal;
 
 		if (changed) {
-			if (auto it = _axis2DListeners.find(name); it != _axis2DListeners.end()) {
-				for (const auto& l : it->second) l.callback(name, act.value);
+			EmitAxis2D(name, act.value);
+		}
+	}
+
+	for (auto& [name, act] : _holds) {
+		act.thisFrame = false;
+		bool active = anyDown(act.keys);
+		if (active) {
+			if (!act.isHolding) {
+				act.isHolding = true;
+				act.thisHold = false;
+				act.start = now;
+			}
+			f64 heldSec = std::chrono::duration<f64>(now - act.start).count();
+			if (heldSec >= act.minHold && (!act.oncePerHold || !act.thisHold)) {
+				act.thisFrame = true;
+				act.thisHold = true;
+				outBuffer.push_back(BufferedAction(_name, name, now));
+				EmitTrigger(name);
 			}
 		}
+		else {
+			act.isHolding = false;
+			act.thisHold = false;
+		}
+	}
+
+	for (auto& [name, act] : _doubleTaps) {
+
+	}
+
+	for (auto& [name, act] : _chords) {
+
 	}
 }
