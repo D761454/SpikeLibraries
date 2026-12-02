@@ -198,6 +198,46 @@ namespace sim {
 			srcs.erase(std::remove(srcs.begin(), srcs.end(), src), srcs.end());
 		}
 
+		void UnbindAxis1DSource(const string& name, KeyInput src) {
+			auto it = _axes1D.find(name);
+			if (it == _axes1D.end()) return;
+			auto& srcs = it->second.analogKeys;
+			srcs.erase(std::remove(srcs.begin(), srcs.end(), src), srcs.end());
+			auto& srcs2 = it->second.positiveKeys;
+			srcs2.erase(std::remove(srcs2.begin(), srcs2.end(), src), srcs2.end());
+			auto& srcs3 = it->second.negativeKeys;
+			srcs3.erase(std::remove(srcs3.begin(), srcs3.end(), src), srcs3.end());
+		}
+
+		void UnbindAxis2DSource(const string& name, KeyInput src) {
+			auto it = _axes2D.find(name);
+			if (it == _axes2D.end()) return;
+			auto& srcs = it->second.analogSticks;
+			srcs.erase(std::remove(srcs.begin(), srcs.end(), src), srcs.end());
+			auto& srcs2 = it->second.upKeys;
+			srcs2.erase(std::remove(srcs2.begin(), srcs2.end(), src), srcs2.end());
+			auto& srcs3 = it->second.downKeys;
+			srcs3.erase(std::remove(srcs3.begin(), srcs3.end(), src), srcs3.end());
+			auto& srcs4 = it->second.leftKeys;
+			srcs4.erase(std::remove(srcs4.begin(), srcs4.end(), src), srcs4.end());
+			auto& srcs5 = it->second.rightKeys;
+			srcs5.erase(std::remove(srcs5.begin(), srcs5.end(), src), srcs5.end());
+		}
+
+		void UnbindHoldSource(const string& name, KeyInput src) {
+			auto it = _holds.find(name);
+			if (it == _holds.end()) return;
+			auto& srcs = it->second.keys;
+			srcs.erase(std::remove(srcs.begin(), srcs.end(), src), srcs.end());
+		}
+
+		void UnbindDoubleTapSource(const string& name, KeyInput src) {
+			auto it = _doubleTaps.find(name);
+			if (it == _doubleTaps.end()) return;
+			auto& srcs = it->second.keys;
+			srcs.erase(std::remove(srcs.begin(), srcs.end(), src), srcs.end());
+		}
+
 		void UnbindChordSource(const string& name, KeyInput src) {
 			auto it = _chords.find(name);
 			if (it == _chords.end()) return;
