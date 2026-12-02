@@ -178,7 +178,27 @@ void sim::MappingContext::UpdateContext(
 	}
 
 	for (auto& [name, act] : _doubleTaps) {
+		act.triggered = false;
+		bool down = anyDown(act.keys);
+		bool edge = (!act.downPrevFrame && down);
+		act.downPrevFrame = down;
 
+		if (act.waiting) {
+			f64 elapsed = std::chrono::duration<f64>(now - act.firstInput).count();
+			if (elapsed > act.maxSpacing) {
+				act.waiting = false;
+			}
+			else if (edge) {
+				act.triggered = true;
+				act.waiting = false;
+				outBuffer.push_back(BufferedAction(_name, name, now));
+				EmitTrigger(name);
+			}
+		}
+		else if (edge) {
+			act.waiting = true;
+			act.firstInput = now;
+		}
 	}
 
 	for (auto& [name, act] : _chords) {
