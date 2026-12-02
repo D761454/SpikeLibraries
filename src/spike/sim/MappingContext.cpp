@@ -124,11 +124,22 @@ void sim::MappingContext::UpdateContext(
 			act.thisFrame = true;
 			outBuffer.push_back(BufferedAction(_name, name, now));
 			EmitTrigger(name);
+
+			if (act.consumePrimaryInputs) {
+				for (const auto& key : act.keys) {
+					if (isDown(key)) consumedInputs.insert(key);
+				}
+			}
+			if (act.consumeHeldSources) {
+				for (const auto& key : act.holdKeys) {
+					if (isDown(key)) consumedInputs.insert(key);
+				}
+			}
 		}
 	}
 
 	for (auto& [name, act] : _buttons) {
-		bool active = anyDown(act.keys);
+		bool active = anyAvailableDown(act.keys);
 		bool wasDown = act.state.down;
 		act.state.down = active;
 		act.state.pressed = (!wasDown && active);
@@ -146,6 +157,7 @@ void sim::MappingContext::UpdateContext(
 	for (auto& [name, act] : _axes1D) {
 		f32 combinedValue = 0.f;
 		for (const auto& binding : act.analogKeys) {
+			if (isConsumed(binding)) continue;
 			f32 value = ApplyDeadzone1D(getAxis(binding.device, binding.code), act.deadZone);
 			if (std::fabs(value) > std::fabs(combinedValue)) combinedValue = value;
 		}
@@ -162,7 +174,10 @@ void sim::MappingContext::UpdateContext(
 		Axis2D bestAxis(0.f, 0.f);
 		f32 bestMag = 0.f;
 		for (const auto& binding : act.analogSticks) {
-			Axis2D raw(getAxis(binding.device, binding.xCode), getAxis(binding.device, binding.yCode));
+			KeyInput x = { binding.device, binding.xCode };
+			KeyInput y = { binding.device, binding.yCode };
+
+			Axis2D raw(isConsumed(x) ? 0.f : getAxis(x.device, x.code), isConsumed(y) ? 0.f : getAxis(y.device, y.code));
 			Axis2D filtered = ApplyDeadzone2D(raw, act.deadZone);
 			f32 mag = std::sqrtf((filtered.x * filtered.x) + (filtered.y * filtered.y));
 
@@ -173,10 +188,10 @@ void sim::MappingContext::UpdateContext(
 		}
 
 		Axis2D dig(0.f, 0.f);
-		for (const auto& binding : act.upKeys) if (isDown(binding)) dig.y += 1.f;
-		for (const auto& binding : act.downKeys) if (isDown(binding)) dig.y -= 1.f;
-		for (const auto& binding : act.leftKeys) if (isDown(binding)) dig.x -= 1.f;
-		for (const auto& binding : act.rightKeys) if (isDown(binding)) dig.x += 1.f;
+		for (const auto& binding : act.upKeys) if (availableDown(binding)) dig.y += 1.f;
+		for (const auto& binding : act.downKeys) if (availableDown(binding)) dig.y -= 1.f;
+		for (const auto& binding : act.leftKeys) if (availableDown(binding)) dig.x -= 1.f;
+		for (const auto& binding : act.rightKeys) if (availableDown(binding)) dig.x += 1.f;
 
 		f32 digLen = std::sqrtf((dig.x * dig.x) + (dig.y * dig.y));
 		if (digLen > 1.f) {
@@ -195,7 +210,7 @@ void sim::MappingContext::UpdateContext(
 
 	for (auto& [name, act] : _holds) {
 		act.thisFrame = false;
-		bool active = anyDown(act.keys);
+		bool active = anyAvailableDown(act.keys);
 		if (active) {
 			if (!act.isHolding) {
 				act.isHolding = true;
@@ -218,7 +233,7 @@ void sim::MappingContext::UpdateContext(
 
 	for (auto& [name, act] : _doubleTaps) {
 		act.thisFrame = false;
-		bool down = anyDown(act.keys);
+		bool down = anyAvailableDown(act.keys);
 		bool edge = (!act.downPrevFrame && down);
 		act.downPrevFrame = down;
 
