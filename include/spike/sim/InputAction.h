@@ -116,6 +116,9 @@ namespace sim {
 		bool requirePrimaryThisFrame = true;
 		bool prevPrimaryDown = false;
 		bool thisFrame = false;
+
+		bool consumePrimaryInputs = true; // prevents other IAs that use this primary sources from firing on this firing
+		bool consumeHeldSources = false; // also blocks held sources from others when this fires
 	};
 
 	struct BufferedAction {

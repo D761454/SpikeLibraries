@@ -72,8 +72,18 @@ void sim::MappingContext::UpdateContext(
 	std::chrono::steady_clock::time_point now, 
 	std::vector<BufferedAction>& outBuffer) 
 {
+	uset<KeyInput, KeyInputHash> consumedInputs;
+
 	auto isDown = [&](const KeyInput& src) {
 		return downButtons.find(src) != downButtons.end();
+	};
+
+	auto isConsumed = [&](const KeyInput& src) {
+		return consumedInputs.find(src) != consumedInputs.end();
+	};
+
+	auto availableDown = [&](const KeyInput& src) {
+		return isDown(src) && !isConsumed(src);
 	};
 
 	auto anyDown = [&](const std::vector<KeyInput>& list) {
@@ -83,10 +93,39 @@ void sim::MappingContext::UpdateContext(
 		return false;
 	};
 
+	auto anyAvailableDown = [&](const std::vector<KeyInput>& list) {
+		for (const auto& binding : list) {
+			if (availableDown(binding)) return true;
+		}
+		return false;
+	};
+
 	auto getAxis = [&](InputDevice_ dev, InputCode_ code) {
 		auto it = axisValues.find({ dev, code });
 		return (it != axisValues.end()) ? it->second : 0.f;
 	};
+
+	for (auto& [name, act] : _chords) {
+		act.thisFrame = false;
+		bool primaryDown = anyDown(act.keys);
+		bool primaryPressed = (!act.prevPrimaryDown && primaryDown);
+		act.prevPrimaryDown = primaryDown;
+
+		bool allModifiersHeld = true;
+		for (const auto& mod : act.holdKeys) {
+			if (!isDown(mod)) {
+				allModifiersHeld = false;
+				break;
+			}
+		}
+
+		bool primaryCond = act.requirePrimaryThisFrame ? primaryPressed : primaryDown;
+		if (allModifiersHeld && primaryCond) {
+			act.thisFrame = true;
+			outBuffer.push_back(BufferedAction(_name, name, now));
+			EmitTrigger(name);
+		}
+	}
 
 	for (auto& [name, act] : _buttons) {
 		bool active = anyDown(act.keys);
@@ -198,28 +237,6 @@ void sim::MappingContext::UpdateContext(
 		else if (edge) {
 			act.waiting = true;
 			act.firstInput = now;
-		}
-	}
-
-	for (auto& [name, act] : _chords) {
-		act.thisFrame = false;
-		bool primaryDown = anyDown(act.keys);
-		bool primaryPressed = (!act.prevPrimaryDown && primaryDown);
-		act.prevPrimaryDown = primaryDown;
-
-		bool allModifiersHeld = true;
-		for (const auto& mod : act.holdKeys) {
-			if (!isDown(mod)) {
-				allModifiersHeld = false;
-				break;
-			}
-		}
-
-		bool primaryCond = act.requirePrimaryThisFrame ? primaryPressed : primaryDown;
-		if (allModifiersHeld && primaryCond) {
-			act.thisFrame = true;
-			outBuffer.push_back(BufferedAction(_name, name, now));
-			EmitTrigger(name);
 		}
 	}
 }
