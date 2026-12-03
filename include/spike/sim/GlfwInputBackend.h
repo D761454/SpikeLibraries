@@ -41,7 +41,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include <spike/def_aliases.h>
 
 #include "KeyInput.h"
-#include "spike/sim/InputManager.h"
+#include "InputManager.h"
 
 namespace sim {
 	class GlfwInputBackend {
@@ -69,7 +69,7 @@ namespace sim {
             auto* self = Self(w);
             if (!self) return;
             if (key >= 0 && action != GLFW_REPEAT) {
-                self->_manager.SetButtonRaw(InputDevice_keyboard, static_cast<InputCode_>(key), action == GLFW_PRESS);
+                self->_manager.SetButtonRaw(InputDevice_keyboard, key, action == GLFW_PRESS);
             }
             if (self->_prevKeyCallback) {
                 self->_prevKeyCallback(w, key, scancode, action, mods);
@@ -80,7 +80,7 @@ namespace sim {
             auto* self = Self(w);
             if (!self) return;
             if (button >= 0 && action != GLFW_REPEAT) {
-                self->_manager.SetButtonRaw(InputDevice_mouse, static_cast<InputCode_>(button), action == GLFW_PRESS);
+                self->_manager.SetButtonRaw(InputDevice_mouse, button, action == GLFW_PRESS);
             }
             if (self->_prevMouseCallback) {
                 self->_prevMouseCallback(w, button, action, mods);
@@ -129,10 +129,10 @@ namespace sim {
         void PollFrame() {
             glfwPollEvents();
 
-            _manager.SetAxisRaw(InputDevice_mouse, InputCode_mouse_delta_x, _deltaX);
-            _manager.SetAxisRaw(InputDevice_mouse, InputCode_mouse_delta_y, _deltaY);
-            _manager.SetAxisRaw(InputDevice_mouse, InputCode_mouse_scroll_x, _scrollX);
-            _manager.SetAxisRaw(InputDevice_mouse, InputCode_mouse_scroll_y, _scrollY);
+            _manager.SetAxisRaw(InputDevice_mouse, to_int(EngineCode::mouseDeltaX), _deltaX);
+            _manager.SetAxisRaw(InputDevice_mouse, to_int(EngineCode::mouseDeltaY), _deltaY);
+            _manager.SetAxisRaw(InputDevice_mouse, to_int(EngineCode::mouseScrollX), _scrollX);
+            _manager.SetAxisRaw(InputDevice_mouse, to_int(EngineCode::mouseScrollY), _scrollY);
 
             // detect controller events
 
@@ -142,7 +142,7 @@ namespace sim {
                     if (glfwGetGamepadState(jid, &state)) {
                         for (i32 btn = 0; btn <= GLFW_GAMEPAD_BUTTON_LAST; ++btn) {
                             bool isDown = (state.buttons[btn] == GLFW_PRESS);
-                            _manager.SetButtonRaw(InputDevice_controller, static_cast<InputCode_>(MakePadButtonCode(jid, btn)), isDown);
+                            _manager.SetButtonRaw(InputDevice_controller, MakePadButtonCode(jid, btn), isDown);
                         }
                         for (i32 ax = 0; ax <= GLFW_GAMEPAD_AXIS_LAST; ++ax) {
                             // Invert Y so +1.0 is up if your 2D axis convention expects +Y up
@@ -150,7 +150,7 @@ namespace sim {
                             if (ax == GLFW_GAMEPAD_AXIS_LEFT_Y || ax == GLFW_GAMEPAD_AXIS_RIGHT_Y) {
                                 val = -val;
                             }
-                            _manager.SetAxisRaw(InputDevice_controller, static_cast<InputCode_>(MakePadAxisCode(jid, ax)), val);
+                            _manager.SetAxisRaw(InputDevice_controller, MakePadAxisCode(jid, ax), val);
                         }
                     }
                 }
@@ -180,13 +180,6 @@ namespace sim {
             _prevCursorCallback = nullptr;
             _prevScrollCallback = nullptr;
             _window = nullptr;
-        }
-
-        static constexpr i32 MakePadButtonCode(i32 jid, i32 btn) noexcept {
-            return (jid << 8) | btn;
-        }
-        static constexpr i32 MakePadAxisCode(i32 jid, i32 axis) noexcept {
-            return 0x10000 | (jid << 8) | axis;
         }
 
         /// <summary>

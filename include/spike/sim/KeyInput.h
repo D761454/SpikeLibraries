@@ -57,206 +57,221 @@ namespace sim {
 		}
 	}
 
-	enum InputCode_ : i32 {
-		InputCode_unknown = -1,
+	enum class KeyCode : i32 {
+		unknown = -1,
 
-		InputCode_mouse1 = 0,
-		InputCode_mouse2 = 1,
-		InputCode_mouse3 = 2,
-		InputCode_mouse4 = 3,
-		InputCode_mouse5 = 4,
-		InputCode_mouse6 = 5,
-		InputCode_mouse7 = 6,
-		InputCode_mouse8 = 7,
+		space = 32,
+		apostrophe = 39,
+		comma = 44,
+		minus = 45,
+		period = 46,
+		slash = 47,
 
-		InputCode_mouse_delta_x = 100,
-		InputCode_mouse_delta_y = 101,
-		InputCode_mouse_scroll_x = 102,
-		InputCode_mouse_scroll_y = 103,
+		num0 = 48,
+		num1 = 49,
+		num2 = 50,
+		num3 = 51,
+		num4 = 52,
+		num5 = 53,
+		num6 = 54,
+		num7 = 55,
+		num8 = 56,
+		num9 = 57,
 
-		InputCode_mouse_left = InputCode_mouse1,
-		InputCode_mouse_right = InputCode_mouse2,
-		InputCode_mouse_middle = InputCode_mouse3,
+		semicolon = 59,
+		equals = 61,
 
-		InputCode_hat_centered = 0,
-		InputCode_hat_up = 1,
-		InputCode_hat_right = 2,
-		InputCode_hat_down = 3,
-		InputCode_hat_left = 4,
+		a = 65, b = 66, c = 67, d = 68, e = 69, f = 70,
+		g = 71, h = 72, i = 73, j = 74, k = 75, l = 76,
+		m = 77, n = 78, o = 79, p = 80, q = 81, r = 82,
+		s = 83, t = 84, u = 85, v = 86, w = 87, x = 88,
+		y = 89, z = 90,
 
-		InputCode_joystick1 = 0,
-		InputCode_joystick2 = 1,
-		InputCode_joystick3 = 2,
-		InputCode_joystick4 = 3,
-		InputCode_joystick5 = 4,
-		InputCode_joystick6 = 5,
-		InputCode_joystick7 = 6,
-		InputCode_joystick8 = 7,
-		InputCode_joystick9 = 8,
-		InputCode_joystick10 = 9,
-		InputCode_joystick11 = 10,
-		InputCode_joystick12 = 11,
-		InputCode_joystick13 = 12,
-		InputCode_joystick14 = 13,
-		InputCode_joystick15 = 14,
-		InputCode_joystick16 = 15,
+		leftBracket = 91, // [
+		backslash = 92,
+		rightBracket = 93, // ]
+		graveAccent = 96, // `
+		world1 = 161,
+		world2 = 162,
 
-		InputCode_gamepad_a = 0,
-		InputCode_gamepad_b = 1,
-		InputCode_gamepad_x = 2,
-		InputCode_gamepad_y = 3,
-		InputCode_gamepad_cross = InputCode_gamepad_a,
-		InputCode_gamepad_circle = InputCode_gamepad_b,
-		InputCode_gamepad_square = InputCode_gamepad_x,
-		InputCode_gamepad_triangle = InputCode_gamepad_y,
+		escape = 256,
+		enter = 257,
+		tab = 258,
+		backspace = 259,
+		insert = 260,
+		del = 261,
+		right = 262,
+		left = 263,
+		down = 264,
+		up = 265,
+		page_up = 266,
+		page_down = 267,
+		home = 268,
+		end = 269,
+		capsLock = 280,
+		scrollLock = 281,
+		numLock = 282,
+		printScreen = 283,
+		pause = 284,
 
-		InputCode_gamepad_left_bumper = 4,
-		InputCode_gamepad_right_bumper = 5,
-		InputCode_gamepad_back = 6,
-		InputCode_gamepad_start = 7,
-		InputCode_gamepad_guide = 8,
-		InputCode_gamepad_left_thumb = 9,
-		InputCode_gamepad_right_thumb = 10,
-		InputCode_gamepad_dpad_up = 11,
-		InputCode_gamepad_dpad_right = 12,
-		InputCode_gamepad_dpad_down = 13,
-		InputCode_gamepad_dpad_left = 14,
+		f1 = 290, f2 = 291, f3 = 292, f4 = 293, f5 = 294, f6 = 295,
+		f7 = 296, f8 = 297, f9 = 298, f10 = 299, f11 = 300, f12 = 301,
+		f13 = 302, f14 = 303, f15 = 304, f16 = 305, f17 = 306, f18 = 307,
+		f19 = 308, f20 = 309, f21 = 310, f22 = 311, f23 = 312, f24 = 313,
+		f25 = 314,
 
-		InputCode_gamepad_axis_left = 0,
-		InputCode_gamepad_axis_down = 1,
-		InputCode_gamepad_axis_right = 2,
-		InputCode_gamepad_axis_up = 3,
-		InputCode_gamepad_left_trigger = 4,
-		InputCode_gamepad_right_trigger = 5,
+		kp0 = 320, kp1 = 321, kp2 = 322, kp3 = 323, kp4 = 324,
+		kp5 = 325, kp6 = 326, kp7 = 327, kp8 = 328, kp9 = 329,
+		kpDecimal = 330,
+		kpDivide = 331,
+		kpMultiply = 332,
+		kpSubtract = 333,
+		kpAdd = 334,
+		kpEnter = 335,
+		kpEqual = 336,
 
-		InputCode_space = 32,
-		InputCode_apostrophe = 39,
-		InputCode_comma = 44,
-		InputCode_minus = 45,
-		InputCode_period = 46,
-		InputCode_slash = 47,
-		InputCode_0 = 48,
-		InputCode_1 = 49,
-		InputCode_2 = 50,
-		InputCode_3 = 51,
-		InputCode_4 = 52,
-		InputCode_5 = 53,
-		InputCode_6 = 54,
-		InputCode_7 = 55,
-		InputCode_8 = 56,
-		InputCode_9 = 57,
-		InputCode_semicolon = 59,
-		InputCode_equals = 61,
-		InputCode_a = 65,
-		InputCode_b = 66,
-		InputCode_c = 67,
-		InputCode_d = 68,
-		InputCode_e = 69,
-		InputCode_f = 70,
-		InputCode_g = 71,
-		InputCode_h = 72,
-		InputCode_i = 73,
-		InputCode_j = 74,
-		InputCode_k = 75,
-		InputCode_l = 76,
-		InputCode_m = 77,
-		InputCode_n = 78,
-		InputCode_o = 79,
-		InputCode_p = 80,
-		InputCode_q = 81,
-		InputCode_r = 82,
-		InputCode_s = 83,
-		InputCode_t = 84,
-		InputCode_u = 85,
-		InputCode_v = 86,
-		InputCode_w = 87,
-		InputCode_x = 88,
-		InputCode_y = 89,
-		InputCode_z = 90,
-		InputCode_left_bracket = 91, // [
-		InputCode_backslash = 92,
-		InputCode_right_bracket = 93, // ]
-		InputCode_grave_accent = 96, // `
-		InputCode_escape = 256,
-		InputCode_enter = 257,
-		InputCode_tab = 258,
-		InputCode_backspace = 259,
-		InputCode_insert = 260,
-		InputCode_delete = 261,
-		InputCode_right = 262,
-		InputCode_left = 263,
-		InputCode_down = 264,
-		InputCode_up = 265,
-		InputCode_page_up = 266,
-		InputCode_page_down = 267,
-		InputCode_home = 268,
-		InputCode_end = 269,
-		InputCode_caps_lock = 280,
-		InputCode_scroll_lock = 281,
-		InputCode_num_lock = 282,
-		InputCode_print_screen = 283,
-		InputCode_pause = 284,
-		InputCode_f1 = 290,
-		InputCode_f2 = 291,
-		InputCode_f3 = 292,
-		InputCode_f4 = 293,
-		InputCode_f5 = 294,
-		InputCode_f6 = 295,
-		InputCode_f7 = 296,
-		InputCode_f8 = 297,
-		InputCode_f9 = 298,
-		InputCode_f10 = 299,
-		InputCode_f11 = 300,
-		InputCode_f12 = 301,
-		InputCode_f13 = 302,
-		InputCode_f14 = 303,
-		InputCode_f15 = 304,
-		InputCode_f16 = 305,
-		InputCode_f17 = 306,
-		InputCode_f18 = 307,
-		InputCode_f19 = 308,
-		InputCode_f20 = 309,
-		InputCode_f21 = 310,
-		InputCode_f22 = 311,
-		InputCode_f23 = 312,
-		InputCode_f24 = 313,
-		InputCode_f25 = 314,
-		InputCode_kp_0 = 320,
-		InputCode_kp_1 = 321,
-		InputCode_kp_2 = 322,
-		InputCode_kp_3 = 323,
-		InputCode_kp_4 = 324,
-		InputCode_kp_5 = 325,
-		InputCode_kp_6 = 326,
-		InputCode_kp_7 = 327,
-		InputCode_kp_8 = 328,
-		InputCode_kp_9 = 329,
-		InputCode_kp_decimal = 330,
-		InputCode_kp_divide = 331,
-		InputCode_kp_multiply = 332,
-		InputCode_kp_subtract = 333,
-		InputCode_kp_add = 334,
-		InputCode_kp_enter = 335,
-		InputCode_kp_equal = 336,
-		InputCode_left_shift = 340,
-		InputCode_left_control = 341,
-		InputCode_left_alt = 342,
-		InputCode_left_super = 343,
-		InputCode_right_shift = 344,
-		InputCode_right_control = 345,
-		InputCode_right_alt = 346,
-		InputCode_right_super = 347,
-		InputCode_manu = 348,
+		leftShift = 340,
+		leftControl = 341,
+		leftAlt = 342,
+		leftSuper = 343,
+		rightShift = 344,
+		rightControl = 345,
+		rightAlt = 346,
+		rightSuper = 347,
+		menu = 348,
 	};
 
-	enum Mod_ : u32 {
-		Mod_shift = 1 << 0,
-		Mod_control = 1 << 1,
-		Mod_alt = 1 << 2,
-		Mod_super = 1 << 3,
-		Mod_caps_lock = 1 << 4,
-		Mod_num_lock = 1 << 5,
+	enum class MouseCode : i32 {
+		base = 1024,
+		mouse1 = base + 0,
+		mouse2 = base + 1,
+		mouse3 = base + 2,
+		mouse4 = base + 3,
+		mouse5 = base + 4,
+		mouse6 = base + 5,
+		mouse7 = base + 6,
+		mouse8 = base + 7,
+
+		left = mouse1,
+		right = mouse2,
+		middle = mouse3,
+		extra1 = mouse4,
+		extra2 = mouse5,
 	};
+
+	enum class EngineCode : i32 {
+		base = 2048,
+
+		mouseDeltaX = base + 0,
+		mouseDeltaY = base + 1,
+		mouseScrollX = base + 2,
+		mouseScrollY = base + 3,
+
+		virtualAxis1D_0 = base + 10,
+		virtualAxis1D_1 = base + 11,
+		virtualAxis2D_0_X = base + 20,
+		virtualAxis2D_0_Y = base + 21,
+		virtualAxis2D_1_X = base + 22,
+		virtualAxis2D_1_Y = base + 23
+	};
+
+	enum class GamepadButtonCode : i32 {
+		a = 0,
+		b = 1,
+		x = 2,
+		y = 3,
+		leftBumper = 4,
+		rightBumper = 5,
+		back = 6,
+		start = 7,
+		guide = 8,
+		leftThumb = 9,
+		rightThumb = 10,
+		dPadUp = 11,
+		dPadRight = 12,
+		dPadDown = 13,
+		dPadLeft = 14,
+
+		cross = a,
+		circle = b,
+		square = x,
+		triangle = y,
+		share = back,
+		options = start,
+		l1 = leftBumper,
+		r1 = rightBumper,
+		l3 = leftThumb,
+		r3 = rightThumb,
+
+		hatUp = 16,
+		hatRight = 17,
+		hatDown = 18,
+		hatLeft = 19,
+		extra0 = 20,
+		extra1 = 21,
+		extra2 = 22,
+		extra3 = 23,
+	};
+
+	enum class GamepadAxisCode : i32 {
+		leftX = 0,
+		leftY = 1,
+		rightX = 2,
+		rightY = 3,
+		leftTrigger = 4,
+		rightTrigger = 5,
+
+		l2 = leftTrigger,
+		r2 = rightTrigger,
+	};
+
+	enum class Mod : u32 {
+		shift = 1 << 0,
+		control = 1 << 1,
+		alt = 1 << 2,
+		super = 1 << 3,
+		capsLock = 1 << 4,
+		numLock = 1 << 5,
+	};
+
+	constexpr i32 to_int(KeyCode k) noexcept { return static_cast<i32>(k); }
+	constexpr i32 to_int(MouseCode k) noexcept { return static_cast<i32>(k); }
+	constexpr i32 to_int(EngineCode k) noexcept { return static_cast<i32>(k); }
+	constexpr i32 to_int(GamepadButtonCode k) noexcept { return static_cast<i32>(k); }
+	constexpr i32 to_int(GamepadAxisCode k) noexcept { return static_cast<i32>(k); }
+	constexpr i32 to_int(Mod k) noexcept { return static_cast<i32>(k); }
+
+	constexpr i32 make_pad_button_code(i32 playerIdx, i32 buttonIdx) noexcept {
+		return 0x10000 | ((playerIdx & 0x0F) << 8) | (buttonIdx & 0xFF);
+	}
+
+	constexpr i32 make_pad_button_code(i32 playerIndex, GamepadButtonCode button) noexcept {
+		return make_pad_button_code(playerIndex, to_int(button));
+	}
+
+	constexpr i32 make_pad_axis_code(i32 playerIdx, i32 axisIdx) noexcept {
+		return 0x20000 | ((playerIdx & 0x0F) << 8) | (axisIdx & 0xFF);
+	}
+
+	constexpr i32 make_pad_axis_code(i32 playerIdx, GamepadAxisCode axis) noexcept {
+		return make_pad_axis_code(playerIdx, axis);
+	}
+
+	constexpr i32 extract_pad_player_index(i32 packedCode) noexcept {
+		return (packedCode >> 8) & 0x0F;
+	}
+
+	constexpr i32 extract_pad_control_index(i32 packedCode) noexcept {
+		return packedCode & 0xFF;
+	}
+
+	constexpr bool is_pad_button_code(i32 code) noexcept {
+		return (code & 0xFF0000) == 0x10000;
+	}
+
+	constexpr bool is_pad_axis_code(i32 code) noexcept {
+		return (code & 0xFF0000) == 0x20000;
+	}
 
 	struct KeyInput {
 		InputDevice_ device;

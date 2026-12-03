@@ -74,8 +74,8 @@ namespace sim {
 
 	struct AnalogStick {
 		InputDevice_ device = InputDevice_controller;
-		InputCode_ xCode = InputCode_gamepad_axis_left;
-		InputCode_ yCode = InputCode_gamepad_axis_down;
+		i32 xCode = to_int(GamepadAxisCode::leftX);
+		i32 yCode = to_int(GamepadAxisCode::leftY);
 
 		bool operator==(const AnalogStick& other) const {
 			return device == other.device && xCode == other.xCode && yCode == other.yCode;
