@@ -44,6 +44,18 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "InputManager.h"
 
 namespace sim {
+    inline i32 glfw_mouse_button_to_code(i32 glfwButton) noexcept {
+        return to_int(MouseCode::base) + glfwButton;
+    }
+
+    inline i32 glfw_key_to_code(i32 glfwKey) noexcept {
+        return (glfwKey < 0 || glfwKey > to_int(KeyCode::max)) ? to_int(KeyCode::unknown) : glfwKey;
+    }
+
+    inline i32 glfw_joystick_to_player_idx(i32 jid) noexcept {
+        return (jid - GLFW_JOYSTICK_1) & 0x0F;
+    }
+
 	class GlfwInputBackend {
         InputManager& _manager;
 		GLFWwindow* _window = nullptr;
@@ -68,8 +80,9 @@ namespace sim {
         static void OnKey(GLFWwindow* w, i32 key, i32 scancode, i32 action, i32 mods) {
             auto* self = Self(w);
             if (!self) return;
-            if (key >= 0 && action != GLFW_REPEAT) {
-                self->_manager.SetButtonRaw(InputDevice_keyboard, key, action == GLFW_PRESS);
+            i32 code = glfw_key_to_code(key);
+            if (code >= 0 && action != GLFW_REPEAT) {
+                self->_manager.SetButtonRaw(InputDevice_keyboard, code, action == GLFW_PRESS);
             }
             if (self->_prevKeyCallback) {
                 self->_prevKeyCallback(w, key, scancode, action, mods);
@@ -140,9 +153,10 @@ namespace sim {
                 if (glfwJoystickPresent(jid) && glfwJoystickIsGamepad(jid)) {
                     GLFWgamepadstate state{};
                     if (glfwGetGamepadState(jid, &state)) {
+                        i32 playerIdx = glfw_joystick_to_player_idx(jid);
                         for (i32 btn = 0; btn <= GLFW_GAMEPAD_BUTTON_LAST; ++btn) {
                             bool isDown = (state.buttons[btn] == GLFW_PRESS);
-                            _manager.SetButtonRaw(InputDevice_controller, MakePadButtonCode(jid, btn), isDown);
+                            _manager.SetButtonRaw(InputDevice_controller, make_pad_button_code(playerIdx, btn), isDown);
                         }
                         for (i32 ax = 0; ax <= GLFW_GAMEPAD_AXIS_LAST; ++ax) {
                             // Invert Y so +1.0 is up if your 2D axis convention expects +Y up
@@ -150,7 +164,7 @@ namespace sim {
                             if (ax == GLFW_GAMEPAD_AXIS_LEFT_Y || ax == GLFW_GAMEPAD_AXIS_RIGHT_Y) {
                                 val = -val;
                             }
-                            _manager.SetAxisRaw(InputDevice_controller, MakePadAxisCode(jid, ax), val);
+                            _manager.SetAxisRaw(InputDevice_controller, make_pad_axis_code(playerIdx, ax), val);
                         }
                     }
                 }

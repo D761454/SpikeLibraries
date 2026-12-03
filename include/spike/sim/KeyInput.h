@@ -139,6 +139,8 @@ namespace sim {
 		rightAlt = 346,
 		rightSuper = 347,
 		menu = 348,
+
+		max = menu,
 	};
 
 	enum class MouseCode : i32 {
@@ -157,6 +159,8 @@ namespace sim {
 		middle = mouse3,
 		extra1 = mouse4,
 		extra2 = mouse5,
+
+		max = mouse8,
 	};
 
 	enum class EngineCode : i32 {
@@ -172,7 +176,9 @@ namespace sim {
 		virtualAxis2D_0_X = base + 20,
 		virtualAxis2D_0_Y = base + 21,
 		virtualAxis2D_1_X = base + 22,
-		virtualAxis2D_1_Y = base + 23
+		virtualAxis2D_1_Y = base + 23,
+
+		max = virtualAxis2D_1_Y,
 	};
 
 	enum class GamepadButtonCode : i32 {
@@ -211,6 +217,8 @@ namespace sim {
 		extra1 = 21,
 		extra2 = 22,
 		extra3 = 23,
+
+		max = extra3,
 	};
 
 	enum class GamepadAxisCode : i32 {
@@ -223,6 +231,8 @@ namespace sim {
 
 		l2 = leftTrigger,
 		r2 = rightTrigger,
+
+		max = r2,
 	};
 
 	enum class Mod : u32 {
@@ -232,6 +242,8 @@ namespace sim {
 		super = 1 << 3,
 		capsLock = 1 << 4,
 		numLock = 1 << 5,
+
+		max = numLock,
 	};
 
 	constexpr i32 to_int(KeyCode k) noexcept { return static_cast<i32>(k); }
@@ -241,26 +253,60 @@ namespace sim {
 	constexpr i32 to_int(GamepadAxisCode k) noexcept { return static_cast<i32>(k); }
 	constexpr i32 to_int(Mod k) noexcept { return static_cast<i32>(k); }
 
+	/// <summary>
+	/// Used to assign an input to a specific player
+	/// </summary>
+	/// <param name="playerIdx"></param>
+	/// <param name="buttonIdx"></param>
+	/// <returns></returns>
 	constexpr i32 make_pad_button_code(i32 playerIdx, i32 buttonIdx) noexcept {
 		return 0x10000 | ((playerIdx & 0x0F) << 8) | (buttonIdx & 0xFF);
 	}
 
+	/// <summary>
+	/// Used to assign an input to a specific player
+	/// </summary>
+	/// <param name="playerIndex"></param>
+	/// <param name="button"></param>
+	/// <returns></returns>
 	constexpr i32 make_pad_button_code(i32 playerIndex, GamepadButtonCode button) noexcept {
 		return make_pad_button_code(playerIndex, to_int(button));
 	}
 
+	/// <summary>
+	/// Used to assign an input to a specific player
+	/// </summary>
+	/// <param name="playerIdx"></param>
+	/// <param name="axisIdx"></param>
+	/// <returns></returns>
 	constexpr i32 make_pad_axis_code(i32 playerIdx, i32 axisIdx) noexcept {
 		return 0x20000 | ((playerIdx & 0x0F) << 8) | (axisIdx & 0xFF);
 	}
 
+	/// <summary>
+	/// Used to assign an input to a specific player
+	/// </summary>
+	/// <param name="playerIdx"></param>
+	/// <param name="axis"></param>
+	/// <returns></returns>
 	constexpr i32 make_pad_axis_code(i32 playerIdx, GamepadAxisCode axis) noexcept {
 		return make_pad_axis_code(playerIdx, axis);
 	}
 
+	/// <summary>
+	/// Extracts the associated players idx from a packed code
+	/// </summary>
+	/// <param name="packedCode"></param>
+	/// <returns></returns>
 	constexpr i32 extract_pad_player_index(i32 packedCode) noexcept {
 		return (packedCode >> 8) & 0x0F;
 	}
 
+	/// <summary>
+	/// Extracts the associated input code from a packed code
+	/// </summary>
+	/// <param name="packedCode"></param>
+	/// <returns></returns>
 	constexpr i32 extract_pad_control_index(i32 packedCode) noexcept {
 		return packedCode & 0xFF;
 	}
