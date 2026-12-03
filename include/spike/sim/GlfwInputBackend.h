@@ -45,7 +45,8 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 namespace sim {
     inline i32 glfw_mouse_button_to_code(i32 glfwButton) noexcept {
-        return to_int(MouseCode::base) + glfwButton;
+        const i32 ret = to_int(MouseCode::base) + glfwButton;
+        return (ret < to_int(MouseCode::base) || ret > to_int(MouseCode::max)) ? -1 : ret;
     }
 
     inline i32 glfw_key_to_code(i32 glfwKey) noexcept {
@@ -92,8 +93,9 @@ namespace sim {
         static void OnMouseButton(GLFWwindow* w, i32 button, i32 action, i32 mods) {
             auto* self = Self(w);
             if (!self) return;
+            i32 code = glfw_mouse_button_to_code(button);
             if (button >= 0 && action != GLFW_REPEAT) {
-                self->_manager.SetButtonRaw(InputDevice_mouse, button, action == GLFW_PRESS);
+                self->_manager.SetButtonRaw(InputDevice_mouse, code, action == GLFW_PRESS);
             }
             if (self->_prevMouseCallback) {
                 self->_prevMouseCallback(w, button, action, mods);
