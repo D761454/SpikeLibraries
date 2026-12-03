@@ -48,6 +48,11 @@ namespace sim {
         InputManager& _manager;
 		GLFWwindow* _window = nullptr;
 
+        GLFWkeyfun _prevKeyCallback = nullptr;
+        GLFWmousebuttonfun _prevMouseCallback = nullptr;
+        GLFWcursorposfun _prevCursorCallback = nullptr;
+        GLFWscrollfun _prevScrollCallback = nullptr;
+
         bool _hasCursorPos = false;
         f64 _lastX = 0.;
         f64 _lastY = 0.;
@@ -60,16 +65,26 @@ namespace sim {
             return static_cast<GlfwInputBackend*>(glfwGetWindowUserPointer(w));
         }
 
-        static void OnKey(GLFWwindow* w, i32 key, i32 /*scancode*/, i32 action, i32 /*mods*/) {
+        static void OnKey(GLFWwindow* w, i32 key, i32 scancode, i32 action, i32 mods) {
             auto* self = Self(w);
-            if (!self || key < 0 || action == GLFW_REPEAT) return;
-            self->_manager.SetButtonRaw(InputDevice_keyboard, static_cast<InputCode_>(key), action == GLFW_PRESS);
+            if (!self) return;
+            if (key >= 0 && action != GLFW_REPEAT) {
+                self->_manager.SetButtonRaw(InputDevice_keyboard, static_cast<InputCode_>(key), action == GLFW_PRESS);
+            }
+            if (self->_prevKeyCallback) {
+                self->_prevKeyCallback(w, key, scancode, action, mods);
+            }
         }
 
-        static void OnMouseButton(GLFWwindow* w, i32 button, i32 action, i32 /*mods*/) {
+        static void OnMouseButton(GLFWwindow* w, i32 button, i32 action, i32 mods) {
             auto* self = Self(w);
-            if (!self || button < 0 || action == GLFW_REPEAT) return;
-            self->_manager.SetButtonRaw(InputDevice_mouse, static_cast<InputCode_>(button), action == GLFW_PRESS);
+            if (!self) return;
+            if (button >= 0 && action != GLFW_REPEAT) {
+                self->_manager.SetButtonRaw(InputDevice_mouse, static_cast<InputCode_>(button), action == GLFW_PRESS);
+            }
+            if (self->_prevMouseCallback) {
+                self->_prevMouseCallback(w, button, action, mods);
+            }
         }
 
         static void OnCursorPos(GLFWwindow* w, f64 xpos, f64 ypos) {
@@ -79,12 +94,16 @@ namespace sim {
                 self->_lastX = xpos;
                 self->_lastY = ypos;
                 self->_hasCursorPos = true;
-                return;
             }
-            self->_deltaX += static_cast<f32>(xpos - self->_lastX);
-            self->_deltaY += static_cast<f32>(ypos - self->_lastY);
-            self->_lastX = xpos;
-            self->_lastY = ypos;
+            else {
+                self->_deltaX += static_cast<f32>(xpos - self->_lastX);
+                self->_deltaY += static_cast<f32>(ypos - self->_lastY);
+                self->_lastX = xpos;
+                self->_lastY = ypos;
+            }
+            if (self->_prevCursorCallback) {
+                self->_prevCursorCallback(w, xpos, ypos);
+            }
         }
 
         static void OnScroll(GLFWwindow* w, f64 xoffset, f64 yoffset) {
@@ -92,10 +111,17 @@ namespace sim {
             if (!self) return;
             self->_scrollX += static_cast<f32>(xoffset);
             self->_scrollY += static_cast<f32>(yoffset);
+            if (self->_prevScrollCallback) {
+                self->_prevScrollCallback(w, xoffset, yoffset);
+            }
         }
 
 	public:
         explicit GlfwInputBackend(InputManager& manager) : _manager(manager) {}
+
+        ~GlfwInputBackend() {
+            Detach();
+        }
 
         /// <summary>
         /// Called once per frame before the input managers update
@@ -107,6 +133,8 @@ namespace sim {
             _manager.SetAxisRaw(InputDevice_mouse, InputCode_mouse_delta_y, _deltaY);
             _manager.SetAxisRaw(InputDevice_mouse, InputCode_mouse_scroll_x, _scrollX);
             _manager.SetAxisRaw(InputDevice_mouse, InputCode_mouse_scroll_y, _scrollY);
+
+            // detect controller events
 
             for (i32 jid = GLFW_JOYSTICK_1; jid <= GLFW_JOYSTICK_LAST; ++jid) {
                 if (glfwJoystickPresent(jid) && glfwJoystickIsGamepad(jid)) {
@@ -133,10 +161,25 @@ namespace sim {
             _window = window;
             glfwSetWindowUserPointer(window, this);
 
-            glfwSetKeyCallback(window, &GlfwInputBackend::OnKey);
-            glfwSetMouseButtonCallback(window, &GlfwInputBackend::OnMouseButton);
-            glfwSetCursorPosCallback(window, &GlfwInputBackend::OnCursorPos);
-            glfwSetScrollCallback(window, &GlfwInputBackend::OnScroll);
+            _prevKeyCallback = glfwSetKeyCallback(window, &GlfwInputBackend::OnKey);
+            _prevMouseCallback = glfwSetMouseButtonCallback(window, &GlfwInputBackend::OnMouseButton);
+            _prevCursorCallback = glfwSetCursorPosCallback(window, &GlfwInputBackend::OnCursorPos);
+            _prevScrollCallback = glfwSetScrollCallback(window, &GlfwInputBackend::OnScroll);
+        }
+
+        void Detach() {
+            if (!_window) return;
+
+            glfwSetKeyCallback(_window, _prevKeyCallback);
+            glfwSetMouseButtonCallback(_window, _prevMouseCallback);
+            glfwSetCursorPosCallback(_window, _prevCursorCallback);
+            glfwSetScrollCallback(_window, _prevScrollCallback);
+
+            _prevKeyCallback = nullptr;
+            _prevMouseCallback = nullptr;
+            _prevCursorCallback = nullptr;
+            _prevScrollCallback = nullptr;
+            _window = nullptr;
         }
 
         static constexpr i32 MakePadButtonCode(i32 jid, i32 btn) noexcept {
