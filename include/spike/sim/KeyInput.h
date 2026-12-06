@@ -42,17 +42,17 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include <spike/stl_aliases.h>
 
 namespace sim {
-	enum InputDevice_ : i32 {
-		InputDevice_keyboard = 0,
-		InputDevice_mouse = 1,
-		InputDevice_controller = 2
+	enum class InputDevice : i32 {
+		keyboard = 0,
+		mouse = 1,
+		controller = 2
 	};
 
-	inline string_view to_string(InputDevice_ device) noexcept {
+	inline string_view to_string(InputDevice device) noexcept {
 		switch (device) {
-		case InputDevice_keyboard: return "Keyboard";
-		case InputDevice_mouse: return "Mouse";
-		case InputDevice_controller: return "Controller";
+		case InputDevice::keyboard: return "Keyboard";
+		case InputDevice::mouse: return "Mouse";
+		case InputDevice::controller: return "Controller";
 		default: return "Keyboard";
 		}
 	}
@@ -320,8 +320,11 @@ namespace sim {
 	}
 
 	struct KeyInput {
-		InputDevice_ device;
+		InputDevice device;
 		i32 code;
+
+		explicit KeyInput(InputDevice dev, i32 code) noexcept : device(dev), code(code) {}
+		~KeyInput() = default;
 
 		bool operator==(const KeyInput& other) const {
 			return device == other.device && code == other.code;

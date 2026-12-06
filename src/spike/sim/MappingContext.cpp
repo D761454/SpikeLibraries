@@ -130,7 +130,7 @@ void sim::MappingContext::UpdateContext(
 					if (isDown(key)) consumedInputs.insert(key);
 				}
 			}
-			if (act.consumeHeldSources) {
+			if (act.consumeHeldInputs) {
 				for (const auto& key : act.holdKeys) {
 					if (isDown(key)) consumedInputs.insert(key);
 				}

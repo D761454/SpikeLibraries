@@ -40,8 +40,8 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 #include <spike/def_aliases.h>
 
-#include "KeyInput.h"
-#include "InputManager.h"
+#include "spike/sim/KeyInput.h"
+#include "spike/sim/InputManager.h"
 
 namespace sim {
     inline i32 glfw_mouse_button_to_code(i32 glfwButton) noexcept {

@@ -77,7 +77,7 @@ namespace sim {
 			_actionBuffer.erase(
 				std::remove_if(_actionBuffer.begin(), _actionBuffer.end(),
 					[&](const BufferedAction& act) {
-						f64 age = std::chrono::duration<f64>(now - act.timestamp).count();
+						f64 age = std::chrono::duration<f64>(now - act.timeStamp).count();
 						return age > _bufferRetention;
 					}
 				), _actionBuffer.end());
@@ -110,7 +110,7 @@ namespace sim {
 				const string& ctxName = *it;
 				for (auto actIt = _actionBuffer.begin(); actIt != _actionBuffer.end(); ++actIt) {
 					if (actIt->context == ctxName && actIt->action == name) {
-						f64 ageSec = std::chrono::duration<f64>(now - actIt->timestamp).count();
+						f64 ageSec = std::chrono::duration<f64>(now - actIt->timeStamp).count();
 						if (ageSec <= maxAge) {
 							_actionBuffer.erase(actIt);
 							return true;
