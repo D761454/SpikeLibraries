@@ -83,7 +83,7 @@ namespace sim {
             if (!self) return;
             i32 code = glfw_key_to_code(key);
             if (code >= 0 && action != GLFW_REPEAT) {
-                self->_manager.SetButtonRaw(InputDevice_keyboard, code, action == GLFW_PRESS);
+                self->_manager.SetButtonRaw(InputDevice::keyboard, code, action == GLFW_PRESS);
             }
             if (self->_prevKeyCallback) {
                 self->_prevKeyCallback(w, key, scancode, action, mods);
@@ -95,7 +95,7 @@ namespace sim {
             if (!self) return;
             i32 code = glfw_mouse_button_to_code(button);
             if (button >= 0 && action != GLFW_REPEAT) {
-                self->_manager.SetButtonRaw(InputDevice_mouse, code, action == GLFW_PRESS);
+                self->_manager.SetButtonRaw(InputDevice::mouse, code, action == GLFW_PRESS);
             }
             if (self->_prevMouseCallback) {
                 self->_prevMouseCallback(w, button, action, mods);
@@ -144,10 +144,10 @@ namespace sim {
         void PollFrame() {
             glfwPollEvents();
 
-            _manager.SetAxisRaw(InputDevice_mouse, to_int(EngineCode::mouseDeltaX), _deltaX);
-            _manager.SetAxisRaw(InputDevice_mouse, to_int(EngineCode::mouseDeltaY), _deltaY);
-            _manager.SetAxisRaw(InputDevice_mouse, to_int(EngineCode::mouseScrollX), _scrollX);
-            _manager.SetAxisRaw(InputDevice_mouse, to_int(EngineCode::mouseScrollY), _scrollY);
+            _manager.SetAxisRaw(InputDevice::mouse, to_int(EngineCode::mouseDeltaX), _deltaX);
+            _manager.SetAxisRaw(InputDevice::mouse, to_int(EngineCode::mouseDeltaY), _deltaY);
+            _manager.SetAxisRaw(InputDevice::mouse, to_int(EngineCode::mouseScrollX), _scrollX);
+            _manager.SetAxisRaw(InputDevice::mouse, to_int(EngineCode::mouseScrollY), _scrollY);
 
             // detect controller events
 
@@ -158,7 +158,7 @@ namespace sim {
                         i32 playerIdx = glfw_joystick_to_player_idx(jid);
                         for (i32 btn = 0; btn <= GLFW_GAMEPAD_BUTTON_LAST; ++btn) {
                             bool isDown = (state.buttons[btn] == GLFW_PRESS);
-                            _manager.SetButtonRaw(InputDevice_controller, make_pad_button_code(playerIdx, btn), isDown);
+                            _manager.SetButtonRaw(InputDevice::controller, make_pad_button_code(playerIdx, btn), isDown);
                         }
                         for (i32 ax = 0; ax <= GLFW_GAMEPAD_AXIS_LAST; ++ax) {
                             // Invert Y so +1.0 is up if your 2D axis convention expects +Y up
@@ -166,7 +166,7 @@ namespace sim {
                             if (ax == GLFW_GAMEPAD_AXIS_LEFT_Y || ax == GLFW_GAMEPAD_AXIS_RIGHT_Y) {
                                 val = -val;
                             }
-                            _manager.SetAxisRaw(InputDevice_controller, make_pad_axis_code(playerIdx, ax), val);
+                            _manager.SetAxisRaw(InputDevice::controller, make_pad_axis_code(playerIdx, ax), val);
                         }
                     }
                 }

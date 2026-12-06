@@ -323,6 +323,7 @@ namespace sim {
 		InputDevice device;
 		i32 code;
 
+		KeyInput() noexcept : device(InputDevice::keyboard), code(0) {}
 		explicit KeyInput(InputDevice dev, i32 code) noexcept : device(dev), code(code) {}
 		~KeyInput() = default;
 

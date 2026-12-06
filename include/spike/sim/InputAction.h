@@ -57,6 +57,7 @@ namespace sim {
 		std::vector<KeyInput> keys;
 		ActionState state;
 
+		ButtonInputAction() noexcept : name(), keys(), state() {}
 		explicit ButtonInputAction(string name, std::vector<KeyInput> keys) noexcept : name(std::move(name)), keys(std::move(keys)) {}
 		~ButtonInputAction() = default;
 	};
@@ -70,6 +71,7 @@ namespace sim {
 		f32 scale;
 		f32 value;
 
+		Axis1DInputAction() noexcept : name(), analogKeys(), positiveKeys(), negativeKeys(), deadZone(0.15f), scale(1.f), value(0.f) {}
 		explicit Axis1DInputAction(string name, std::vector<KeyInput> aKeys, std::vector<KeyInput> pKeys, std::vector<KeyInput> nKeys, f32 deadZone = 0.15f, f32 scale = 1.f) noexcept : 
 			name(std::move(name)), analogKeys(std::move(aKeys)), positiveKeys(std::move(pKeys)), negativeKeys(std::move(nKeys)), deadZone(deadZone), scale(scale), value(0.f) {}
 		~Axis1DInputAction() = default;
@@ -104,6 +106,7 @@ namespace sim {
 		f32 deadZone;
 		Axis2D value;
 
+		Axis2DInputAction() noexcept : name(), analogSticks(), upKeys(), downKeys(), leftKeys(), rightKeys(), deadZone(0.2f), value({ 0.f, 0.f }) {}
 		Axis2DInputAction(string name, std::vector<AnalogStick> aSticks, std::vector<KeyInput> uKeys, std::vector<KeyInput> dKeys, std::vector<KeyInput> lKeys, std::vector<KeyInput> rKeys, f32 deadZone = 0.2f) noexcept : 
 			name(std::move(name)), analogSticks(std::move(aSticks)), upKeys(std::move(uKeys)), downKeys(std::move(dKeys)), leftKeys(std::move(lKeys)), rightKeys(std::move(rKeys)), deadZone(deadZone), value({ 0.f , 0.f }) {}
 		~Axis2DInputAction() = default;
@@ -119,6 +122,7 @@ namespace sim {
 		bool thisFrame;
 		std::chrono::steady_clock::time_point start;
 
+		HoldAction() : name(), keys(), minHold(0.5), oncePerHold(true), isHolding(false), thisHold(false), thisFrame(false), start({}) {}
 		HoldAction(string name, std::vector<KeyInput> keys, f64 minHold = 0.5, bool oncePerHold = true) : 
 			name(std::move(name)), keys(std::move(keys)), minHold(minHold), oncePerHold(oncePerHold), isHolding(false), thisHold(false), thisFrame(false), start({}) {}
 		~HoldAction() = default;
@@ -133,6 +137,7 @@ namespace sim {
 		bool waiting;
 		bool thisFrame;
 
+		DoubleTapAction() : name(), keys(), maxSpacing(0.25), firstInput({}), downPrevFrame(false), waiting(false), thisFrame(false) {}
 		DoubleTapAction(string name, std::vector<KeyInput> keys, f64 maxSpacing = 0.25) : 
 			name(std::move(name)), keys(std::move(keys)), maxSpacing(maxSpacing), firstInput({}), downPrevFrame(false), waiting(false), thisFrame(false) {}
 		~DoubleTapAction() = default;
@@ -149,6 +154,7 @@ namespace sim {
 		bool consumePrimaryInputs; // prevents other IAs that use this primary sources from firing on this firing
 		bool consumeHeldInputs; // also blocks held sources from others when this fires
 
+		ChordAction() noexcept : name(), holdKeys(), keys(), requirePrimaryThisFrame(true), prevPrimaryDown(false), thisFrame(false), consumePrimaryInputs(true), consumeHeldInputs(false) {}
 		ChordAction(string name, std::vector<KeyInput> holdKeys, std::vector<KeyInput> keys, bool requirePrimaryThisFrame = true, bool consumePrimaryInputs = true, bool consumeHeldInputs = false) noexcept : 
 			name(std::move(name)), holdKeys(std::move(holdKeys)), keys(std::move(keys)), requirePrimaryThisFrame(requirePrimaryThisFrame), prevPrimaryDown(false), thisFrame(false), consumePrimaryInputs(consumePrimaryInputs), consumeHeldInputs(consumeHeldInputs) {}
 		~ChordAction() = default;
@@ -159,6 +165,7 @@ namespace sim {
 		string action;
 		std::chrono::steady_clock::time_point timeStamp;
 
+		BufferedAction() : context(), action(), timeStamp({}) {}
 		BufferedAction(string context, string action, std::chrono::steady_clock::time_point timeStamp) : context(std::move(context)), action(std::move(action)), timeStamp(timeStamp) {}
 		~BufferedAction() = default;
 	};

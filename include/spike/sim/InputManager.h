@@ -121,13 +121,13 @@ namespace sim {
 			return false;
 		}
 
-		inline void SetButtonRaw(InputDevice_ device, i32 code, bool isDown) {
+		inline void SetButtonRaw(InputDevice device, i32 code, bool isDown) {
 			KeyInput src(device, code);
 			if (isDown) _downButtons.insert(src);
 			else _downButtons.erase(src);
 		}
 
-		inline void SetAxisRaw(InputDevice_ device, i32 code, f32 value) {
+		inline void SetAxisRaw(InputDevice device, i32 code, f32 value) {
 			_axisValues[KeyInput(device, code)] = value;
 		}
 

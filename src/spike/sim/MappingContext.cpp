@@ -100,8 +100,8 @@ void sim::MappingContext::UpdateContext(
 		return false;
 	};
 
-	auto getAxis = [&](InputDevice_ dev, i32 code) {
-		auto it = axisValues.find({ dev, code });
+	auto getAxis = [&](InputDevice dev, i32 code) {
+		auto it = axisValues.find(KeyInput(dev, code));
 		return (it != axisValues.end()) ? it->second : 0.f;
 	};
 
@@ -174,8 +174,8 @@ void sim::MappingContext::UpdateContext(
 		Axis2D bestAxis(0.f, 0.f);
 		f32 bestMag = 0.f;
 		for (const auto& binding : act.analogSticks) {
-			KeyInput x = { binding.device, binding.xCode };
-			KeyInput y = { binding.device, binding.yCode };
+			KeyInput x(binding.device, binding.xCode);
+			KeyInput y(binding.device, binding.yCode);
 
 			Axis2D raw(isConsumed(x) ? 0.f : getAxis(x.device, x.code), isConsumed(y) ? 0.f : getAxis(y.device, y.code));
 			Axis2D filtered = ApplyDeadzone2D(raw, act.deadZone);
