@@ -93,7 +93,7 @@ namespace YAML {
 		}
 
 		static bool decode(const Node& node, sim::ButtonInputAction& ia) {
-			if (!node.IsMap() || node.size() != 2)
+			if (!node.IsMap() || node.size() < 1)
 				return false;
 
 			ia.name = node["name"].as<string>();
@@ -134,7 +134,7 @@ namespace YAML {
 		}
 
 		static bool decode(const Node& node, sim::Axis1DInputAction& ia) {
-			if (!node.IsMap() || node.size() != 2)
+			if (!node.IsMap() || node.size() < 3)
 				return false;
 
 			ia.name = node["name"].as<string>();
@@ -220,7 +220,7 @@ namespace YAML {
 		}
 
 		static bool decode(const Node& node, sim::Axis2DInputAction& ia) {
-			if (!node.IsMap() || node.size() != 2)
+			if (!node.IsMap() && node.size() < 2)
 				return false;
 
 			ia.name = node["name"].as<string>();
@@ -271,6 +271,39 @@ namespace YAML {
 		}
 	};
 
+	template<>
+	struct convert<sim::HoldInputAction> {
+		static Node encode(const sim::HoldInputAction& ia) {
+			Node node;
+			node["name"] = ia.name;
+
+			for (auto& it : ia.keys) {
+				node["keys"].push_back(it);
+			}
+
+			node["minHold"] = ia.minHold;
+
+			return node;
+		}
+
+		static bool decode(const Node& node, sim::HoldInputAction& ia) {
+			if (!node.IsMap() || node.size() < 3)
+				return false;
+
+			ia.name = node["name"].as<string>();
+
+			if (node["keys"]) {
+				if (!node["keys"].IsSequence()) return false;
+
+				ia.keys.reserve(node["keys"].size());
+				for (usize i = 0; i < node["keys"].size(); ++i) {
+					ia.keys.push_back(node["keys"][0].as<sim::KeyInput>());
+				}
+			}
+
+			return true;
+		}
+	};
 }
 
 void sim::MappingContext::WriteToNode(YAML::Node* node) const {
