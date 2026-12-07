@@ -107,6 +107,58 @@ namespace YAML {
 			return true;
 		}
 	};
+
+	template<>
+	struct convert<sim::Axis1DInputAction> {
+		static Node encode(const sim::Axis1DInputAction& ia) {
+			Node node;
+			node["name"] = ia.name;
+
+			for (auto& it : ia.analogKeys) {
+				node["analogKeys"].push_back(it);
+			}
+			for (auto& it : ia.positiveKeys) {
+				node["positiveKeys"].push_back(it);
+			}
+			for (auto& it : ia.negativeKeys) {
+				node["negativeKeys"].push_back(it);
+			}
+
+			node["deadZone"] = ia.deadZone;
+			node["scale"] = ia.scale;
+
+			return node;
+		}
+
+		static bool decode(const Node& node, sim::Axis1DInputAction& ia) {
+			if (!node.IsMap() || node.size() != 2)
+				return false;
+
+			ia.name = node["name"].as<string>();
+
+			if (!node["analogKeys"].IsSequence()) return false;
+			if (!node["positiveKeys"].IsSequence()) return false;
+			if (!node["negativeKeys"].IsSequence()) return false;
+
+			ia.analogKeys.reserve(node["analogKeys"].size());
+			for (usize i = 0; i < node["analogKeys"].size(); ++i) {
+				ia.analogKeys.push_back(node["analogKeys"][0].as<sim::KeyInput>());
+			}
+			ia.positiveKeys.reserve(node["positiveKeys"].size());
+			for (usize i = 0; i < node["positiveKeys"].size(); ++i) {
+				ia.positiveKeys.push_back(node["positiveKeys"][0].as<sim::KeyInput>());
+			}
+			ia.negativeKeys.reserve(node["negativeKeys"].size());
+			for (usize i = 0; i < node["negativeKeys"].size(); ++i) {
+				ia.negativeKeys.push_back(node["negativeKeys"][0].as<sim::KeyInput>());
+			}
+
+			ia.deadZone = node["deadZone"].as<f32>();
+			ia.scale = node["scale"].as<f32>();
+
+			return true;
+		}
+	};
 }
 
 void sim::MappingContext::WriteToNode(YAML::Node* node) const {
