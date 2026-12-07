@@ -282,6 +282,7 @@ namespace YAML {
 			}
 
 			node["minHold"] = ia.minHold;
+			node["oncePerHold"] = ia.oncePerHold;
 
 			return node;
 		}
@@ -300,6 +301,9 @@ namespace YAML {
 					ia.keys.push_back(node["keys"][0].as<sim::KeyInput>());
 				}
 			}
+
+			ia.minHold = node["minHold"].as<f64>();
+			ia.oncePerHold = node["oncePerHold"].as<bool>();
 
 			return true;
 		}
