@@ -344,6 +344,59 @@ namespace YAML {
 			return true;
 		}
 	};
+
+	template<>
+	struct convert<sim::ChordInputAction> {
+		static Node encode(const sim::ChordInputAction& ia) {
+			Node node;
+			node["name"] = ia.name;
+
+			for (auto& it : ia.holdKeys) {
+				node["holdKeys"].push_back(it);
+			}
+
+			for (auto& it : ia.keys) {
+				node["primaryKeys"].push_back(it);
+			}
+
+			node["requirePrimaryThisFrame"] = ia.requirePrimaryThisFrame;
+			node["consumePrimaryInputs"] = ia.consumePrimaryInputs;
+			node["consumeHeldInputs"] = ia.consumeHeldInputs;
+
+			return node;
+		}
+
+		static bool decode(const Node& node, sim::ChordInputAction& ia) {
+			if (!node.IsMap() || node.size() < 4)
+				return false;
+
+			ia.name = node["name"].as<string>();
+
+			if (node["holdKeys"]) {
+				if (!node["holdKeys"].IsSequence()) return false;
+
+				ia.holdKeys.reserve(node["holdKeys"].size());
+				for (usize i = 0; i < node["holdKeys"].size(); ++i) {
+					ia.holdKeys.push_back(node["holdKeys"][0].as<sim::KeyInput>());
+				}
+			}
+
+			if (node["primaryKeys"]) {
+				if (!node["primaryKeys"].IsSequence()) return false;
+
+				ia.keys.reserve(node["primaryKeys"].size());
+				for (usize i = 0; i < node["primaryKeys"].size(); ++i) {
+					ia.keys.push_back(node["primaryKeys"][0].as<sim::KeyInput>());
+				}
+			}
+
+			ia.requirePrimaryThisFrame = node["requirePrimaryThisFrame"].as<bool>();
+			ia.consumePrimaryInputs = node["consumePrimaryInputs"].as<bool>();
+			ia.consumeHeldInputs = node["consumeHeldInputs"].as<bool>();
+
+			return true;
+		}
+	};
 }
 
 void sim::MappingContext::WriteToNode(YAML::Node* node) const {
