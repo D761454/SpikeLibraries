@@ -41,7 +41,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include <limits>
 #include <optional>
 #include <string>
-#include <sstream>
+#include <ios>
 
 #include "external/stduuid/uuid.h"
 #include <yaml-cpp/emitter.h>

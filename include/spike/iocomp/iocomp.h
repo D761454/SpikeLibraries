@@ -49,7 +49,7 @@ File Summary:
 #include <fstream>
 #include <limits>
 #include <memory>
-#include <string>
+#include <string_view>
 #include <type_traits>
 #include <vector>
 #include <ios>
@@ -66,7 +66,7 @@ namespace iocomp {
 		CompressionMethod_zstd = 3	// best compromise speed / ratio - recommended for final builds
 	};
 
-	inline std::string to_string(CompressionMethod_ method) {
+	constexpr inline std::string_view to_string(CompressionMethod_ method) {
 		switch (method) {
 		case CompressionMethod_none: return "NONE";
 		case CompressionMethod_zlib: return "ZLIB";

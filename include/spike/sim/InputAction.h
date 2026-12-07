@@ -170,7 +170,11 @@ namespace sim {
 		~BufferedInputAction() = default;
 	};
 
-	// 
+	// IAs are made separate vs modifier flags to enable input consuming and optimise iteration over vectors.
+	// Users should primarily alter mapping contexts if editing via a UI, adding IAs from a dropdown list meaning users need little knowledge of underlying systems.
+	// If doing fully in code, documentation will be supplied on the wiki.
+
+	// I will also add some small parsing / writing to / from text and binary files for storing manager states or mapping contexts
 }
 
 #endif

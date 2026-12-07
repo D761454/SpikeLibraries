@@ -41,11 +41,49 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include <chrono>
 #include <vector>
 
+#include <yaml-cpp/emitter.h>
+#include <yaml-cpp/node/node.h>
+#include <yaml-cpp/node/parse.h>
+#include <yaml-cpp/node/type.h>
+
+#include "spike/warning.h"
+
+DISABLE_WARNING_PUSH
+DISABLE_WARNING_YAML_H
+#include <yaml-cpp/yaml.h>
+DISABLE_WARNING_POP
+
 #include <spike/def_aliases.h>
 #include <spike/stl_aliases.h>
 
 #include "spike/sim/KeyInput.h"
 #include "spike/sim/InputAction.h"
+
+namespace YAML {
+	template<>
+	struct convert<sim::KeyInput> {
+		static Node encode(const sim::KeyInput& input) {
+			Node node;
+			node.push_back(static_cast<i32>(input.device));
+			node.push_back(input.code);
+			return node;
+		}
+
+		static bool decode(const Node& node, sim::KeyInput& input) {
+			if (!node.IsSequence() || node.size() != 2)
+				return false;
+
+			input.device = static_cast<sim::InputDevice>(node[0].as<i32>());
+			input.code = node[1].as<i32>();
+			return true;
+		}
+	};
+}
+
+void sim::MappingContext::WriteToNode(YAML::Node* node) const {
+	YAML::Node thisNode;
+	thisNode["name"] = _name;
+}
 
 inline f32 sim::MappingContext::ApplyDeadzone1D(f32 raw, f32 deadZone) const {
 	deadZone = std::clamp(deadZone, 0.f, 0.99f);

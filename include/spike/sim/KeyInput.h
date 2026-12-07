@@ -48,13 +48,29 @@ namespace sim {
 		controller = 2
 	};
 
-	inline string_view to_string(InputDevice device) noexcept {
+	constexpr inline string_view to_string(InputDevice device) noexcept {
 		switch (device) {
 		case InputDevice::keyboard: return "Keyboard";
 		case InputDevice::mouse: return "Mouse";
 		case InputDevice::controller: return "Controller";
 		default: return "Keyboard";
 		}
+	}
+
+	inline bool to_device(string_view device, InputDevice& out) noexcept {
+		if (device == "Keyboard") {
+			out = InputDevice::keyboard;
+			return true;
+		}
+		if (device == "Mouse") {
+			out = InputDevice::mouse;
+			return true;
+		}
+		if (device == "Controller") {
+			out = InputDevice::controller;
+			return true;
+		}
+		return false;
 	}
 
 	enum class KeyCode : i32 {

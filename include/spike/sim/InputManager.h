@@ -66,7 +66,7 @@ namespace sim {
 		std::vector<BufferedInputAction> _actionBuffer;
 		f64 _bufferRetention = 0.25; // most buffers for varuous gameplay systems are short, e.g. pressed jump before hitting ground
 
-		std::unique_ptr<GlfwInputBackend> _glfwBackend;
+		GlfwInputBackend* _glfwBackend = nullptr;
 		bool _pollEventsInUpdate = true;
 
 		/// <summary>
@@ -85,7 +85,7 @@ namespace sim {
 
 	public:
 		InputManager() = default;
-		~InputManager() = default;
+		~InputManager();
 
 		void AttachGlfwWindow(GLFWwindow* window);
 

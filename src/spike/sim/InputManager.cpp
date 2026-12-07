@@ -42,13 +42,17 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 #include "spike/sim/GlfwInputBackend.h"
 
+sim::InputManager::~InputManager() {
+	delete _glfwBackend;
+	_glfwBackend = nullptr;
+}
+
 void sim::InputManager::AttachGlfwWindow(GLFWwindow* window) {
 	if (!window) {
-		_glfwBackend.reset();
 		return;
 	}
 	if (!_glfwBackend) {
-		_glfwBackend = std::make_unique<GlfwInputBackend>(*this);
+		_glfwBackend = new GlfwInputBackend(*this);
 	}
 	_glfwBackend->Attach(window);
 }

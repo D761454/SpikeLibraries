@@ -49,6 +49,10 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "spike/sim/KeyInput.h"
 #include "spike/sim/InputAction.h"
 
+namespace YAML {
+	class Node;
+}
+
 namespace sim {
 	/// <summary>
 	/// This class acts as a unique context for inputs, whereby it contains a list of different 
@@ -109,6 +113,8 @@ namespace sim {
 				for (const auto& l : it->second) l.callback(name);
 			}
 		}
+
+		void WriteToNode(YAML::Node* node) const;
 
 	public:
 		explicit MappingContext(string name) : _name(std::move(name)) {}
