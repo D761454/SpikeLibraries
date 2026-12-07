@@ -308,6 +308,42 @@ namespace YAML {
 			return true;
 		}
 	};
+
+	template<>
+	struct convert<sim::DoubleTapInputAction> {
+		static Node encode(const sim::DoubleTapInputAction& ia) {
+			Node node;
+			node["name"] = ia.name;
+
+			for (auto& it : ia.keys) {
+				node["keys"].push_back(it);
+			}
+
+			node["maxSpacing"] = ia.maxSpacing;
+
+			return node;
+		}
+
+		static bool decode(const Node& node, sim::DoubleTapInputAction& ia) {
+			if (!node.IsMap() || node.size() < 2)
+				return false;
+
+			ia.name = node["name"].as<string>();
+
+			if (node["keys"]) {
+				if (!node["keys"].IsSequence()) return false;
+
+				ia.keys.reserve(node["keys"].size());
+				for (usize i = 0; i < node["keys"].size(); ++i) {
+					ia.keys.push_back(node["keys"][0].as<sim::KeyInput>());
+				}
+			}
+
+			ia.maxSpacing = node["maxSpacing"].as<f64>();
+
+			return true;
+		}
+	};
 }
 
 void sim::MappingContext::WriteToNode(YAML::Node* node) const {
