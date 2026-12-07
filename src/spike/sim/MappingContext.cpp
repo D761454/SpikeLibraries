@@ -70,7 +70,7 @@ void sim::MappingContext::UpdateContext(
 	const uset<KeyInput, KeyInputHash>& downButtons, 
 	const umap<KeyInput, f32, KeyInputHash>& axisValues, 
 	std::chrono::steady_clock::time_point now, 
-	std::vector<BufferedAction>& outBuffer) 
+	std::vector<BufferedInputAction>& outBuffer) 
 {
 	uset<KeyInput, KeyInputHash> consumedInputs;
 
@@ -122,7 +122,7 @@ void sim::MappingContext::UpdateContext(
 		bool primaryCond = act.requirePrimaryThisFrame ? primaryPressed : primaryDown;
 		if (allModifiersHeld && primaryCond) {
 			act.thisFrame = true;
-			outBuffer.push_back(BufferedAction(_name, name, now));
+			outBuffer.push_back(BufferedInputAction(_name, name, now));
 			EmitTrigger(name);
 
 			if (act.consumePrimaryInputs) {
@@ -146,7 +146,7 @@ void sim::MappingContext::UpdateContext(
 		act.state.released = (wasDown && !active);
 
 		if (act.state.pressed) {
-			outBuffer.push_back(BufferedAction(_name, name, now));
+			outBuffer.push_back(BufferedInputAction(_name, name, now));
 			EmitButton(_pressedListeners, name);
 		}
 		if (act.state.released) {
@@ -221,7 +221,7 @@ void sim::MappingContext::UpdateContext(
 			if (heldSec >= act.minHold && (!act.oncePerHold || !act.thisHold)) {
 				act.thisFrame = true;
 				act.thisHold = true;
-				outBuffer.push_back(BufferedAction(_name, name, now));
+				outBuffer.push_back(BufferedInputAction(_name, name, now));
 				EmitTrigger(name);
 			}
 		}
@@ -245,7 +245,7 @@ void sim::MappingContext::UpdateContext(
 			else if (edge) {
 				act.thisFrame = true;
 				act.waiting = false;
-				outBuffer.push_back(BufferedAction(_name, name, now));
+				outBuffer.push_back(BufferedInputAction(_name, name, now));
 				EmitTrigger(name);
 			}
 		}

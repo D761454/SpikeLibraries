@@ -63,9 +63,9 @@ namespace sim {
 		umap<string, ButtonInputAction> _buttons;
 		umap<string, Axis1DInputAction> _axes1D;
 		umap<string, Axis2DInputAction> _axes2D;
-		umap<string, HoldAction> _holds;
-		umap<string, DoubleTapAction> _doubleTaps;
-		umap<string, ChordAction> _chords;
+		umap<string, HoldInputAction> _holds;
+		umap<string, DoubleTapInputAction> _doubleTaps;
+		umap<string, ChordInputAction> _chords;
 
 		struct ButtonListener {
 			i32 id;
@@ -127,15 +127,15 @@ namespace sim {
 			_axes2D[ia.name] = ia;
 		}
 
-		void AddAction(const HoldAction& ia) {
+		void AddAction(const HoldInputAction& ia) {
 			_holds[ia.name] = ia;
 		}
 
-		void AddAction(const DoubleTapAction& ia) {
+		void AddAction(const DoubleTapInputAction& ia) {
 			_doubleTaps[ia.name] = ia;
 		}
 
-		void AddAction(const ChordAction& ia) {
+		void AddAction(const ChordInputAction& ia) {
 			_chords[ia.name] = ia;
 		}
 
@@ -176,17 +176,17 @@ namespace sim {
 			return it == _axes2D.end() ? nullptr : &it->second;
 		}
 
-		HoldAction* GetHoldIA(const string& name) {
+		HoldInputAction* GetHoldIA(const string& name) {
 			auto it = _holds.find(name);
 			return it == _holds.end() ? nullptr : &it->second;
 		}
 
-		DoubleTapAction* GetDoubleTapIA(const string& name) {
+		DoubleTapInputAction* GetDoubleTapIA(const string& name) {
 			auto it = _doubleTaps.find(name);
 			return it == _doubleTaps.end() ? nullptr : &it->second;
 		}
 
-		ChordAction* GetChordIA(const string& name) {
+		ChordInputAction* GetChordIA(const string& name) {
 			auto it = _chords.find(name);
 			return it == _chords.end() ? nullptr : &it->second;
 		}
@@ -301,7 +301,7 @@ namespace sim {
 		/// <param name="downButtons">currently pressed buttons during this frame</param>
 		/// <param name="axisValues">current axis values during this frame</param>
 		void UpdateContext(const uset<KeyInput, KeyInputHash>& downButtons, const umap<KeyInput, f32, KeyInputHash>& axisValues, 
-			std::chrono::steady_clock::time_point now, std::vector<BufferedAction>& outBuffer);
+			std::chrono::steady_clock::time_point now, std::vector<BufferedInputAction>& outBuffer);
 	};
 }
 

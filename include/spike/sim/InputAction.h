@@ -112,7 +112,7 @@ namespace sim {
 		~Axis2DInputAction() = default;
 	};
 
-	struct HoldAction {
+	struct HoldInputAction {
 		string name;
 		std::vector<KeyInput> keys;
 		f64 minHold;
@@ -122,13 +122,13 @@ namespace sim {
 		bool thisFrame;
 		std::chrono::steady_clock::time_point start;
 
-		HoldAction() : name(), keys(), minHold(0.5), oncePerHold(true), isHolding(false), thisHold(false), thisFrame(false), start({}) {}
-		HoldAction(string name, std::vector<KeyInput> keys, f64 minHold = 0.5, bool oncePerHold = true) : 
+		HoldInputAction() : name(), keys(), minHold(0.5), oncePerHold(true), isHolding(false), thisHold(false), thisFrame(false), start({}) {}
+		HoldInputAction(string name, std::vector<KeyInput> keys, f64 minHold = 0.5, bool oncePerHold = true) : 
 			name(std::move(name)), keys(std::move(keys)), minHold(minHold), oncePerHold(oncePerHold), isHolding(false), thisHold(false), thisFrame(false), start({}) {}
-		~HoldAction() = default;
+		~HoldInputAction() = default;
 	};
 
-	struct DoubleTapAction {
+	struct DoubleTapInputAction {
 		string name;
 		std::vector<KeyInput> keys;
 		f64 maxSpacing;
@@ -137,13 +137,13 @@ namespace sim {
 		bool waiting;
 		bool thisFrame;
 
-		DoubleTapAction() : name(), keys(), maxSpacing(0.25), firstInput({}), downPrevFrame(false), waiting(false), thisFrame(false) {}
-		DoubleTapAction(string name, std::vector<KeyInput> keys, f64 maxSpacing = 0.25) : 
+		DoubleTapInputAction() : name(), keys(), maxSpacing(0.25), firstInput({}), downPrevFrame(false), waiting(false), thisFrame(false) {}
+		DoubleTapInputAction(string name, std::vector<KeyInput> keys, f64 maxSpacing = 0.25) : 
 			name(std::move(name)), keys(std::move(keys)), maxSpacing(maxSpacing), firstInput({}), downPrevFrame(false), waiting(false), thisFrame(false) {}
-		~DoubleTapAction() = default;
+		~DoubleTapInputAction() = default;
 	};
 
-	struct ChordAction {
+	struct ChordInputAction {
 		string name;
 		std::vector<KeyInput> holdKeys;
 		std::vector<KeyInput> keys;
@@ -154,21 +154,23 @@ namespace sim {
 		bool consumePrimaryInputs; // prevents other IAs that use this primary sources from firing on this firing
 		bool consumeHeldInputs; // also blocks held sources from others when this fires
 
-		ChordAction() noexcept : name(), holdKeys(), keys(), requirePrimaryThisFrame(true), prevPrimaryDown(false), thisFrame(false), consumePrimaryInputs(true), consumeHeldInputs(false) {}
-		ChordAction(string name, std::vector<KeyInput> holdKeys, std::vector<KeyInput> keys, bool requirePrimaryThisFrame = true, bool consumePrimaryInputs = true, bool consumeHeldInputs = false) noexcept : 
+		ChordInputAction() noexcept : name(), holdKeys(), keys(), requirePrimaryThisFrame(true), prevPrimaryDown(false), thisFrame(false), consumePrimaryInputs(true), consumeHeldInputs(false) {}
+		ChordInputAction(string name, std::vector<KeyInput> holdKeys, std::vector<KeyInput> keys, bool requirePrimaryThisFrame = true, bool consumePrimaryInputs = true, bool consumeHeldInputs = false) noexcept : 
 			name(std::move(name)), holdKeys(std::move(holdKeys)), keys(std::move(keys)), requirePrimaryThisFrame(requirePrimaryThisFrame), prevPrimaryDown(false), thisFrame(false), consumePrimaryInputs(consumePrimaryInputs), consumeHeldInputs(consumeHeldInputs) {}
-		~ChordAction() = default;
+		~ChordInputAction() = default;
 	};
 
-	struct BufferedAction {
+	struct BufferedInputAction {
 		string context;
 		string action;
 		std::chrono::steady_clock::time_point timeStamp;
 
-		BufferedAction() : context(), action(), timeStamp({}) {}
-		BufferedAction(string context, string action, std::chrono::steady_clock::time_point timeStamp) : context(std::move(context)), action(std::move(action)), timeStamp(timeStamp) {}
-		~BufferedAction() = default;
+		BufferedInputAction() : context(), action(), timeStamp({}) {}
+		BufferedInputAction(string context, string action, std::chrono::steady_clock::time_point timeStamp) : context(std::move(context)), action(std::move(action)), timeStamp(timeStamp) {}
+		~BufferedInputAction() = default;
 	};
+
+	// 
 }
 
 #endif

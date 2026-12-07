@@ -63,7 +63,7 @@ namespace sim {
         umap<string, MappingContext> _contexts;
         std::vector<string> _activeContexts;
 
-		std::vector<BufferedAction> _actionBuffer;
+		std::vector<BufferedInputAction> _actionBuffer;
 		f64 _bufferRetention = 0.25; // most buffers for varuous gameplay systems are short, e.g. pressed jump before hitting ground
 
 		std::unique_ptr<GlfwInputBackend> _glfwBackend;
@@ -76,7 +76,7 @@ namespace sim {
 		void PruneBuffer(std::chrono::steady_clock::time_point now) {
 			_actionBuffer.erase(
 				std::remove_if(_actionBuffer.begin(), _actionBuffer.end(),
-					[&](const BufferedAction& act) {
+					[&](const BufferedInputAction& act) {
 						f64 age = std::chrono::duration<f64>(now - act.timeStamp).count();
 						return age > _bufferRetention;
 					}
