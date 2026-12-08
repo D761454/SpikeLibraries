@@ -36,9 +36,25 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "spike/sim/InputManager.h"
 
 #include <chrono>
-#include <memory>
+#include <filesystem>
+#include <fstream>
+#include <stdexcept>
+
+#include <yaml-cpp/emitter.h>
+#include <yaml-cpp/node/node.h>
+#include <yaml-cpp/node/parse.h>
+#include <yaml-cpp/node/type.h>
+
+#include "spike/warning.h"
+
+DISABLE_WARNING_PUSH
+DISABLE_WARNING_YAML_H
+#include <yaml-cpp/yaml.h>
+DISABLE_WARNING_POP
 
 #include <GLFW/glfw3.h>
+
+#include "spike/stl_aliases.h"
 
 #include "spike/sim/GlfwInputBackend.h"
 
@@ -70,4 +86,36 @@ void sim::InputManager::Update(std::chrono::steady_clock::time_point now) {
 	PruneBuffer(now);
 
 	if (_glfwBackend) _glfwBackend->EndFrame();
+}
+
+bool sim::InputManager::SaveToFile(string path) const {
+	std::filesystem::path fp(path);
+	fp.replace_extension(".simconfig");
+
+	YAML::Node node;
+
+	node["bufferRetention"] = _bufferRetention;
+	node["pollEventsInUpdate"] = _pollEventsInUpdate;
+
+	for (auto& it : _contexts) {
+		it.second.WriteToNode(&node);
+	}
+
+	std::ofstream ofs(fp);
+	if (!ofs) throw std::runtime_error("Output stream is not open");
+
+	ofs << node;
+
+	if (!ofs) throw std::runtime_error("Failed to write to file");
+	return static_cast<bool>(ofs);
+}
+
+bool sim::InputManager::LoadFromFile(string path) {
+	std::filesystem::path fp(path);
+	fp.replace_extension(".simconfig");
+
+	std::ifstream ifs(fp);
+	if (!ifs) throw std::runtime_error("Input stream is not open");
+
+	return static_cast<bool>(ifs);
 }

@@ -402,6 +402,32 @@ namespace YAML {
 void sim::MappingContext::WriteToNode(YAML::Node* node) const {
 	YAML::Node thisNode;
 	thisNode["name"] = _name;
+
+	for (auto& it : _buttons) {
+		thisNode["ButtonInputActions"].push_back(it);
+	}
+
+	for (auto& it : _axes1D) {
+		thisNode["Axis1DInputActions"].push_back(it);
+	}
+
+	for (auto& it : _axes2D) {
+		thisNode["Axis2DInputActions"].push_back(it);
+	}
+
+	for (auto& it : _holds) {
+		thisNode["HoldInputActions"].push_back(it);
+	}
+
+	for (auto& it : _doubleTaps) {
+		thisNode["DoubleTapInputActions"].push_back(it);
+	}
+
+	for (auto& it : _chords) {
+		thisNode["ChordInputActions"].push_back(it);
+	}
+
+	(*node)["MappingContexts"].push_back(thisNode);
 }
 
 inline f32 sim::MappingContext::ApplyDeadzone1D(f32 raw, f32 deadZone) const {

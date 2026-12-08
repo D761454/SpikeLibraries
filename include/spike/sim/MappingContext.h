@@ -59,6 +59,8 @@ namespace sim {
 	/// button, axis1D and axis2D input actions that may be queried for input.
 	/// </summary>
 	class MappingContext {
+		friend class InputManager;
+
 		using ButtonCallback = std::function<void(const string& actionName)>;
 		using Axis2DCallback = std::function<void(const string& actionName, Axis2D value)>;
 		using TriggerCallback = std::function<void(const string& actionName)>;

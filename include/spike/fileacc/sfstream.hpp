@@ -81,17 +81,17 @@ namespace fileacc {
 	template<typename T>
 	[[nodiscard]] inline bool read(std::ifstream& ifs, T& obj) {
 		static_assert(std::is_trivially_copyable_v<T>, "Reading from file requires trivially copyable elements");
-		if (!ifs) throw std::runtime_error("Output stream is not open");
+		if (!ifs) throw std::runtime_error("Input stream is not open");
 		ifs.read(reinterpret_cast<char*>(&obj), static_cast<std::streamsize>(sizeof(obj)));
-		return ifs.good();
+		return static_cast<bool>(ifs);
 	}
 
 	template<typename T>
 	[[nodiscard]] inline bool read(std::ifstream& ifs, std::span<T> objArr) {
 		static_assert(std::is_trivially_copyable_v<T>, "Reading from file requires trivially copyable elements");
-		if (!ifs) throw std::runtime_error("Output stream is not open");
+		if (!ifs) throw std::runtime_error("Input stream is not open");
 		ifs.read(reinterpret_cast<char*>(objArr.data()), static_cast<std::streamsize>(objArr.size_bytes()));
-		return ifs.good();
+		return static_cast<bool>(ifs);
 	}
 
 	template<>

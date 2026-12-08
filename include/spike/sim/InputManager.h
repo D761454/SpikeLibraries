@@ -186,6 +186,9 @@ namespace sim {
 			return false;
 		}
 
+		bool SaveToFile(string path) const;
+		bool LoadFromFile(string path);
+
 		InputManager(InputManager&&) noexcept = default;
 		InputManager& operator=(InputManager&&) noexcept = default;
 		InputManager(const InputManager&) = delete;
