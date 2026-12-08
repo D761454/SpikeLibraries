@@ -39,11 +39,13 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include <filesystem>
 #include <fstream>
 #include <stdexcept>
+#include <utility>
 
 #include <yaml-cpp/emitter.h>
 #include <yaml-cpp/node/node.h>
 #include <yaml-cpp/node/parse.h>
 #include <yaml-cpp/node/type.h>
+#include <yaml-cpp/node/detail/iterator_fwd.h>
 
 #include "spike/warning.h"
 
@@ -54,9 +56,11 @@ DISABLE_WARNING_POP
 
 #include <GLFW/glfw3.h>
 
+#include "spike/def_aliases.h"
 #include "spike/stl_aliases.h"
 
 #include "spike/sim/GlfwInputBackend.h"
+#include "spike/sim/MappingContext.h"
 
 sim::InputManager::~InputManager() {
 	delete _glfwBackend;
@@ -117,5 +121,31 @@ bool sim::InputManager::LoadFromFile(string path) {
 	std::ifstream ifs(fp);
 	if (!ifs) throw std::runtime_error("Input stream is not open");
 
-	return static_cast<bool>(ifs);
+	YAML::Node node = YAML::LoadFile(fp.string());
+
+	if (!static_cast<bool>(ifs)) return false;
+	ifs.close();
+
+	_activeContexts.clear();
+	_contexts.clear();
+
+	_actionBuffer.clear();
+	_downButtons.clear();
+	_axisValues.clear();
+
+	_bufferRetention = node["bufferRetention"].as<f64>();
+	_pollEventsInUpdate = node["pollEventsInUpdate"].as<bool>();
+
+	if (!node["MappingContexts"]) return false;
+	YAML::Node contexts = node["MappingContexts"];
+	for (usize i = 0; i < contexts.size(); ++i) {
+		string name = contexts[i]["name"].as<string>();
+		MappingContext mc(name);
+		YAML::Node ctxNode = contexts[i];
+		mc.ReadFromNode(&ctxNode);
+		_contexts[name] = std::move(mc);
+		if (_activeContexts.empty()) _activeContexts.push_back(std::move(name));
+	}
+
+	return true;
 }

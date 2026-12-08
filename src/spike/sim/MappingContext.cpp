@@ -404,30 +404,82 @@ void sim::MappingContext::WriteToNode(YAML::Node* node) const {
 	thisNode["name"] = _name;
 
 	for (auto& it : _buttons) {
-		thisNode["ButtonInputActions"].push_back(it);
+		thisNode["ButtonInputActions"].push_back(it.second);
 	}
 
 	for (auto& it : _axes1D) {
-		thisNode["Axis1DInputActions"].push_back(it);
+		thisNode["Axis1DInputActions"].push_back(it.second);
 	}
 
 	for (auto& it : _axes2D) {
-		thisNode["Axis2DInputActions"].push_back(it);
+		thisNode["Axis2DInputActions"].push_back(it.second);
 	}
 
 	for (auto& it : _holds) {
-		thisNode["HoldInputActions"].push_back(it);
+		thisNode["HoldInputActions"].push_back(it.second);
 	}
 
 	for (auto& it : _doubleTaps) {
-		thisNode["DoubleTapInputActions"].push_back(it);
+		thisNode["DoubleTapInputActions"].push_back(it.second);
 	}
 
 	for (auto& it : _chords) {
-		thisNode["ChordInputActions"].push_back(it);
+		thisNode["ChordInputActions"].push_back(it.second);
 	}
 
 	(*node)["MappingContexts"].push_back(thisNode);
+}
+
+bool sim::MappingContext::ReadFromNode(YAML::Node* node) {
+	if ((*node)["ButtonInputActions"]) {
+		YAML::Node seq = (*node)["ButtonInputActions"];
+		for (usize i = 0; i < seq.size(); ++i) {
+			ButtonInputAction ia = seq[i].as<ButtonInputAction>();
+			_buttons[ia.name] = ia;
+		}
+	}
+
+	if ((*node)["Axis1DInputActions"]) {
+		YAML::Node seq = (*node)["Axis1DInputActions"];
+		for (usize i = 0; i < seq.size(); ++i) {
+			Axis1DInputAction ia = seq[i].as<Axis1DInputAction>();
+			_axes1D[ia.name] = ia;
+		}
+	}
+
+	if ((*node)["Axis2DInputActions"]) {
+		YAML::Node seq = (*node)["Axis2DInputActions"];
+		for (usize i = 0; i < seq.size(); ++i) {
+			Axis2DInputAction ia = seq[i].as<Axis2DInputAction>();
+			_axes2D[ia.name] = ia;
+		}
+	}
+
+	if ((*node)["HoldInputActions"]) {
+		YAML::Node seq = (*node)["HoldInputActions"];
+		for (usize i = 0; i < seq.size(); ++i) {
+			HoldInputAction ia = seq[i].as<HoldInputAction>();
+			_holds[ia.name] = ia;
+		}
+	}
+
+	if ((*node)["DoubleTapInputActions"]) {
+		YAML::Node seq = (*node)["DoubleTapInputActions"];
+		for (usize i = 0; i < seq.size(); ++i) {
+			DoubleTapInputAction ia = seq[i].as<DoubleTapInputAction>();
+			_doubleTaps[ia.name] = ia;
+		}
+	}
+
+	if ((*node)["ChordInputActions"]) {
+		YAML::Node seq = (*node)["ChordInputActions"];
+		for (usize i = 0; i < seq.size(); ++i) {
+			ChordInputAction ia = seq[i].as<ChordInputAction>();
+			_chords[ia.name] = ia;
+		}
+	}
+
+	return true;
 }
 
 inline f32 sim::MappingContext::ApplyDeadzone1D(f32 raw, f32 deadZone) const {
