@@ -59,19 +59,19 @@ File Summary:
 #include "spike/nivector.h"
 
 namespace iocomp {
-	enum CompressionMethod_ : u32 {
-		CompressionMethod_none = 0,	// raw text - YAML or uncompressed binary
-		CompressionMethod_zlib = 1,	// portable
-		CompressionMethod_lz4 = 2,	// reserved; currently unsupported
-		CompressionMethod_zstd = 3	// best compromise speed / ratio - recommended for final builds
+	enum class CompressionMethod : u32 {
+		none = 0,	// raw text - YAML or uncompressed binary
+		zlib = 1,	// portable
+		lz4 = 2,	// reserved; currently unsupported
+		zstd = 3	// best compromise speed / ratio - recommended for final builds
 	};
 
-	constexpr inline std::string_view to_string(CompressionMethod_ method) {
+	constexpr inline std::string_view to_string(CompressionMethod method) {
 		switch (method) {
-		case CompressionMethod_none: return "NONE";
-		case CompressionMethod_zlib: return "ZLIB";
-		case CompressionMethod_lz4: return "LZ4";
-		case CompressionMethod_zstd: return "ZSTD";
+		case CompressionMethod::none: return "NONE";
+		case CompressionMethod::zlib: return "ZLIB";
+		case CompressionMethod::lz4: return "LZ4";
+		case CompressionMethod::zstd: return "ZSTD";
 		default: return "UNKNOWN";
 		}
 	}
@@ -88,20 +88,20 @@ namespace iocomp {
 	/// Struct used to hold relevant data used to decompress and validate decompression of a compressed data blob
 	/// </summary>
 	struct CompressedDataHeader {
-		CompressionMethod_ compressionMethod;
+		CompressionMethod compressionMethod;
 		u32 crc32;
 		u64 uncompressedSize;
 		u64 compressedSize;
 		u64 dataOffset;
 
 		CompressedDataHeader() noexcept :
-			compressionMethod(CompressionMethod_none),
+			compressionMethod(CompressionMethod::none),
 			crc32(0),
 			uncompressedSize(0),
 			compressedSize(0),
 			dataOffset(0) {}
 
-		CompressedDataHeader(const CompressionMethod_ compMethod, const u32 crc32, const u64 rawSize, const u64 compressedSize, const u64 offset = 0) noexcept :
+		CompressedDataHeader(const CompressionMethod compMethod, const u32 crc32, const u64 rawSize, const u64 compressedSize, const u64 offset = 0) noexcept :
 			compressionMethod(compMethod),
 			crc32(crc32),
 			uncompressedSize(rawSize),
@@ -132,7 +132,7 @@ namespace iocomp {
 		/// <param name="dstCapacity">available size of the destination buffer in bytes; use the codec's bound when compressing</param>
 		/// <param name="compressionMethod">compression method to use on the data</param>
 		/// <returns>size of the compressed data, or 0 if the input, method, or destination is invalid or too small</returns>
-		static u64 Compress(const void* src, const u64& srcSize, void* dst, const u64& dstCapacity, const CompressionMethod_& compressionMethod);
+		static u64 Compress(const void* src, const u64& srcSize, void* dst, const u64& dstCapacity, const CompressionMethod& compressionMethod);
 
 		/// <summary>
 		/// Compresses a chunk of memory to a byte array using the corresponding compression method
@@ -142,7 +142,7 @@ namespace iocomp {
 		/// <param name="dst">byte array to hold the compressed data</param>
 		/// <param name="compressionMethod">compression method to use on the data</param>
 		/// <returns>size of the compressed data</returns>
-		static u64 Compress(const void* src, const u64& srcSize, niVector<u8>& dst, const CompressionMethod_& compressionMethod);
+		static u64 Compress(const void* src, const u64& srcSize, niVector<u8>& dst, const CompressionMethod& compressionMethod);
 
 		/// <summary>
 		/// Decompresses a compressed chunk of data to a buffer
@@ -154,7 +154,7 @@ namespace iocomp {
 		/// <param name="expectedCrc32">expected crc32 for the decompressed data, used for corruption detection</param>
 		/// <param name="compressionMethod">compression method used to decompress the data, should be the same used to compress the data</param>
 		/// <returns>size of the decompressed data</returns>
-		static u64 Decompress(const void* src, const u64& srcSize, void* dst, const u64& expectedSize, const u32& expectedCrc32, const CompressionMethod_& compressionMethod);
+		static u64 Decompress(const void* src, const u64& srcSize, void* dst, const u64& expectedSize, const u32& expectedCrc32, const CompressionMethod& compressionMethod);
 
 		/// <summary>
 		/// Decompresses a compressed chunk of data to an array of objects of type T, such as compressed vectors of structs
@@ -168,7 +168,7 @@ namespace iocomp {
 		/// <param name="compressionMethod">compression method used to decompress the data, should be the same used to compress the data</param>
 		/// <returns>size of the decompressed data</returns>
 		template<typename T>
-		static u64 Decompress(const void* src, const u64& srcSize, niVector<T>& dst, const u64& expectedSize, const u32& expectedCrc32, const CompressionMethod_& compressionMethod) {
+		static u64 Decompress(const void* src, const u64& srcSize, niVector<T>& dst, const u64& expectedSize, const u32& expectedCrc32, const CompressionMethod& compressionMethod) {
 			static_assert(std::is_trivially_copyable_v<T>, "Decompressing into a vector requires trivially copyable elements");
 			if (expectedSize == 0 || expectedSize % sizeof(T) != 0 || expectedSize > std::numeric_limits<usize>::max()) {
 				dst.clear();
@@ -194,8 +194,8 @@ namespace iocomp {
 	};
 
 	namespace internal {
-		inline bool is_supported_method(CompressionMethod_ method) noexcept {
-			return method == CompressionMethod_none || method == CompressionMethod_zlib || method == CompressionMethod_zstd;
+		inline bool is_supported_method(CompressionMethod method) noexcept {
+			return method == CompressionMethod::none || method == CompressionMethod::zlib || method == CompressionMethod::zstd;
 		}
 
 		class InputPositionGuard {
@@ -288,9 +288,9 @@ namespace iocomp {
 	/// <param name="srcSize">size of the data to compress (in bytes)</param>
 	/// <param name="compressionMethod">compression method to use on the data</param>
 	/// <returns>if the write was successful</returns>
-	[[nodiscard]] static bool compress_to_file(std::ofstream& ofs, const void* source, const usize& srcSize, CompressionMethod_& compressionMethod) {
+	[[nodiscard]] static bool compress_to_file(std::ofstream& ofs, const void* source, const usize& srcSize, CompressionMethod& compressionMethod) {
 		if (!ofs.good() || !source || srcSize == 0 || !internal::is_supported_method(compressionMethod)) return false;
-		if (compressionMethod == CompressionMethod_zstd && !IOComp::ZSTD()) compressionMethod = CompressionMethod_zlib;
+		if (compressionMethod == CompressionMethod::zstd && !IOComp::ZSTD()) compressionMethod = CompressionMethod::zlib;
 
 		niVector<u8> compressed;
 		const u64 compressedSize = IOComp::Compress(source, static_cast<u64>(srcSize), compressed, compressionMethod);
@@ -317,7 +317,7 @@ namespace iocomp {
 	/// <param name="compressionMethod">compression method to use on the data</param>
 	/// <returns>if the write was successful</returns>
 	template<typename T>
-	[[nodiscard]] static bool compress_to_file(std::ofstream& ofs, const T* source, CompressionMethod_& compressionMethod) {
+	[[nodiscard]] static bool compress_to_file(std::ofstream& ofs, const T* source, CompressionMethod& compressionMethod) {
 		static_assert(podio::is_pod_writable_v<T>, "CompressToFile requires a trivially copyable, standard-layout type");
 		if (!source) return false;
 		return compress_to_file(ofs, static_cast<const void*>(source), sizeof(T), compressionMethod);

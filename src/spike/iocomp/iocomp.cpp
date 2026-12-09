@@ -102,7 +102,7 @@ bool iocomp::IOComp::ZSTD() {
 	return _zstdCtx.ok();
 }
 
-u64 iocomp::IOComp::Compress(const void* src, const u64& srcSize, niVector<u8>& dst, const CompressionMethod_& compressionMethod) {
+u64 iocomp::IOComp::Compress(const void* src, const u64& srcSize, niVector<u8>& dst, const CompressionMethod& compressionMethod) {
 	if (!src || srcSize == 0 || srcSize > std::numeric_limits<usize>::max()) {
 		dst.clear();
 		return 0;
@@ -110,7 +110,7 @@ u64 iocomp::IOComp::Compress(const void* src, const u64& srcSize, niVector<u8>& 
 
 	const usize sourceSize = static_cast<usize>(srcSize);
 	switch (compressionMethod) {
-	case CompressionMethod_zlib: {
+	case CompressionMethod::zlib: {
 		if (srcSize > std::numeric_limits<ulong>::max()) break;
 		const ulong sourceLength = static_cast<ulong>(srcSize);
 		const ulong bound = compressBound(sourceLength);
@@ -121,7 +121,7 @@ u64 iocomp::IOComp::Compress(const void* src, const u64& srcSize, niVector<u8>& 
 		dst.resize(static_cast<usize>(compressedSize));
 		return compressedSize;
 	}
-	case CompressionMethod_zstd: {
+	case CompressionMethod::zstd: {
 		const usize bound = ZSTD_compressBound(sourceSize);
 		if (ZSTD_isError(bound) || bound > dst.max_size()) break;
 		dst.resize(bound);
@@ -130,12 +130,12 @@ u64 iocomp::IOComp::Compress(const void* src, const u64& srcSize, niVector<u8>& 
 		dst.resize(compressedSize);
 		return static_cast<u64>(compressedSize);
 	}
-	case CompressionMethod_none:
+	case CompressionMethod::none:
 		if (sourceSize > dst.max_size()) break;
 		dst.resize(sourceSize);
 		std::memcpy(dst.data(), src, sourceSize);
 		return srcSize;
-	case CompressionMethod_lz4:
+	case CompressionMethod::lz4:
 	default:
 		break;
 	}
@@ -144,41 +144,41 @@ u64 iocomp::IOComp::Compress(const void* src, const u64& srcSize, niVector<u8>& 
 	return 0;
 }
 
-u64 iocomp::IOComp::Compress(const void* src, const u64& srcSize, void* dst, const u64& dstCapacity, const CompressionMethod_& compressionMethod) {
+u64 iocomp::IOComp::Compress(const void* src, const u64& srcSize, void* dst, const u64& dstCapacity, const CompressionMethod& compressionMethod) {
 	if (!src || !dst || srcSize == 0 || dstCapacity == 0
 		|| srcSize > std::numeric_limits<usize>::max() || dstCapacity > std::numeric_limits<usize>::max()) return 0;
 
 	const usize sourceSize = static_cast<usize>(srcSize);
 	const usize destinationCapacity = static_cast<usize>(dstCapacity);
 	switch (compressionMethod) {
-	case CompressionMethod_zlib: {
+	case CompressionMethod::zlib: {
 		if (srcSize > std::numeric_limits<ulong>::max() || dstCapacity > std::numeric_limits<ulong>::max()) return 0;
 		ulong compressedSize = static_cast<ulong>(dstCapacity);
 		if (compress(reinterpret_cast<byte*>(dst), &compressedSize, reinterpret_cast<const byte*>(src), static_cast<ulong>(srcSize)) != Z_OK) return 0;
 		return static_cast<u64>(compressedSize);
 	}
-	case CompressionMethod_zstd: {
+	case CompressionMethod::zstd: {
 		const usize compressedSize = _zstdCtx.Compress(src, sourceSize, dst, destinationCapacity, 3);
 		return ZSTD_isError(compressedSize) ? 0 : static_cast<u64>(compressedSize);
 	}
-	case CompressionMethod_none:
+	case CompressionMethod::none:
 		if (sourceSize > destinationCapacity) return 0;
 		std::memcpy(dst, src, sourceSize);
 		return srcSize;
-	case CompressionMethod_lz4:
+	case CompressionMethod::lz4:
 	default:
 		return 0;
 	}
 }
 
-u64 iocomp::IOComp::Decompress(const void* src, const u64& srcSize, void* dst, const u64& expectedSize, const u32& expectedCrc32, const CompressionMethod_& compressionMethod) {
+u64 iocomp::IOComp::Decompress(const void* src, const u64& srcSize, void* dst, const u64& expectedSize, const u32& expectedCrc32, const CompressionMethod& compressionMethod) {
 	if (!src || !dst || srcSize == 0 || expectedSize == 0
 		|| srcSize > std::numeric_limits<usize>::max() || expectedSize > std::numeric_limits<usize>::max()) return 0;
 
 	const usize sourceSize = static_cast<usize>(srcSize);
 	const usize outputSize = static_cast<usize>(expectedSize);
 	switch (compressionMethod) {
-	case CompressionMethod_zlib: {
+	case CompressionMethod::zlib: {
 		if (srcSize > std::numeric_limits<ulong>::max() || expectedSize > std::numeric_limits<ulong>::max()) return 0;
 		ulong decompressedSize = static_cast<ulong>(expectedSize);
 		if (uncompress(reinterpret_cast<byte*>(dst), &decompressedSize, reinterpret_cast<const byte*>(src), static_cast<ulong>(srcSize)) != Z_OK
@@ -186,7 +186,7 @@ u64 iocomp::IOComp::Decompress(const void* src, const u64& srcSize, void* dst, c
 		if (crc32(reinterpret_cast<const u8*>(dst), static_cast<usize>(decompressedSize)) != expectedCrc32) return 0;
 		return static_cast<u64>(decompressedSize);
 	}
-	case CompressionMethod_zstd: {
+	case CompressionMethod::zstd: {
 		const unsigned long long frameSize = ZSTD_getFrameContentSize(src, sourceSize);
 		if (frameSize == ZSTD_CONTENTSIZE_ERROR || (frameSize != ZSTD_CONTENTSIZE_UNKNOWN && frameSize != expectedSize)) return 0;
 		const usize decompressedSize = _zstdCtx.Decompress(src, sourceSize, dst, outputSize);
@@ -194,11 +194,11 @@ u64 iocomp::IOComp::Decompress(const void* src, const u64& srcSize, void* dst, c
 		if (crc32(reinterpret_cast<const u8*>(dst), decompressedSize) != expectedCrc32) return 0;
 		return static_cast<u64>(decompressedSize);
 	}
-	case CompressionMethod_none:
+	case CompressionMethod::none:
 		if (srcSize != expectedSize || crc32(reinterpret_cast<const u8*>(src), sourceSize) != expectedCrc32) return 0;
 		std::memcpy(dst, src, sourceSize);
 		return srcSize;
-	case CompressionMethod_lz4:
+	case CompressionMethod::lz4:
 	default:
 		return 0;
 	}
