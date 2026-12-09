@@ -120,7 +120,6 @@ namespace sim {
 		bool ReadFromNode(YAML::Node* node);
 
 	public:
-		MappingContext() noexcept : _name() {}
 		explicit MappingContext(string name) : _name(std::move(name)) {}
 
 		const string& GetName() const noexcept { return _name; }

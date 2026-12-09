@@ -143,7 +143,7 @@ bool sim::InputManager::LoadFromFile(string path) {
 		MappingContext mc(name);
 		YAML::Node ctxNode = contexts[i];
 		mc.ReadFromNode(&ctxNode);
-		_contexts[name] = std::move(mc);
+		_contexts.insert({ name, mc });
 		if (_activeContexts.empty()) _activeContexts.push_back(std::move(name));
 	}
 

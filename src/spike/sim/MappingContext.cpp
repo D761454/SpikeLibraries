@@ -103,7 +103,7 @@ namespace YAML {
 
 				ia.keys.reserve(node["keys"].size());
 				for (usize i = 0; i < node["keys"].size(); ++i) {
-					ia.keys.push_back(node["keys"][0].as<sim::KeyInput>());
+					ia.keys.push_back(node["keys"][i].as<sim::KeyInput>());
 				}
 			}
 
@@ -143,7 +143,7 @@ namespace YAML {
 				if (!node["analogKeys"].IsSequence()) return false;
 				ia.analogKeys.reserve(node["analogKeys"].size());
 				for (usize i = 0; i < node["analogKeys"].size(); ++i) {
-					ia.analogKeys.push_back(node["analogKeys"][0].as<sim::KeyInput>());
+					ia.analogKeys.push_back(node["analogKeys"][i].as<sim::KeyInput>());
 				}
 			}
 
@@ -151,7 +151,7 @@ namespace YAML {
 				if (!node["positiveKeys"].IsSequence()) return false;
 				ia.positiveKeys.reserve(node["positiveKeys"].size());
 				for (usize i = 0; i < node["positiveKeys"].size(); ++i) {
-					ia.positiveKeys.push_back(node["positiveKeys"][0].as<sim::KeyInput>());
+					ia.positiveKeys.push_back(node["positiveKeys"][i].as<sim::KeyInput>());
 				}
 			}
 
@@ -159,7 +159,7 @@ namespace YAML {
 				if (!node["negativeKeys"].IsSequence()) return false;
 				ia.negativeKeys.reserve(node["negativeKeys"].size());
 				for (usize i = 0; i < node["negativeKeys"].size(); ++i) {
-					ia.negativeKeys.push_back(node["negativeKeys"][0].as<sim::KeyInput>());
+					ia.negativeKeys.push_back(node["negativeKeys"][i].as<sim::KeyInput>());
 				}
 			}
 
@@ -229,7 +229,7 @@ namespace YAML {
 				if (!node["sticks"].IsSequence()) return false;
 				ia.analogSticks.reserve(node["sticks"].size());
 				for (usize i = 0; i < node["sticks"].size(); ++i) {
-					ia.analogSticks.push_back(node["sticks"][0].as<sim::AnalogStick>());
+					ia.analogSticks.push_back(node["sticks"][i].as<sim::AnalogStick>());
 				}
 			}
 
@@ -237,7 +237,7 @@ namespace YAML {
 				if (!node["upKeys"].IsSequence()) return false;
 				ia.upKeys.reserve(node["upKeys"].size());
 				for (usize i = 0; i < node["upKeys"].size(); ++i) {
-					ia.upKeys.push_back(node["upKeys"][0].as<sim::KeyInput>());
+					ia.upKeys.push_back(node["upKeys"][i].as<sim::KeyInput>());
 				}
 			}
 
@@ -245,7 +245,7 @@ namespace YAML {
 				if (!node["downKeys"].IsSequence()) return false;
 				ia.downKeys.reserve(node["downKeys"].size());
 				for (usize i = 0; i < node["downKeys"].size(); ++i) {
-					ia.downKeys.push_back(node["downKeys"][0].as<sim::KeyInput>());
+					ia.downKeys.push_back(node["downKeys"][i].as<sim::KeyInput>());
 				}
 			}
 
@@ -253,7 +253,7 @@ namespace YAML {
 				if (!node["leftKeys"].IsSequence()) return false;
 				ia.leftKeys.reserve(node["leftKeys"].size());
 				for (usize i = 0; i < node["leftKeys"].size(); ++i) {
-					ia.leftKeys.push_back(node["leftKeys"][0].as<sim::KeyInput>());
+					ia.leftKeys.push_back(node["leftKeys"][i].as<sim::KeyInput>());
 				}
 			}
 
@@ -261,7 +261,7 @@ namespace YAML {
 				if (!node["rightKeys"].IsSequence()) return false;
 				ia.rightKeys.reserve(node["rightKeys"].size());
 				for (usize i = 0; i < node["rightKeys"].size(); ++i) {
-					ia.rightKeys.push_back(node["rightKeys"][0].as<sim::KeyInput>());
+					ia.rightKeys.push_back(node["rightKeys"][i].as<sim::KeyInput>());
 				}
 			}
 
@@ -298,7 +298,7 @@ namespace YAML {
 
 				ia.keys.reserve(node["keys"].size());
 				for (usize i = 0; i < node["keys"].size(); ++i) {
-					ia.keys.push_back(node["keys"][0].as<sim::KeyInput>());
+					ia.keys.push_back(node["keys"][i].as<sim::KeyInput>());
 				}
 			}
 
@@ -335,7 +335,7 @@ namespace YAML {
 
 				ia.keys.reserve(node["keys"].size());
 				for (usize i = 0; i < node["keys"].size(); ++i) {
-					ia.keys.push_back(node["keys"][0].as<sim::KeyInput>());
+					ia.keys.push_back(node["keys"][i].as<sim::KeyInput>());
 				}
 			}
 
@@ -377,7 +377,7 @@ namespace YAML {
 
 				ia.holdKeys.reserve(node["holdKeys"].size());
 				for (usize i = 0; i < node["holdKeys"].size(); ++i) {
-					ia.holdKeys.push_back(node["holdKeys"][0].as<sim::KeyInput>());
+					ia.holdKeys.push_back(node["holdKeys"][i].as<sim::KeyInput>());
 				}
 			}
 
@@ -386,7 +386,7 @@ namespace YAML {
 
 				ia.keys.reserve(node["primaryKeys"].size());
 				for (usize i = 0; i < node["primaryKeys"].size(); ++i) {
-					ia.keys.push_back(node["primaryKeys"][0].as<sim::KeyInput>());
+					ia.keys.push_back(node["primaryKeys"][i].as<sim::KeyInput>());
 				}
 			}
 
