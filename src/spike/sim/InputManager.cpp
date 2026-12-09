@@ -41,18 +41,9 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include <stdexcept>
 #include <utility>
 
-#include <yaml-cpp/emitter.h>
 #include <yaml-cpp/node/node.h>
 #include <yaml-cpp/node/parse.h>
-#include <yaml-cpp/node/type.h>
-#include <yaml-cpp/node/detail/iterator_fwd.h>
-
-#include "spike/warning.h"
-
-DISABLE_WARNING_PUSH
-DISABLE_WARNING_YAML_H
-#include <yaml-cpp/yaml.h>
-DISABLE_WARNING_POP
+#include <yaml-cpp/node/emit.h>
 
 #include <GLFW/glfw3.h>
 
