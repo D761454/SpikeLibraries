@@ -39,11 +39,10 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include <vector>
 #include <chrono>
 #include <utility>
+#include <string>
+#include <cstdint>
 
-#include <spike/def_aliases.h>
-#include <spike/stl_aliases.h>
-
-#include "spike/sim/KeyInput.h"
+#include "KeyInput.h"
 
 namespace sim {
 	struct ActionState {
@@ -53,42 +52,42 @@ namespace sim {
 	};
 
 	struct ButtonInputAction {
-		string name;
+		std::string name;
 		std::vector<KeyInput> keys;
 		ActionState state;
 
 		ButtonInputAction() noexcept : name(), keys(), state() {}
-		explicit ButtonInputAction(string name, std::vector<KeyInput> keys) noexcept : name(std::move(name)), keys(std::move(keys)) {}
+		explicit ButtonInputAction(std::string name, std::vector<KeyInput> keys) noexcept : name(std::move(name)), keys(std::move(keys)) {}
 		~ButtonInputAction() = default;
 	};
 
 	struct Axis1DInputAction {
-		string name;
+		std::string name;
 		std::vector<KeyInput> analogKeys;
 		std::vector<KeyInput> positiveKeys;
 		std::vector<KeyInput> negativeKeys;
-		f32 deadZone;
-		f32 scale;
-		f32 value;
+		float deadZone;
+		float scale;
+		float value;
 
 		Axis1DInputAction() noexcept : name(), analogKeys(), positiveKeys(), negativeKeys(), deadZone(0.15f), scale(1.f), value(0.f) {}
-		explicit Axis1DInputAction(string name, std::vector<KeyInput> aKeys, std::vector<KeyInput> pKeys, std::vector<KeyInput> nKeys, f32 deadZone = 0.15f, f32 scale = 1.f) noexcept : 
+		explicit Axis1DInputAction(std::string name, std::vector<KeyInput> aKeys, std::vector<KeyInput> pKeys, std::vector<KeyInput> nKeys, float deadZone = 0.15f, float scale = 1.f) noexcept : 
 			name(std::move(name)), analogKeys(std::move(aKeys)), positiveKeys(std::move(pKeys)), negativeKeys(std::move(nKeys)), deadZone(deadZone), scale(scale), value(0.f) {}
 		~Axis1DInputAction() = default;
 	};
 
 	struct Axis2D {
-		f32 x;
-		f32 y;
+		float x;
+		float y;
 	};
 
 	struct AnalogStick {
 		InputDevice device = InputDevice::controller;
-		i32 xCode = to_int(GamepadAxisCode::leftX);
-		i32 yCode = to_int(GamepadAxisCode::leftY);
+		int32_t xCode = to_int(GamepadAxisCode::leftX);
+		int32_t yCode = to_int(GamepadAxisCode::leftY);
 
 		AnalogStick() noexcept : device(InputDevice::controller), xCode(to_int(GamepadAxisCode::leftX)), yCode(to_int(GamepadAxisCode::leftY)) {}
-		AnalogStick(InputDevice dev, i32 xCode, i32 yCode) noexcept : device(dev), xCode(xCode), yCode(yCode) {}
+		AnalogStick(InputDevice dev, int32_t xCode, int32_t yCode) noexcept : device(dev), xCode(xCode), yCode(yCode) {}
 		~AnalogStick() = default;
 
 		bool operator==(const AnalogStick& other) const {
@@ -97,25 +96,25 @@ namespace sim {
 	};
 
 	struct Axis2DInputAction {
-		string name;
+		std::string name;
 		std::vector<AnalogStick> analogSticks;
 		std::vector<KeyInput> upKeys;
 		std::vector<KeyInput> downKeys;
 		std::vector<KeyInput> leftKeys;
 		std::vector<KeyInput> rightKeys;
-		f32 deadZone;
+		float deadZone;
 		Axis2D value;
 
 		Axis2DInputAction() noexcept : name(), analogSticks(), upKeys(), downKeys(), leftKeys(), rightKeys(), deadZone(0.2f), value({ 0.f, 0.f }) {}
-		Axis2DInputAction(string name, std::vector<AnalogStick> aSticks, std::vector<KeyInput> uKeys, std::vector<KeyInput> dKeys, std::vector<KeyInput> lKeys, std::vector<KeyInput> rKeys, f32 deadZone = 0.2f) noexcept : 
+		Axis2DInputAction(std::string name, std::vector<AnalogStick> aSticks, std::vector<KeyInput> uKeys, std::vector<KeyInput> dKeys, std::vector<KeyInput> lKeys, std::vector<KeyInput> rKeys, float deadZone = 0.2f) noexcept : 
 			name(std::move(name)), analogSticks(std::move(aSticks)), upKeys(std::move(uKeys)), downKeys(std::move(dKeys)), leftKeys(std::move(lKeys)), rightKeys(std::move(rKeys)), deadZone(deadZone), value({ 0.f , 0.f }) {}
 		~Axis2DInputAction() = default;
 	};
 
 	struct HoldInputAction {
-		string name;
+		std::string name;
 		std::vector<KeyInput> keys;
-		f64 minHold;
+		double minHold;
 		bool oncePerHold;
 		bool isHolding;
 		bool thisHold;
@@ -123,28 +122,28 @@ namespace sim {
 		std::chrono::steady_clock::time_point start;
 
 		HoldInputAction() : name(), keys(), minHold(0.5), oncePerHold(true), isHolding(false), thisHold(false), thisFrame(false), start({}) {}
-		HoldInputAction(string name, std::vector<KeyInput> keys, f64 minHold = 0.5, bool oncePerHold = true) : 
+		HoldInputAction(std::string name, std::vector<KeyInput> keys, double minHold = 0.5, bool oncePerHold = true) : 
 			name(std::move(name)), keys(std::move(keys)), minHold(minHold), oncePerHold(oncePerHold), isHolding(false), thisHold(false), thisFrame(false), start({}) {}
 		~HoldInputAction() = default;
 	};
 
 	struct DoubleTapInputAction {
-		string name;
+		std::string name;
 		std::vector<KeyInput> keys;
-		f64 maxSpacing;
+		double maxSpacing;
 		std::chrono::steady_clock::time_point firstInput;
 		bool downPrevFrame;
 		bool waiting;
 		bool thisFrame;
 
 		DoubleTapInputAction() : name(), keys(), maxSpacing(0.25), firstInput({}), downPrevFrame(false), waiting(false), thisFrame(false) {}
-		DoubleTapInputAction(string name, std::vector<KeyInput> keys, f64 maxSpacing = 0.25) : 
+		DoubleTapInputAction(std::string name, std::vector<KeyInput> keys, double maxSpacing = 0.25) : 
 			name(std::move(name)), keys(std::move(keys)), maxSpacing(maxSpacing), firstInput({}), downPrevFrame(false), waiting(false), thisFrame(false) {}
 		~DoubleTapInputAction() = default;
 	};
 
 	struct ChordInputAction {
-		string name;
+		std::string name;
 		std::vector<KeyInput> holdKeys;
 		std::vector<KeyInput> keys;
 		bool requirePrimaryThisFrame;
@@ -155,18 +154,18 @@ namespace sim {
 		bool consumeHeldInputs; // also blocks held sources from others when this fires
 
 		ChordInputAction() noexcept : name(), holdKeys(), keys(), requirePrimaryThisFrame(true), prevPrimaryDown(false), thisFrame(false), consumePrimaryInputs(true), consumeHeldInputs(false) {}
-		ChordInputAction(string name, std::vector<KeyInput> holdKeys, std::vector<KeyInput> keys, bool requirePrimaryThisFrame = true, bool consumePrimaryInputs = true, bool consumeHeldInputs = false) noexcept : 
+		ChordInputAction(std::string name, std::vector<KeyInput> holdKeys, std::vector<KeyInput> keys, bool requirePrimaryThisFrame = true, bool consumePrimaryInputs = true, bool consumeHeldInputs = false) noexcept : 
 			name(std::move(name)), holdKeys(std::move(holdKeys)), keys(std::move(keys)), requirePrimaryThisFrame(requirePrimaryThisFrame), prevPrimaryDown(false), thisFrame(false), consumePrimaryInputs(consumePrimaryInputs), consumeHeldInputs(consumeHeldInputs) {}
 		~ChordInputAction() = default;
 	};
 
 	struct BufferedInputAction {
-		string context;
-		string action;
+		std::string context;
+		std::string action;
 		std::chrono::steady_clock::time_point timeStamp;
 
 		BufferedInputAction() : context(), action(), timeStamp({}) {}
-		BufferedInputAction(string context, string action, std::chrono::steady_clock::time_point timeStamp) : context(std::move(context)), action(std::move(action)), timeStamp(timeStamp) {}
+		BufferedInputAction(std::string context, std::string action, std::chrono::steady_clock::time_point timeStamp) : context(std::move(context)), action(std::move(action)), timeStamp(timeStamp) {}
 		~BufferedInputAction() = default;
 	};
 

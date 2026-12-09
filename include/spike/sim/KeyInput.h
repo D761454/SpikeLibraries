@@ -37,18 +37,17 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #define __SPIKE_SIM_KEY_INPUT_H
 
 #include <type_traits>
-
-#include <spike/def_aliases.h>
-#include <spike/stl_aliases.h>
+#include <cstdint>
+#include <string_view>
 
 namespace sim {
-	enum class InputDevice : i32 {
+	enum class InputDevice : int32_t {
 		keyboard = 0,
 		mouse = 1,
 		controller = 2
 	};
 
-	constexpr inline string_view to_string(InputDevice device) noexcept {
+	constexpr inline std::string_view to_string(InputDevice device) noexcept {
 		switch (device) {
 		case InputDevice::keyboard: return "Keyboard";
 		case InputDevice::mouse: return "Mouse";
@@ -57,7 +56,7 @@ namespace sim {
 		}
 	}
 
-	inline bool to_device(string_view device, InputDevice& out) noexcept {
+	inline bool to_device(std::string_view device, InputDevice& out) noexcept {
 		if (device == "Keyboard") {
 			out = InputDevice::keyboard;
 			return true;
@@ -73,7 +72,7 @@ namespace sim {
 		return false;
 	}
 
-	enum class KeyCode : i32 {
+	enum class KeyCode : int32_t {
 		unknown = -1,
 
 		space = 32,
@@ -159,7 +158,7 @@ namespace sim {
 		max = menu,
 	};
 
-	enum class MouseCode : i32 {
+	enum class MouseCode : int32_t {
 		base = 1024,
 		mouse1 = base + 0,
 		mouse2 = base + 1,
@@ -179,7 +178,7 @@ namespace sim {
 		max = mouse8,
 	};
 
-	enum class EngineCode : i32 {
+	enum class EngineCode : int32_t {
 		base = 2048,
 
 		mouseDeltaX = base + 0,
@@ -197,7 +196,7 @@ namespace sim {
 		max = virtualAxis2D_1_Y,
 	};
 
-	enum class GamepadButtonCode : i32 {
+	enum class GamepadButtonCode : int32_t {
 		a = 0,
 		b = 1,
 		x = 2,
@@ -237,7 +236,7 @@ namespace sim {
 		max = extra3,
 	};
 
-	enum class GamepadAxisCode : i32 {
+	enum class GamepadAxisCode : int32_t {
 		leftX = 0,
 		leftY = 1,
 		rightX = 2,
@@ -251,7 +250,7 @@ namespace sim {
 		max = r2,
 	};
 
-	enum class Mod : u32 {
+	enum class Mod : uint32_t {
 		shift = 1 << 0,
 		control = 1 << 1,
 		alt = 1 << 2,
@@ -262,12 +261,12 @@ namespace sim {
 		max = numLock,
 	};
 
-	constexpr i32 to_int(KeyCode k) noexcept { return static_cast<i32>(k); }
-	constexpr i32 to_int(MouseCode k) noexcept { return static_cast<i32>(k); }
-	constexpr i32 to_int(EngineCode k) noexcept { return static_cast<i32>(k); }
-	constexpr i32 to_int(GamepadButtonCode k) noexcept { return static_cast<i32>(k); }
-	constexpr i32 to_int(GamepadAxisCode k) noexcept { return static_cast<i32>(k); }
-	constexpr i32 to_int(Mod k) noexcept { return static_cast<i32>(k); }
+	constexpr int32_t to_int(KeyCode k) noexcept { return static_cast<int32_t>(k); }
+	constexpr int32_t to_int(MouseCode k) noexcept { return static_cast<int32_t>(k); }
+	constexpr int32_t to_int(EngineCode k) noexcept { return static_cast<int32_t>(k); }
+	constexpr int32_t to_int(GamepadButtonCode k) noexcept { return static_cast<int32_t>(k); }
+	constexpr int32_t to_int(GamepadAxisCode k) noexcept { return static_cast<int32_t>(k); }
+	constexpr int32_t to_int(Mod k) noexcept { return static_cast<int32_t>(k); }
 
 	/// <summary>
 	/// Used to assign an input to a specific player
@@ -275,7 +274,7 @@ namespace sim {
 	/// <param name="playerIdx"></param>
 	/// <param name="buttonIdx"></param>
 	/// <returns></returns>
-	constexpr i32 make_pad_button_code(i32 playerIdx, i32 buttonIdx) noexcept {
+	constexpr int32_t make_pad_button_code(int32_t playerIdx, int32_t buttonIdx) noexcept {
 		return 0x10000 | ((playerIdx & 0x0F) << 8) | (buttonIdx & 0xFF);
 	}
 
@@ -285,7 +284,7 @@ namespace sim {
 	/// <param name="playerIndex"></param>
 	/// <param name="button"></param>
 	/// <returns></returns>
-	constexpr i32 make_pad_button_code(i32 playerIndex, GamepadButtonCode button) noexcept {
+	constexpr int32_t make_pad_button_code(int32_t playerIndex, GamepadButtonCode button) noexcept {
 		return make_pad_button_code(playerIndex, to_int(button));
 	}
 
@@ -295,7 +294,7 @@ namespace sim {
 	/// <param name="playerIdx"></param>
 	/// <param name="axisIdx"></param>
 	/// <returns></returns>
-	constexpr i32 make_pad_axis_code(i32 playerIdx, i32 axisIdx) noexcept {
+	constexpr int32_t make_pad_axis_code(int32_t playerIdx, int32_t axisIdx) noexcept {
 		return 0x20000 | ((playerIdx & 0x0F) << 8) | (axisIdx & 0xFF);
 	}
 
@@ -305,7 +304,7 @@ namespace sim {
 	/// <param name="playerIdx"></param>
 	/// <param name="axis"></param>
 	/// <returns></returns>
-	constexpr i32 make_pad_axis_code(i32 playerIdx, GamepadAxisCode axis) noexcept {
+	constexpr int32_t make_pad_axis_code(int32_t playerIdx, GamepadAxisCode axis) noexcept {
 		return make_pad_axis_code(playerIdx, axis);
 	}
 
@@ -314,7 +313,7 @@ namespace sim {
 	/// </summary>
 	/// <param name="packedCode"></param>
 	/// <returns></returns>
-	constexpr i32 extract_pad_player_index(i32 packedCode) noexcept {
+	constexpr int32_t extract_pad_player_index(int32_t packedCode) noexcept {
 		return (packedCode >> 8) & 0x0F;
 	}
 
@@ -323,24 +322,24 @@ namespace sim {
 	/// </summary>
 	/// <param name="packedCode"></param>
 	/// <returns></returns>
-	constexpr i32 extract_pad_control_index(i32 packedCode) noexcept {
+	constexpr int32_t extract_pad_control_index(int32_t packedCode) noexcept {
 		return packedCode & 0xFF;
 	}
 
-	constexpr bool is_pad_button_code(i32 code) noexcept {
+	constexpr bool is_pad_button_code(int32_t code) noexcept {
 		return (code & 0xFF0000) == 0x10000;
 	}
 
-	constexpr bool is_pad_axis_code(i32 code) noexcept {
+	constexpr bool is_pad_axis_code(int32_t code) noexcept {
 		return (code & 0xFF0000) == 0x20000;
 	}
 
 	struct KeyInput {
 		InputDevice device;
-		i32 code;
+		int32_t code;
 
 		KeyInput() noexcept : device(InputDevice::keyboard), code(0) {}
-		explicit KeyInput(InputDevice dev, i32 code) noexcept : device(dev), code(code) {}
+		explicit KeyInput(InputDevice dev, int32_t code) noexcept : device(dev), code(code) {}
 		~KeyInput() = default;
 
 		bool operator==(const KeyInput& other) const {
@@ -350,8 +349,8 @@ namespace sim {
 
 	struct KeyInputHash {
 		std::size_t operator()(const KeyInput& b) const noexcept {
-			auto h1 = std::hash<i32>{}(static_cast<i32>(b.device));
-			auto h2 = std::hash<i32>{}(b.code);
+			auto h1 = std::hash<int32_t>{}(static_cast<int32_t>(b.device));
+			auto h2 = std::hash<int32_t>{}(b.code);
 			return h1 ^ (h2 + 0x9e3779b97f4a7c15ULL + (h1 << 6) + (h1 >> 2));
 		}
 	};

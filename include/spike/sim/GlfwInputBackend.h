@@ -36,24 +36,24 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #ifndef __SPIKE_SIM_GLFW_BACKEND_H
 #define __SPIKE_SIM_GLFW_BACKEND_H
 
+#include <cstdint>
+
 #include <GLFW/glfw3.h>
 
-#include <spike/def_aliases.h>
-
-#include "spike/sim/KeyInput.h"
-#include "spike/sim/InputManager.h"
+#include "KeyInput.h"
+#include "InputManager.h"
 
 namespace sim {
-    inline i32 glfw_mouse_button_to_code(i32 glfwButton) noexcept {
-        const i32 ret = to_int(MouseCode::base) + glfwButton;
+    inline int32_t glfw_mouse_button_to_code(int32_t glfwButton) noexcept {
+        const int32_t ret = to_int(MouseCode::base) + glfwButton;
         return (ret < to_int(MouseCode::base) || ret > to_int(MouseCode::max)) ? -1 : ret;
     }
 
-    inline i32 glfw_key_to_code(i32 glfwKey) noexcept {
+    inline int32_t glfw_key_to_code(int32_t glfwKey) noexcept {
         return (glfwKey < 0 || glfwKey > to_int(KeyCode::max)) ? to_int(KeyCode::unknown) : glfwKey;
     }
 
-    inline i32 glfw_joystick_to_player_idx(i32 jid) noexcept {
+    inline int32_t glfw_joystick_to_player_idx(int32_t jid) noexcept {
         return (jid - GLFW_JOYSTICK_1) & 0x0F;
     }
 
@@ -67,21 +67,21 @@ namespace sim {
         GLFWscrollfun _prevScrollCallback = nullptr;
 
         bool _hasCursorPos = false;
-        f64 _lastX = 0.;
-        f64 _lastY = 0.;
-        f32 _deltaX = 0.f;
-        f32 _deltaY = 0.f;
-        f32 _scrollX = 0.f;
-        f32 _scrollY = 0.f;
+        double _lastX = 0.;
+        double _lastY = 0.;
+        float _deltaX = 0.f;
+        float _deltaY = 0.f;
+        float _scrollX = 0.f;
+        float _scrollY = 0.f;
 
         static GlfwInputBackend* Self(GLFWwindow* w) {
             return static_cast<GlfwInputBackend*>(glfwGetWindowUserPointer(w));
         }
 
-        static void OnKey(GLFWwindow* w, i32 key, i32 scancode, i32 action, i32 mods) {
+        static void OnKey(GLFWwindow* w, int32_t key, int32_t scancode, int32_t action, int32_t mods) {
             auto* self = Self(w);
             if (!self) return;
-            i32 code = glfw_key_to_code(key);
+            int32_t code = glfw_key_to_code(key);
             if (code >= 0 && action != GLFW_REPEAT) {
                 self->_manager.SetButtonRaw(InputDevice::keyboard, code, action == GLFW_PRESS);
             }
@@ -90,10 +90,10 @@ namespace sim {
             }
         }
 
-        static void OnMouseButton(GLFWwindow* w, i32 button, i32 action, i32 mods) {
+        static void OnMouseButton(GLFWwindow* w, int32_t button, int32_t action, int32_t mods) {
             auto* self = Self(w);
             if (!self) return;
-            i32 code = glfw_mouse_button_to_code(button);
+            int32_t code = glfw_mouse_button_to_code(button);
             if (button >= 0 && action != GLFW_REPEAT) {
                 self->_manager.SetButtonRaw(InputDevice::mouse, code, action == GLFW_PRESS);
             }
@@ -102,7 +102,7 @@ namespace sim {
             }
         }
 
-        static void OnCursorPos(GLFWwindow* w, f64 xpos, f64 ypos) {
+        static void OnCursorPos(GLFWwindow* w, double xpos, double ypos) {
             auto* self = Self(w);
             if (!self) return;
             if (!self->_hasCursorPos) {
@@ -111,8 +111,8 @@ namespace sim {
                 self->_hasCursorPos = true;
             }
             else {
-                self->_deltaX += static_cast<f32>(xpos - self->_lastX);
-                self->_deltaY += static_cast<f32>(ypos - self->_lastY);
+                self->_deltaX += static_cast<float>(xpos - self->_lastX);
+                self->_deltaY += static_cast<float>(ypos - self->_lastY);
                 self->_lastX = xpos;
                 self->_lastY = ypos;
             }
@@ -121,11 +121,11 @@ namespace sim {
             }
         }
 
-        static void OnScroll(GLFWwindow* w, f64 xoffset, f64 yoffset) {
+        static void OnScroll(GLFWwindow* w, double xoffset, double yoffset) {
             auto* self = Self(w);
             if (!self) return;
-            self->_scrollX += static_cast<f32>(xoffset);
-            self->_scrollY += static_cast<f32>(yoffset);
+            self->_scrollX += static_cast<float>(xoffset);
+            self->_scrollY += static_cast<float>(yoffset);
             if (self->_prevScrollCallback) {
                 self->_prevScrollCallback(w, xoffset, yoffset);
             }
@@ -151,18 +151,18 @@ namespace sim {
 
             // detect controller events
 
-            for (i32 jid = GLFW_JOYSTICK_1; jid <= GLFW_JOYSTICK_LAST; ++jid) {
+            for (int32_t jid = GLFW_JOYSTICK_1; jid <= GLFW_JOYSTICK_LAST; ++jid) {
                 if (glfwJoystickPresent(jid) && glfwJoystickIsGamepad(jid)) {
                     GLFWgamepadstate state{};
                     if (glfwGetGamepadState(jid, &state)) {
-                        i32 playerIdx = glfw_joystick_to_player_idx(jid);
-                        for (i32 btn = 0; btn <= GLFW_GAMEPAD_BUTTON_LAST; ++btn) {
+                        int32_t playerIdx = glfw_joystick_to_player_idx(jid);
+                        for (int32_t btn = 0; btn <= GLFW_GAMEPAD_BUTTON_LAST; ++btn) {
                             bool isDown = (state.buttons[btn] == GLFW_PRESS);
                             _manager.SetButtonRaw(InputDevice::controller, make_pad_button_code(playerIdx, btn), isDown);
                         }
-                        for (i32 ax = 0; ax <= GLFW_GAMEPAD_AXIS_LAST; ++ax) {
+                        for (int32_t ax = 0; ax <= GLFW_GAMEPAD_AXIS_LAST; ++ax) {
                             // Invert Y so +1.0 is up if your 2D axis convention expects +Y up
-                            f32 val = state.axes[ax];
+                            float val = state.axes[ax];
                             if (ax == GLFW_GAMEPAD_AXIS_LEFT_Y || ax == GLFW_GAMEPAD_AXIS_RIGHT_Y) {
                                 val = -val;
                             }

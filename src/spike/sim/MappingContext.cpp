@@ -33,28 +33,29 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 ----------------------------------------------------------------------
 */
 
-#include "spike/sim/MappingContext.h"
+#include <spike/sim/MappingContext.h>
 
 #include <algorithm>
 #include <utility>
 #include <cmath>
 #include <chrono>
 #include <vector>
+#include <cstdint>
+#include <string>
+#include <unordered_set>
+#include <unordered_map>
 
 #include <yaml-cpp/node/node.h>
 
-#include <spike/def_aliases.h>
-#include <spike/stl_aliases.h>
-
-#include "spike/sim/KeyInput.h"
-#include "spike/sim/InputAction.h"
+#include <spike/sim/KeyInput.h>
+#include <spike/sim/InputAction.h>
 
 namespace YAML {
 	template<>
 	struct convert<sim::KeyInput> {
 		static Node encode(const sim::KeyInput& input) {
 			Node node;
-			node.push_back(static_cast<i32>(input.device));
+			node.push_back(static_cast<int32_t>(input.device));
 			node.push_back(input.code);
 			return node;
 		}
@@ -63,8 +64,8 @@ namespace YAML {
 			if (!node.IsSequence() || node.size() != 2)
 				return false;
 
-			input.device = static_cast<sim::InputDevice>(node[0].as<i32>());
-			input.code = node[1].as<i32>();
+			input.device = static_cast<sim::InputDevice>(node[0].as<int32_t>());
+			input.code = node[1].as<int32_t>();
 			return true;
 		}
 	};
@@ -86,13 +87,13 @@ namespace YAML {
 			if (!node.IsMap() || node.size() < 1)
 				return false;
 
-			ia.name = node["name"].as<string>();
+			ia.name = node["name"].as<std::string>();
 
 			if (node["keys"]) {
 				if (!node["keys"].IsSequence()) return false;
 
 				ia.keys.reserve(node["keys"].size());
-				for (usize i = 0; i < node["keys"].size(); ++i) {
+				for (size_t i = 0; i < node["keys"].size(); ++i) {
 					ia.keys.push_back(node["keys"][i].as<sim::KeyInput>());
 				}
 			}
@@ -127,12 +128,12 @@ namespace YAML {
 			if (!node.IsMap() || node.size() < 3)
 				return false;
 
-			ia.name = node["name"].as<string>();
+			ia.name = node["name"].as<std::string>();
 
 			if (node["analogKeys"]) {
 				if (!node["analogKeys"].IsSequence()) return false;
 				ia.analogKeys.reserve(node["analogKeys"].size());
-				for (usize i = 0; i < node["analogKeys"].size(); ++i) {
+				for (size_t i = 0; i < node["analogKeys"].size(); ++i) {
 					ia.analogKeys.push_back(node["analogKeys"][i].as<sim::KeyInput>());
 				}
 			}
@@ -140,7 +141,7 @@ namespace YAML {
 			if (node["positiveKeys"]) {
 				if (!node["positiveKeys"].IsSequence()) return false;
 				ia.positiveKeys.reserve(node["positiveKeys"].size());
-				for (usize i = 0; i < node["positiveKeys"].size(); ++i) {
+				for (size_t i = 0; i < node["positiveKeys"].size(); ++i) {
 					ia.positiveKeys.push_back(node["positiveKeys"][i].as<sim::KeyInput>());
 				}
 			}
@@ -148,13 +149,13 @@ namespace YAML {
 			if (node["negativeKeys"]) {
 				if (!node["negativeKeys"].IsSequence()) return false;
 				ia.negativeKeys.reserve(node["negativeKeys"].size());
-				for (usize i = 0; i < node["negativeKeys"].size(); ++i) {
+				for (size_t i = 0; i < node["negativeKeys"].size(); ++i) {
 					ia.negativeKeys.push_back(node["negativeKeys"][i].as<sim::KeyInput>());
 				}
 			}
 
-			ia.deadZone = node["deadZone"].as<f32>();
-			ia.scale = node["scale"].as<f32>();
+			ia.deadZone = node["deadZone"].as<float>();
+			ia.scale = node["scale"].as<float>();
 
 			return true;
 		}
@@ -164,7 +165,7 @@ namespace YAML {
 	struct convert<sim::AnalogStick> {
 		static Node encode(const sim::AnalogStick& stick) {
 			Node node;
-			node.push_back(static_cast<i32>(stick.device));
+			node.push_back(static_cast<int32_t>(stick.device));
 			node.push_back(stick.xCode);
 			node.push_back(stick.yCode);
 			return node;
@@ -174,9 +175,9 @@ namespace YAML {
 			if (!node.IsSequence() || node.size() != 3)
 				return false;
 
-			stick.device = static_cast<sim::InputDevice>(node[0].as<i32>());
-			stick.xCode = node[1].as<i32>();
-			stick.yCode = node[2].as<i32>();
+			stick.device = static_cast<sim::InputDevice>(node[0].as<int32_t>());
+			stick.xCode = node[1].as<int32_t>();
+			stick.yCode = node[2].as<int32_t>();
 			return true;
 		}
 	};
@@ -213,12 +214,12 @@ namespace YAML {
 			if (!node.IsMap() && node.size() < 2)
 				return false;
 
-			ia.name = node["name"].as<string>();
+			ia.name = node["name"].as<std::string>();
 
 			if (node["sticks"]) {
 				if (!node["sticks"].IsSequence()) return false;
 				ia.analogSticks.reserve(node["sticks"].size());
-				for (usize i = 0; i < node["sticks"].size(); ++i) {
+				for (size_t i = 0; i < node["sticks"].size(); ++i) {
 					ia.analogSticks.push_back(node["sticks"][i].as<sim::AnalogStick>());
 				}
 			}
@@ -226,7 +227,7 @@ namespace YAML {
 			if (node["upKeys"]) {
 				if (!node["upKeys"].IsSequence()) return false;
 				ia.upKeys.reserve(node["upKeys"].size());
-				for (usize i = 0; i < node["upKeys"].size(); ++i) {
+				for (size_t i = 0; i < node["upKeys"].size(); ++i) {
 					ia.upKeys.push_back(node["upKeys"][i].as<sim::KeyInput>());
 				}
 			}
@@ -234,7 +235,7 @@ namespace YAML {
 			if (node["downKeys"]) {
 				if (!node["downKeys"].IsSequence()) return false;
 				ia.downKeys.reserve(node["downKeys"].size());
-				for (usize i = 0; i < node["downKeys"].size(); ++i) {
+				for (size_t i = 0; i < node["downKeys"].size(); ++i) {
 					ia.downKeys.push_back(node["downKeys"][i].as<sim::KeyInput>());
 				}
 			}
@@ -242,7 +243,7 @@ namespace YAML {
 			if (node["leftKeys"]) {
 				if (!node["leftKeys"].IsSequence()) return false;
 				ia.leftKeys.reserve(node["leftKeys"].size());
-				for (usize i = 0; i < node["leftKeys"].size(); ++i) {
+				for (size_t i = 0; i < node["leftKeys"].size(); ++i) {
 					ia.leftKeys.push_back(node["leftKeys"][i].as<sim::KeyInput>());
 				}
 			}
@@ -250,12 +251,12 @@ namespace YAML {
 			if (node["rightKeys"]) {
 				if (!node["rightKeys"].IsSequence()) return false;
 				ia.rightKeys.reserve(node["rightKeys"].size());
-				for (usize i = 0; i < node["rightKeys"].size(); ++i) {
+				for (size_t i = 0; i < node["rightKeys"].size(); ++i) {
 					ia.rightKeys.push_back(node["rightKeys"][i].as<sim::KeyInput>());
 				}
 			}
 
-			ia.deadZone = node["deadZone"].as<f32>();
+			ia.deadZone = node["deadZone"].as<float>();
 			
 			return true;
 		}
@@ -281,18 +282,18 @@ namespace YAML {
 			if (!node.IsMap() || node.size() < 3)
 				return false;
 
-			ia.name = node["name"].as<string>();
+			ia.name = node["name"].as<std::string>();
 
 			if (node["keys"]) {
 				if (!node["keys"].IsSequence()) return false;
 
 				ia.keys.reserve(node["keys"].size());
-				for (usize i = 0; i < node["keys"].size(); ++i) {
+				for (size_t i = 0; i < node["keys"].size(); ++i) {
 					ia.keys.push_back(node["keys"][i].as<sim::KeyInput>());
 				}
 			}
 
-			ia.minHold = node["minHold"].as<f64>();
+			ia.minHold = node["minHold"].as<double>();
 			ia.oncePerHold = node["oncePerHold"].as<bool>();
 
 			return true;
@@ -318,18 +319,18 @@ namespace YAML {
 			if (!node.IsMap() || node.size() < 2)
 				return false;
 
-			ia.name = node["name"].as<string>();
+			ia.name = node["name"].as<std::string>();
 
 			if (node["keys"]) {
 				if (!node["keys"].IsSequence()) return false;
 
 				ia.keys.reserve(node["keys"].size());
-				for (usize i = 0; i < node["keys"].size(); ++i) {
+				for (size_t i = 0; i < node["keys"].size(); ++i) {
 					ia.keys.push_back(node["keys"][i].as<sim::KeyInput>());
 				}
 			}
 
-			ia.maxSpacing = node["maxSpacing"].as<f64>();
+			ia.maxSpacing = node["maxSpacing"].as<double>();
 
 			return true;
 		}
@@ -360,13 +361,13 @@ namespace YAML {
 			if (!node.IsMap() || node.size() < 4)
 				return false;
 
-			ia.name = node["name"].as<string>();
+			ia.name = node["name"].as<std::string>();
 
 			if (node["holdKeys"]) {
 				if (!node["holdKeys"].IsSequence()) return false;
 
 				ia.holdKeys.reserve(node["holdKeys"].size());
-				for (usize i = 0; i < node["holdKeys"].size(); ++i) {
+				for (size_t i = 0; i < node["holdKeys"].size(); ++i) {
 					ia.holdKeys.push_back(node["holdKeys"][i].as<sim::KeyInput>());
 				}
 			}
@@ -375,7 +376,7 @@ namespace YAML {
 				if (!node["primaryKeys"].IsSequence()) return false;
 
 				ia.keys.reserve(node["primaryKeys"].size());
-				for (usize i = 0; i < node["primaryKeys"].size(); ++i) {
+				for (size_t i = 0; i < node["primaryKeys"].size(); ++i) {
 					ia.keys.push_back(node["primaryKeys"][i].as<sim::KeyInput>());
 				}
 			}
@@ -423,7 +424,7 @@ void sim::MappingContext::WriteToNode(YAML::Node* node) const {
 bool sim::MappingContext::ReadFromNode(YAML::Node* node) {
 	if ((*node)["ButtonInputActions"]) {
 		YAML::Node seq = (*node)["ButtonInputActions"];
-		for (usize i = 0; i < seq.size(); ++i) {
+		for (size_t i = 0; i < seq.size(); ++i) {
 			ButtonInputAction ia = seq[i].as<ButtonInputAction>();
 			_buttons[ia.name] = ia;
 		}
@@ -431,7 +432,7 @@ bool sim::MappingContext::ReadFromNode(YAML::Node* node) {
 
 	if ((*node)["Axis1DInputActions"]) {
 		YAML::Node seq = (*node)["Axis1DInputActions"];
-		for (usize i = 0; i < seq.size(); ++i) {
+		for (size_t i = 0; i < seq.size(); ++i) {
 			Axis1DInputAction ia = seq[i].as<Axis1DInputAction>();
 			_axes1D[ia.name] = ia;
 		}
@@ -439,7 +440,7 @@ bool sim::MappingContext::ReadFromNode(YAML::Node* node) {
 
 	if ((*node)["Axis2DInputActions"]) {
 		YAML::Node seq = (*node)["Axis2DInputActions"];
-		for (usize i = 0; i < seq.size(); ++i) {
+		for (size_t i = 0; i < seq.size(); ++i) {
 			Axis2DInputAction ia = seq[i].as<Axis2DInputAction>();
 			_axes2D[ia.name] = ia;
 		}
@@ -447,7 +448,7 @@ bool sim::MappingContext::ReadFromNode(YAML::Node* node) {
 
 	if ((*node)["HoldInputActions"]) {
 		YAML::Node seq = (*node)["HoldInputActions"];
-		for (usize i = 0; i < seq.size(); ++i) {
+		for (size_t i = 0; i < seq.size(); ++i) {
 			HoldInputAction ia = seq[i].as<HoldInputAction>();
 			_holds[ia.name] = ia;
 		}
@@ -455,7 +456,7 @@ bool sim::MappingContext::ReadFromNode(YAML::Node* node) {
 
 	if ((*node)["DoubleTapInputActions"]) {
 		YAML::Node seq = (*node)["DoubleTapInputActions"];
-		for (usize i = 0; i < seq.size(); ++i) {
+		for (size_t i = 0; i < seq.size(); ++i) {
 			DoubleTapInputAction ia = seq[i].as<DoubleTapInputAction>();
 			_doubleTaps[ia.name] = ia;
 		}
@@ -463,7 +464,7 @@ bool sim::MappingContext::ReadFromNode(YAML::Node* node) {
 
 	if ((*node)["ChordInputActions"]) {
 		YAML::Node seq = (*node)["ChordInputActions"];
-		for (usize i = 0; i < seq.size(); ++i) {
+		for (size_t i = 0; i < seq.size(); ++i) {
 			ChordInputAction ia = seq[i].as<ChordInputAction>();
 			_chords[ia.name] = ia;
 		}
@@ -472,32 +473,32 @@ bool sim::MappingContext::ReadFromNode(YAML::Node* node) {
 	return true;
 }
 
-inline f32 sim::MappingContext::ApplyDeadzone1D(f32 raw, f32 deadZone) const {
+inline float sim::MappingContext::ApplyDeadzone1D(float raw, float deadZone) const {
 	deadZone = std::clamp(deadZone, 0.f, 0.99f);
-	const f32 mag = std::fabs(raw);
+	const float mag = std::fabs(raw);
 	if (mag <= deadZone) return 0.f;
-	const f32 sign = (raw >= 0.f) ? 1.f : -1.f;
-	const f32 scaled = (mag - deadZone) / (1.f - deadZone);
+	const float sign = (raw >= 0.f) ? 1.f : -1.f;
+	const float scaled = (mag - deadZone) / (1.f - deadZone);
 	return sign * std::clamp(scaled, 0.f, 1.f);
 }
 
-inline sim::Axis2D sim::MappingContext::ApplyDeadzone2D(Axis2D raw, f32 deadZone) const {
+inline sim::Axis2D sim::MappingContext::ApplyDeadzone2D(Axis2D raw, float deadZone) const {
 	deadZone = std::clamp(deadZone, 0.0f, 0.99f);
-	const f32 len = std::sqrtf((raw.x * raw.x) + (raw.y * raw.y));
+	const float len = std::sqrtf((raw.x * raw.x) + (raw.y * raw.y));
 	if (len <= deadZone || len == 0.f) return { 0.f, 0.f };
-	const f32 clamped = std::min(len, 1.f);
-	const f32 scaled = (clamped - deadZone) / (1.f - deadZone);
-	const f32 scale = scaled / len;
+	const float clamped = std::min(len, 1.f);
+	const float scaled = (clamped - deadZone) / (1.f - deadZone);
+	const float scale = scaled / len;
 	return { raw.x * scale, raw.y * scale };
 }
 
 void sim::MappingContext::UpdateContext(
-	const uset<KeyInput, KeyInputHash>& downButtons, 
-	const umap<KeyInput, f32, KeyInputHash>& axisValues, 
+	const std::unordered_set<KeyInput, KeyInputHash>& downButtons, 
+	const std::unordered_map<KeyInput, float, KeyInputHash>& axisValues, 
 	std::chrono::steady_clock::time_point now, 
 	std::vector<BufferedInputAction>& outBuffer) 
 {
-	uset<KeyInput, KeyInputHash> consumedInputs;
+	std::unordered_set<KeyInput, KeyInputHash> consumedInputs;
 
 	auto isDown = [&](const KeyInput& src) {
 		return downButtons.find(src) != downButtons.end();
@@ -525,7 +526,7 @@ void sim::MappingContext::UpdateContext(
 		return false;
 	};
 
-	auto getAxis = [&](InputDevice dev, i32 code) {
+	auto getAxis = [&](InputDevice dev, int32_t code) {
 		auto it = axisValues.find(KeyInput(dev, code));
 		return (it != axisValues.end()) ? it->second : 0.f;
 	};
@@ -580,13 +581,13 @@ void sim::MappingContext::UpdateContext(
 	}
 
 	for (auto& [name, act] : _axes1D) {
-		f32 combinedValue = 0.f;
+		float combinedValue = 0.f;
 		for (const auto& binding : act.analogKeys) {
 			if (isConsumed(binding)) continue;
-			f32 value = ApplyDeadzone1D(getAxis(binding.device, binding.code), act.deadZone);
+			float value = ApplyDeadzone1D(getAxis(binding.device, binding.code), act.deadZone);
 			if (std::fabs(value) > std::fabs(combinedValue)) combinedValue = value;
 		}
-		f32 dig = 0.f;
+		float dig = 0.f;
 		for (const auto& binding : act.negativeKeys) if (isDown(binding)) dig -= 1.f;
 		for (const auto& binding : act.positiveKeys) if (isDown(binding)) dig += 1.f;
 		dig = std::clamp(dig, -1.f, 1.f);
@@ -597,14 +598,14 @@ void sim::MappingContext::UpdateContext(
 
 	for (auto& [name, act] : _axes2D) {
 		Axis2D bestAxis(0.f, 0.f);
-		f32 bestMag = 0.f;
+		float bestMag = 0.f;
 		for (const auto& binding : act.analogSticks) {
 			KeyInput x(binding.device, binding.xCode);
 			KeyInput y(binding.device, binding.yCode);
 
 			Axis2D raw(isConsumed(x) ? 0.f : getAxis(x.device, x.code), isConsumed(y) ? 0.f : getAxis(y.device, y.code));
 			Axis2D filtered = ApplyDeadzone2D(raw, act.deadZone);
-			f32 mag = std::sqrtf((filtered.x * filtered.x) + (filtered.y * filtered.y));
+			float mag = std::sqrtf((filtered.x * filtered.x) + (filtered.y * filtered.y));
 
 			if (mag > bestMag) {
 				bestMag = mag;
@@ -618,7 +619,7 @@ void sim::MappingContext::UpdateContext(
 		for (const auto& binding : act.leftKeys) if (availableDown(binding)) dig.x -= 1.f;
 		for (const auto& binding : act.rightKeys) if (availableDown(binding)) dig.x += 1.f;
 
-		f32 digLen = std::sqrtf((dig.x * dig.x) + (dig.y * dig.y));
+		float digLen = std::sqrtf((dig.x * dig.x) + (dig.y * dig.y));
 		if (digLen > 1.f) {
 			dig.x /= digLen;
 			dig.y /= digLen;
@@ -642,7 +643,7 @@ void sim::MappingContext::UpdateContext(
 				act.thisHold = false;
 				act.start = now;
 			}
-			f64 heldSec = std::chrono::duration<f64>(now - act.start).count();
+			double heldSec = std::chrono::duration<double>(now - act.start).count();
 			if (heldSec >= act.minHold && (!act.oncePerHold || !act.thisHold)) {
 				act.thisFrame = true;
 				act.thisHold = true;
@@ -663,7 +664,7 @@ void sim::MappingContext::UpdateContext(
 		act.downPrevFrame = down;
 
 		if (act.waiting) {
-			f64 elapsed = std::chrono::duration<f64>(now - act.firstInput).count();
+			double elapsed = std::chrono::duration<double>(now - act.firstInput).count();
 			if (elapsed > act.maxSpacing) {
 				act.waiting = false;
 			}

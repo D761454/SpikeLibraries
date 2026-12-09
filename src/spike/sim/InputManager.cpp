@@ -33,13 +33,15 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 ----------------------------------------------------------------------
 */
 
-#include "spike/sim/InputManager.h"
+#include <spike/sim/InputManager.h>
 
 #include <chrono>
 #include <filesystem>
 #include <fstream>
 #include <stdexcept>
 #include <utility>
+#include <cstdint>
+#include <string>
 
 #include <yaml-cpp/node/node.h>
 #include <yaml-cpp/node/parse.h>
@@ -47,11 +49,8 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 #include <GLFW/glfw3.h>
 
-#include "spike/def_aliases.h"
-#include "spike/stl_aliases.h"
-
-#include "spike/sim/GlfwInputBackend.h"
-#include "spike/sim/MappingContext.h"
+#include <spike/sim/GlfwInputBackend.h>
+#include <spike/sim/MappingContext.h>
 
 sim::InputManager::~InputManager() {
 	delete _glfwBackend;
@@ -83,7 +82,7 @@ void sim::InputManager::Update(std::chrono::steady_clock::time_point now) {
 	if (_glfwBackend) _glfwBackend->EndFrame();
 }
 
-bool sim::InputManager::SaveToFile(string path) const {
+bool sim::InputManager::SaveToFile(std::string path) const {
 	std::filesystem::path fp(path);
 	fp.replace_extension(".simconfig");
 
@@ -105,7 +104,7 @@ bool sim::InputManager::SaveToFile(string path) const {
 	return static_cast<bool>(ofs);
 }
 
-bool sim::InputManager::LoadFromFile(string path) {
+bool sim::InputManager::LoadFromFile(std::string path) {
 	std::filesystem::path fp(path);
 	fp.replace_extension(".simconfig");
 
@@ -124,13 +123,13 @@ bool sim::InputManager::LoadFromFile(string path) {
 	_downButtons.clear();
 	_axisValues.clear();
 
-	_bufferRetention = node["bufferRetention"].as<f64>();
+	_bufferRetention = node["bufferRetention"].as<double>();
 	_pollEventsInUpdate = node["pollEventsInUpdate"].as<bool>();
 
 	if (!node["MappingContexts"]) return false;
 	YAML::Node contexts = node["MappingContexts"];
-	for (usize i = 0; i < contexts.size(); ++i) {
-		string name = contexts[i]["name"].as<string>();
+	for (size_t i = 0; i < contexts.size(); ++i) {
+		std::string name = contexts[i]["name"].as<std::string>();
 		MappingContext mc(name);
 		YAML::Node ctxNode = contexts[i];
 		mc.ReadFromNode(&ctxNode);
