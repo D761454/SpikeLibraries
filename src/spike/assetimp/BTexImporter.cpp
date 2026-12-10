@@ -33,11 +33,13 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 ----------------------------------------------------------------------
 */
 
-#include "spike/assetimp/BTexImporter.h"
+#include <spike/assetimp/BTexImporter.h>
 
 #include <filesystem>
 #include <mutex>
 #include <utility>
+#include <cstdint>
+#include <string>
 
 #define STBI_NO_PIC
 #define STBI_NO_PSD
@@ -46,16 +48,14 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #define STBI_FAILURE_USERMSG
 
 #define STB_IMAGE_IMPLEMENTATION
-#include "external/stb/stb_image.h"
+#include <external/stb/stb_image.h>
 
-#include "spike/error.hpp"
-#include "spike/def_aliases.h"
-#include "spike/stl_aliases.h"
+#include <spike/error.hpp>
 
-#include "spike/assetimp/ImportFlags.h"
-#include "spike/assetimp/aicollection.h"
-#include "spike/assetimp/aitexture.h"
-#include "spike/assetimp/BaseImporter.h"
+#include <spike/assetimp/ImportFlags.h>
+#include <spike/assetimp/aicollection.h>
+#include <spike/assetimp/aitexture.h>
+#include <spike/assetimp/BaseImporter.h>
 
 namespace {
 	std::mutex imageDecodeMutex;
@@ -67,27 +67,27 @@ imp::BTexImporter::BTexImporter() : BaseImporter(), sourcePath() {
 
 imp::BTexImporter::~BTexImporter() {}
 
-//void imp::Texture::STBImageDeleter::operator()(u8* ptr) const {
+//void imp::Texture::STBImageDeleter::operator()(uint8_t* ptr) const {
 //	stbi_image_free(ptr);
 //}
 //
-//void imp::Texture::STBImageDeleter::operator()(f32* ptr) const {
+//void imp::Texture::STBImageDeleter::operator()(float* ptr) const {
 //	stbi_image_free(ptr);
 //}
 
 template<>
-void imp::STBImageDeleter<u8>::release(void* ptr) const {
+void imp::STBImageDeleter<uint8_t>::release(void* ptr) const {
 	stbi_image_free(ptr);
 }
 
 template<>
-void imp::STBImageDeleter<f32>::release(void* ptr) const {
+void imp::STBImageDeleter<float>::release(void* ptr) const {
 	stbi_image_free(ptr);
 }
 
-errlib::Error imp::BTexImporter::InternReadFile(const string& file, Collection* scene) {
+errlib::Error imp::BTexImporter::InternReadFile(const std::string& file, Collection* scene) {
 	std::lock_guard<std::mutex> imageDecodeLock(imageDecodeMutex);
-	const bool flipY = (ppFlags & ImportFlags_flipTextureYOnImport) != 0;
+	const bool flipY = (impFlags & static_cast<uint32_t>(ImportFlags::flipTextureYOnImport)) != 0;
 	stbi_set_flip_vertically_on_load(flipY ? 1 : 0);
 
 	Texture tex;
@@ -95,7 +95,7 @@ errlib::Error imp::BTexImporter::InternReadFile(const string& file, Collection* 
 	tex.flippedY = flipY;
 
 	if (stbi_is_hdr(file.c_str())) {
-		f32* data = stbi_loadf(file.c_str(), &tex.width, &tex.height, &tex.channels, 4);
+		float* data = stbi_loadf(file.c_str(), &tex.width, &tex.height, &tex.channels, 4);
 		if (!data) {
 			const char* reason = stbi_failure_reason();
 			return errlib::Error::FromCode(errlib::ErrorCode_invalidAsset, reason ? reason : "Image decoder failed.");
@@ -107,7 +107,7 @@ errlib::Error imp::BTexImporter::InternReadFile(const string& file, Collection* 
 		tex.pixelDataHDR.reset(data);
 	}
 	else {
-		uchar* data = stbi_load(file.c_str(), &tex.width, &tex.height, &tex.channels, 4);
+		unsigned char* data = stbi_load(file.c_str(), &tex.width, &tex.height, &tex.channels, 4);
 		if (!data) {
 			const char* reason = stbi_failure_reason();
 			return errlib::Error::FromCode(errlib::ErrorCode_invalidAsset, reason ? reason : "Image decoder failed.");

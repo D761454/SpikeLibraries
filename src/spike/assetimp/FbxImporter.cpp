@@ -35,7 +35,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 #if defined(_USING_FBX)
 
-#include "spike/assetimp/FbxImporter.h"
+#include <spike/assetimp/FbxImporter.h>
 
 #include <string.h>
 #include <exception>
@@ -46,15 +46,13 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include <algorithm>
 #include <limits>
 #include <stdexcept>
+#include <unordered_map>
 #include <cstdlib>
+#include <cstdint>
+#include <string>
 
-#include "spike/warning.h"
-#include "spike/def_aliases.h"
-#include "spike/stl_aliases.h"
-#include "spike/error.hpp"
+#include <spike/error.hpp>
 
-DISABLE_WARNING_PUSH
-DISABLE_WARNING_FBX
 #include <fbxsdk.h>
 #include <fbxsdk/core/fbxmanager.h>
 #include <fbxsdk/core/fbxobject.h>
@@ -69,15 +67,14 @@ DISABLE_WARNING_FBX
 #include <fbxsdk/scene/geometry/fbxnode.h>
 #include <fbxsdk/scene/geometry/fbxnodeattribute.h>
 #include <fbxsdk/utils/fbxgeometryconverter.h>
-DISABLE_WARNING_POP
 
-#include "spike/assetimp/aivector2.h"
-#include "spike/assetimp/aivector3.h"
-#include "spike/assetimp/aivector4.h"
-#include "spike/assetimp/aimesh.h"
-#include "spike/assetimp/BaseImporter.h"
-#include "spike/assetimp/ImportFlags.h"
-#include "spike/assetimp/aicollection.h"
+#include <spike/assetimp/aivector2.h>
+#include <spike/assetimp/aivector3.h>
+#include <spike/assetimp/aivector4.h>
+#include <spike/assetimp/aimesh.h>
+#include <spike/assetimp/BaseImporter.h>
+#include <spike/assetimp/ImportFlags.h>
+#include <spike/assetimp/aicollection.h>
 
 namespace {
 	struct FbxManagerDeleter {
@@ -95,8 +92,8 @@ imp::FbxImporter::~FbxImporter() {}
 
 namespace {
 	struct Poly {
-		std::vector<u32> indices;
-		u32 material;
+		std::vector<uint32_t> indices;
+		uint32_t material;
 
 		Poly() noexcept : indices(), material(0) {}
 		Poly(const Poly& other) { *this = other; }
@@ -107,7 +104,7 @@ namespace {
 
 			if (other.indices.size() > 0) {
 				indices.resize(other.indices.size());
-				std::memcpy(indices.data(), other.indices.data(), other.indices.size() * sizeof(u32));
+				std::memcpy(indices.data(), other.indices.data(), other.indices.size() * sizeof(uint32_t));
 			}
 			else indices.clear();
 
@@ -116,7 +113,7 @@ namespace {
 
 		bool operator==(const Poly& other) const {
 			if (indices.size() != other.indices.size()) return false;
-			for (u32 i = 0; i < this->indices.size(); ++i) {
+			for (uint32_t i = 0; i < this->indices.size(); ++i) {
 				if (indices[i] != other.indices[i]) return false;
 			}
 
@@ -128,10 +125,10 @@ namespace {
 		}
 	};
 
-	umap<imp::VertexP3N3T2, u32, imp::VertexHash> vertexCache;
+	std::unordered_map<imp::VertexP3N3T2, uint32_t, imp::VertexHash> vertexCache;
 }
 
-static void read_normal(FbxMesh* inMesh, i32 ctrlPtIdx, i32 vertCounter, imp::vector3& outNormal) {
+static void read_normal(FbxMesh* inMesh, int32_t ctrlPtIdx, int32_t vertCounter, imp::vector3& outNormal) {
 	if (inMesh->GetElementNormalCount() < 1) throw std::exception("Invalid Normal Number");
 
 	FbxGeometryElementNormal* vertNormal = inMesh->GetElementNormal(0);
@@ -139,15 +136,15 @@ static void read_normal(FbxMesh* inMesh, i32 ctrlPtIdx, i32 vertCounter, imp::ve
 	case FbxGeometryElement::eByControlPoint:
 		switch (vertNormal->GetReferenceMode()) {
 		case FbxGeometryElement::eDirect: {
-			outNormal.x = static_cast<f32>(vertNormal->GetDirectArray().GetAt(ctrlPtIdx).mData[0]);
-			outNormal.y = static_cast<f32>(vertNormal->GetDirectArray().GetAt(ctrlPtIdx).mData[1]);
-			outNormal.z = static_cast<f32>(vertNormal->GetDirectArray().GetAt(ctrlPtIdx).mData[2]);
+			outNormal.x = static_cast<float>(vertNormal->GetDirectArray().GetAt(ctrlPtIdx).mData[0]);
+			outNormal.y = static_cast<float>(vertNormal->GetDirectArray().GetAt(ctrlPtIdx).mData[1]);
+			outNormal.z = static_cast<float>(vertNormal->GetDirectArray().GetAt(ctrlPtIdx).mData[2]);
 		} break;
 		case FbxGeometryElement::eIndexToDirect: {
-			i32 index = vertNormal->GetIndexArray().GetAt(ctrlPtIdx);
-			outNormal.x = static_cast<f32>(vertNormal->GetDirectArray().GetAt(index).mData[0]);
-			outNormal.y = static_cast<f32>(vertNormal->GetDirectArray().GetAt(index).mData[1]);
-			outNormal.z = static_cast<f32>(vertNormal->GetDirectArray().GetAt(index).mData[2]);
+			int32_t index = vertNormal->GetIndexArray().GetAt(ctrlPtIdx);
+			outNormal.x = static_cast<float>(vertNormal->GetDirectArray().GetAt(index).mData[0]);
+			outNormal.y = static_cast<float>(vertNormal->GetDirectArray().GetAt(index).mData[1]);
+			outNormal.z = static_cast<float>(vertNormal->GetDirectArray().GetAt(index).mData[2]);
 		} break;
 		default:
 			throw std::exception("Invalid Reference");
@@ -155,15 +152,15 @@ static void read_normal(FbxMesh* inMesh, i32 ctrlPtIdx, i32 vertCounter, imp::ve
 	case FbxGeometryElement::eByPolygonVertex:
 		switch (vertNormal->GetReferenceMode()) {
 		case FbxGeometryElement::eDirect: {
-			outNormal.x = static_cast<f32>(vertNormal->GetDirectArray().GetAt(vertCounter).mData[0]);
-			outNormal.y = static_cast<f32>(vertNormal->GetDirectArray().GetAt(vertCounter).mData[1]);
-			outNormal.z = static_cast<f32>(vertNormal->GetDirectArray().GetAt(vertCounter).mData[2]);
+			outNormal.x = static_cast<float>(vertNormal->GetDirectArray().GetAt(vertCounter).mData[0]);
+			outNormal.y = static_cast<float>(vertNormal->GetDirectArray().GetAt(vertCounter).mData[1]);
+			outNormal.z = static_cast<float>(vertNormal->GetDirectArray().GetAt(vertCounter).mData[2]);
 		} break;
 		case FbxGeometryElement::eIndexToDirect: {
-			i32 index = vertNormal->GetIndexArray().GetAt(vertCounter);
-			outNormal.x = static_cast<f32>(vertNormal->GetDirectArray().GetAt(index).mData[0]);
-			outNormal.y = static_cast<f32>(vertNormal->GetDirectArray().GetAt(index).mData[1]);
-			outNormal.z = static_cast<f32>(vertNormal->GetDirectArray().GetAt(index).mData[2]);
+			int32_t index = vertNormal->GetIndexArray().GetAt(vertCounter);
+			outNormal.x = static_cast<float>(vertNormal->GetDirectArray().GetAt(index).mData[0]);
+			outNormal.y = static_cast<float>(vertNormal->GetDirectArray().GetAt(index).mData[1]);
+			outNormal.z = static_cast<float>(vertNormal->GetDirectArray().GetAt(index).mData[2]);
 		} break;
 		default:
 			throw std::exception("Invalid Reference");
@@ -171,19 +168,19 @@ static void read_normal(FbxMesh* inMesh, i32 ctrlPtIdx, i32 vertCounter, imp::ve
 	}
 }
 
-static void read_texture_coordinate(FbxMesh* inMesh, i32 ctrlPtIdx, i32 uvIndex, imp::vector2& outTC) {
+static void read_texture_coordinate(FbxMesh* inMesh, int32_t ctrlPtIdx, int32_t uvIndex, imp::vector2& outTC) {
 	FbxGeometryElementUV* vertUV = inMesh->GetElementUV(0);
 	switch (vertUV->GetMappingMode()) {
 	case FbxGeometryElement::eByControlPoint:
 		switch (vertUV->GetReferenceMode()) {
 		case FbxGeometryElement::eDirect: {
-			outTC.x = static_cast<f32>(vertUV->GetDirectArray().GetAt(ctrlPtIdx).mData[0]);
-			outTC.y = static_cast<f32>(vertUV->GetDirectArray().GetAt(ctrlPtIdx).mData[1]);
+			outTC.x = static_cast<float>(vertUV->GetDirectArray().GetAt(ctrlPtIdx).mData[0]);
+			outTC.y = static_cast<float>(vertUV->GetDirectArray().GetAt(ctrlPtIdx).mData[1]);
 		} break;
 		case FbxGeometryElement::eIndexToDirect: {
-			i32 index = vertUV->GetIndexArray().GetAt(ctrlPtIdx);
-			outTC.x = static_cast<f32>(vertUV->GetDirectArray().GetAt(index).mData[0]);
-			outTC.y = static_cast<f32>(vertUV->GetDirectArray().GetAt(index).mData[1]);
+			int32_t index = vertUV->GetIndexArray().GetAt(ctrlPtIdx);
+			outTC.x = static_cast<float>(vertUV->GetDirectArray().GetAt(index).mData[0]);
+			outTC.y = static_cast<float>(vertUV->GetDirectArray().GetAt(index).mData[1]);
 		} break;
 		default:
 			throw std::exception("Invalid Reference");
@@ -192,8 +189,8 @@ static void read_texture_coordinate(FbxMesh* inMesh, i32 ctrlPtIdx, i32 uvIndex,
 		switch (vertUV->GetReferenceMode()) {
 		case FbxGeometryElement::eDirect:
 		case FbxGeometryElement::eIndexToDirect: {
-			outTC.x = static_cast<f32>(vertUV->GetDirectArray().GetAt(uvIndex).mData[0]);
-			outTC.y = static_cast<f32>(vertUV->GetDirectArray().GetAt(uvIndex).mData[1]);
+			outTC.x = static_cast<float>(vertUV->GetDirectArray().GetAt(uvIndex).mData[0]);
+			outTC.y = static_cast<float>(vertUV->GetDirectArray().GetAt(uvIndex).mData[1]);
 		} break;
 		default:
 			throw std::exception("Invalid Reference");
@@ -202,21 +199,21 @@ static void read_texture_coordinate(FbxMesh* inMesh, i32 ctrlPtIdx, i32 uvIndex,
 }
 
 static void process_ctrl_points(FbxMesh* mesh, imp::Mesh& model, bool flipUV, bool generateUV) {
-	u32 vertexCounter = 0;
-	const u32 polyCount = mesh->GetPolygonCount();
+	uint32_t vertexCounter = 0;
+	const uint32_t polyCount = mesh->GetPolygonCount();
 
-	u32 polySizeTotal = 0;
-	for (u32 i = 0; i < polyCount; i++) {
+	uint32_t polySizeTotal = 0;
+	for (uint32_t i = 0; i < polyCount; i++) {
 		polySizeTotal += mesh->GetPolygonSize(i);
 	}
 	model.vertices32.reserve(model.vertices32.size() + polySizeTotal);
 	vertexCache.reserve(vertexCache.size() + polySizeTotal);
 
-	for (u32 i = 0; i < polyCount; i++) {
-		const u32 polySize = mesh->GetPolygonSize(i);
+	for (uint32_t i = 0; i < polyCount; i++) {
+		const uint32_t polySize = mesh->GetPolygonSize(i);
 
-		for (u32 j = 0; j < polySize; j++) {
-			i32 ctrlPtIdx = mesh->GetPolygonVertex(i, j);
+		for (uint32_t j = 0; j < polySize; j++) {
+			int32_t ctrlPtIdx = mesh->GetPolygonVertex(i, j);
 			if (ctrlPtIdx < 0 || ctrlPtIdx >= mesh->GetControlPointsCount())
 				throw std::runtime_error("FBX polygon references an invalid control point.");
 			FbxVector4& currCtrlPoint = mesh->mControlPoints[ctrlPtIdx];
@@ -224,12 +221,12 @@ static void process_ctrl_points(FbxMesh* mesh, imp::Mesh& model, bool flipUV, bo
 			if (mesh->GetElementNormalCount() > 0) read_normal(mesh, ctrlPtIdx, vertexCounter, normal);
 			imp::vector2 uv;
 			if (mesh->GetElementUVCount() > 0) read_texture_coordinate(mesh, ctrlPtIdx, mesh->GetTextureUVIndex(i, j), uv);
-			if (generateUV && mesh->GetElementUVCount() == 0) uv = imp::vector2(static_cast<f32>(currCtrlPoint.mData[0]), static_cast<f32>(currCtrlPoint.mData[1]));
+			if (generateUV && mesh->GetElementUVCount() == 0) uv = imp::vector2(static_cast<float>(currCtrlPoint.mData[0]), static_cast<float>(currCtrlPoint.mData[1]));
 			if (flipUV) uv.y *= -1.0f;
 			imp::vector3 position(
-				static_cast<f32>(currCtrlPoint.mData[0]),
-				static_cast<f32>(currCtrlPoint.mData[1]),
-				static_cast<f32>(currCtrlPoint.mData[2]));
+				static_cast<float>(currCtrlPoint.mData[0]),
+				static_cast<float>(currCtrlPoint.mData[1]),
+				static_cast<float>(currCtrlPoint.mData[2]));
 
 			imp::VertexP3N3T2 vert = { position, normal, uv };
 
@@ -237,7 +234,7 @@ static void process_ctrl_points(FbxMesh* mesh, imp::Mesh& model, bool flipUV, bo
 				model.indexBuffer32.push_back(it->second);
 			}
 			else {
-				u32 idx = static_cast<u32>(model.vertices32.size());
+				uint32_t idx = static_cast<uint32_t>(model.vertices32.size());
 				vertexCache[vert] = idx;
 				model.vertices32.push_back(std::move(vert));
 				model.indexBuffer32.push_back(idx);
@@ -248,7 +245,7 @@ static void process_ctrl_points(FbxMesh* mesh, imp::Mesh& model, bool flipUV, bo
 	}
 }
 
-errlib::Error imp::FbxImporter::InternReadFile(const string& file, Collection* scene) {
+errlib::Error imp::FbxImporter::InternReadFile(const std::string& file, Collection* scene) {
 	std::unique_ptr<fbxsdk::FbxManager, FbxManagerDeleter> manager(fbxsdk::FbxManager::Create());
 	if (!manager) return errlib::Error::FromCode(errlib::ErrorCode_outOfMemory, "Could not create the FBX manager.");
 	fbxsdk::FbxManager* lSdkManager = manager.get();
@@ -259,13 +256,13 @@ errlib::Error imp::FbxImporter::InternReadFile(const string& file, Collection* s
 	fbxsdk::FbxImporter* lImporter = fbxsdk::FbxImporter::Create(lSdkManager, "");
 	if (!lImporter) return errlib::Error::FromCode(errlib::ErrorCode_outOfMemory, "Could not create the FBX importer.");
 	if (!lImporter->Initialize(file.c_str(), -1, lSdkManager->GetIOSettings())) {
-		return errlib::Error::FromCode(errlib::ErrorCode_invalidAsset, "FBX initialization failed: " + string(lImporter->GetStatus().GetErrorString()));
+		return errlib::Error::FromCode(errlib::ErrorCode_invalidAsset, "FBX initialization failed: " + std::string(lImporter->GetStatus().GetErrorString()));
 	}
 
 	fbxsdk::FbxScene* lScene = fbxsdk::FbxScene::Create(lSdkManager, "myScene");
 	if (!lScene) return errlib::Error::FromCode(errlib::ErrorCode_outOfMemory, "Could not create the FBX scene.");
 	if (!lImporter->Import(lScene))
-		return errlib::Error::FromCode(errlib::ErrorCode_invalidAsset, "FBX import failed: " + string(lImporter->GetStatus().GetErrorString()));
+		return errlib::Error::FromCode(errlib::ErrorCode_invalidAsset, "FBX import failed: " + std::string(lImporter->GetStatus().GetErrorString()));
 	lImporter->Destroy();
 
 	fbxsdk::FbxGeometryConverter converter(lSdkManager);
@@ -273,17 +270,17 @@ errlib::Error imp::FbxImporter::InternReadFile(const string& file, Collection* s
 
 	std::vector<fbxsdk::FbxNode*> nodeMap;
 	auto findNode = [&](fbxsdk::FbxNode* node) {
-		for (i32 i = 0; i < nodeMap.size(); ++i) { if (nodeMap[i] == node) return i; }
+		for (int32_t i = 0; i < nodeMap.size(); ++i) { if (nodeMap[i] == node) return i; }
 		return -1;
 		};
 
 #pragma region SPLIT MESHES BY MATERIAL
 
-	const i32 geometryCount = lScene->GetGeometryCount();
+	const int32_t geometryCount = lScene->GetGeometryCount();
 	std::vector<fbxsdk::FbxMesh*> primaryMeshes;
 
 	scene->models.reserve(geometryCount);
-	for (i32 i = 0; i < geometryCount; ++i) {
+	for (int32_t i = 0; i < geometryCount; ++i) {
 		if (fbxsdk::FbxGeometry* geo = lScene->GetGeometry(i); geo && geo->GetAttributeType() == fbxsdk::FbxNodeAttribute::eMesh) {
 			if (fbxsdk::FbxMesh* mesh = fbxsdk::FbxCast<fbxsdk::FbxMesh>(geo); mesh) {
 				fbxsdk::FbxNode* node = mesh->GetNode();
@@ -299,52 +296,52 @@ errlib::Error imp::FbxImporter::InternReadFile(const string& file, Collection* s
 	scene->models.shrink_to_fit();
 
 	for (fbxsdk::FbxMesh* mesh : primaryMeshes) { converter.SplitMeshPerMaterial(mesh, true); }
-	for (u32 i = 0; i < nodeMap.size(); ++i) {
-		u32 meshCount = 0;
-		for (i32 j = 0; j < nodeMap[i]->GetNodeAttributeCount(); ++j) {
+	for (uint32_t i = 0; i < nodeMap.size(); ++i) {
+		uint32_t meshCount = 0;
+		for (int32_t j = 0; j < nodeMap[i]->GetNodeAttributeCount(); ++j) {
 			fbxsdk::FbxNodeAttribute* attribute = nodeMap[i]->GetNodeAttributeByIndex(j);
 			if (attribute && attribute->GetAttributeType() == fbxsdk::FbxNodeAttribute::eMesh) meshCount++;
 		}
 		scene->models[i].subMeshes.reserve(meshCount);
-		scene->models[i].materialCount = static_cast<u8>(std::min<u32>(std::max<u32>(1, meshCount), std::numeric_limits<u8>::max()));
+		scene->models[i].materialCount = static_cast<uint8_t>(std::min<uint32_t>(std::max<uint32_t>(1, meshCount), std::numeric_limits<uint8_t>::max()));
 		scene->models[i].name = nodeMap[i]->GetNameOnly();
 	}
 
 #pragma endregion
 
-	const bool useTangents = (ppFlags & ImportFlags_importTangents) || (ppFlags & ImportFlags_pbrImport);
-	const bool generateUV = (ppFlags & ImportFlags_generateMissingUVs) || useTangents;
-	const i32 geometryCountPS = lScene->GetGeometryCount();
-	for (i32 i = 0; i < geometryCountPS; ++i) {
+	const bool useTangents = (impFlags & static_cast<uint32_t>(ImportFlags::importTangents)) || (impFlags & static_cast<uint32_t>(ImportFlags::pbrImport));
+	const bool generateUV = (impFlags & static_cast<uint32_t>(ImportFlags::generateMissingUVs)) || useTangents;
+	const int32_t geometryCountPS = lScene->GetGeometryCount();
+	for (int32_t i = 0; i < geometryCountPS; ++i) {
 		fbxsdk::FbxMesh* mesh = fbxsdk::FbxCast<fbxsdk::FbxMesh>(lScene->GetGeometry(i));
 		if (!mesh) continue;
 
-		const i32 idx = findNode(mesh->GetNode());
-		if (idx < 0 || static_cast<usize>(idx) >= scene->models.size())
+		const int32_t idx = findNode(mesh->GetNode());
+		if (idx < 0 || static_cast<size_t>(idx) >= scene->models.size())
 			return errlib::Error::FromCode(errlib::ErrorCode_invalidAsset, "FBX mesh is not associated with an imported node.");
-		Mesh& model = scene->models[static_cast<usize>(idx)];
+		Mesh& model = scene->models[static_cast<size_t>(idx)];
 
 		SubMesh sm;
-		sm.indexOffset = static_cast<u32>(model.indexBuffer32.size());
+		sm.indexOffset = static_cast<uint32_t>(model.indexBuffer32.size());
 
 		vertexCache.clear();
 
-		process_ctrl_points(mesh, model, (ppFlags & ImportFlags_flipUVs) != 0, generateUV);
+		process_ctrl_points(mesh, model, (impFlags & static_cast<uint32_t>(ImportFlags::flipUVs)) != 0, generateUV);
 
-		sm.indexCount = static_cast<u32>(model.indexBuffer32.size()) - sm.indexOffset;
+		sm.indexCount = static_cast<uint32_t>(model.indexBuffer32.size()) - sm.indexOffset;
 		calculate_submesh_bounds(sm, model.vertices32, model.indexBuffer32);
 		model.subMeshes.push_back(std::move(sm));
 	}
 
-	const bool generateNormals = (ppFlags & ImportFlags_generateMissingNormals) || useTangents;
+	const bool generateNormals = (impFlags & static_cast<uint32_t>(ImportFlags::generateMissingNormals)) || useTangents;
 	for (Mesh& model : scene->models) {
-		if (ppFlags & ImportFlags_flipWindingOrder) {
-			for (usize i = 0; i + 2 < model.indexBuffer32.size(); i += 3)
+		if (impFlags & static_cast<uint32_t>(ImportFlags::flipWindingOrder)) {
+			for (size_t i = 0; i + 2 < model.indexBuffer32.size(); i += 3)
 				std::swap(model.indexBuffer32[i + 1], model.indexBuffer32[i + 2]);
 		}
 		if (generateNormals) {
-			for (usize i = 0; i + 2 < model.indexBuffer32.size(); i += 3) {
-				const u32 i1 = model.indexBuffer32[i], i2 = model.indexBuffer32[i + 1], i3 = model.indexBuffer32[i + 2];
+			for (size_t i = 0; i + 2 < model.indexBuffer32.size(); i += 3) {
+				const uint32_t i1 = model.indexBuffer32[i], i2 = model.indexBuffer32[i + 1], i3 = model.indexBuffer32[i + 2];
 				if (i1 >= model.vertices32.size() || i2 >= model.vertices32.size() || i3 >= model.vertices32.size())
 					return errlib::Error::FromCode(errlib::ErrorCode_invalidAsset, "FBX index exceeds the vertex buffer.");
 				const vector3& a = model.vertices32[i1].position;
@@ -362,21 +359,21 @@ errlib::Error imp::FbxImporter::InternReadFile(const string& file, Collection* s
 			model.vertices32.clear();
 			std::vector<vector3> tangent(model.vertices48.size()), bitangent(model.vertices48.size());
 
-			for (usize i = 0; i + 2 < model.indexBuffer32.size(); i += 3) {
-				const u32 i1 = model.indexBuffer32[i], i2 = model.indexBuffer32[i + 1], i3 = model.indexBuffer32[i + 2];
+			for (size_t i = 0; i + 2 < model.indexBuffer32.size(); i += 3) {
+				const uint32_t i1 = model.indexBuffer32[i], i2 = model.indexBuffer32[i + 1], i3 = model.indexBuffer32[i + 2];
 				if (i1 >= model.vertices48.size() || i2 >= model.vertices48.size() || i3 >= model.vertices48.size())
 					return errlib::Error::FromCode(errlib::ErrorCode_invalidAsset, "FBX index exceeds the vertex buffer.");
 				const VertexP3N3T2T4& a = model.vertices48[i1];
 				const VertexP3N3T2T4& b = model.vertices48[i2];
 				const VertexP3N3T2T4& c = model.vertices48[i3];
 
-				const f32 x1 = b.position.x - a.position.x, x2 = c.position.x - a.position.x;
-				const f32 y1 = b.position.y - a.position.y, y2 = c.position.y - a.position.y;
-				const f32 z1 = b.position.z - a.position.z, z2 = c.position.z - a.position.z;
-				const f32 s1 = b.texCoord.x - a.texCoord.x, s2 = c.texCoord.x - a.texCoord.x;
-				const f32 t1 = b.texCoord.y - a.texCoord.y, t2 = c.texCoord.y - a.texCoord.y;
+				const float x1 = b.position.x - a.position.x, x2 = c.position.x - a.position.x;
+				const float y1 = b.position.y - a.position.y, y2 = c.position.y - a.position.y;
+				const float z1 = b.position.z - a.position.z, z2 = c.position.z - a.position.z;
+				const float s1 = b.texCoord.x - a.texCoord.x, s2 = c.texCoord.x - a.texCoord.x;
+				const float t1 = b.texCoord.y - a.texCoord.y, t2 = c.texCoord.y - a.texCoord.y;
 
-				f32 r = s1 * t2 - s2 * t1;
+				float r = s1 * t2 - s2 * t1;
 				r = (std::abs(r) < 1e-8f) ? 1.0f : (1.0f / r);
 
 				imp::vector3 sdir = { // tangent dir
@@ -395,23 +392,23 @@ errlib::Error imp::FbxImporter::InternReadFile(const string& file, Collection* s
 				bitangent[i1] += tdir; bitangent[i2] += tdir; bitangent[i3] += tdir;
 			}
 
-			for (usize i = 0; i < model.vertices48.size(); ++i) {
+			for (size_t i = 0; i < model.vertices48.size(); ++i) {
 				const vector3& norm = model.vertices48[i].normal;
 				const vector3& tan = tangent[i];
 				const vector3& bit = bitangent[i];
 
 				const vector3 tangentXYZ = normalize(tan - norm * dot(norm, tan));
-				const f32 handedness = dot(cross(norm, tan), bit) < 0.f ? -1.f : 1.f;
+				const float handedness = dot(cross(norm, tan), bit) < 0.f ? -1.f : 1.f;
 				model.vertices48[i].tangent = { tangentXYZ.x, tangentXYZ.y, tangentXYZ.z, handedness };
 			}
 		}
 	}
 
 	for (Mesh& model : scene->models) {
-		if (useTangents ? model.vertices48.size() <= static_cast<usize>(kMaxU16) : model.vertices32.size() <= static_cast<usize>(kMaxU16)) {
+		if (useTangents ? model.vertices48.size() <= static_cast<size_t>(std::numeric_limits<uint16_t>::max()) : model.vertices32.size() <= static_cast<size_t>(std::numeric_limits<uint16_t>::max())) {
 			model.indexBuffer16.reserve(model.indexBuffer32.size());
 			for (auto& it : model.indexBuffer32) {
-				model.indexBuffer16.push_back(static_cast<u16>(it));
+				model.indexBuffer16.push_back(static_cast<uint16_t>(it));
 			}
 			model.indexBuffer32.clear();
 		}

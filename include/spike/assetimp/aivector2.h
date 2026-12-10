@@ -45,14 +45,12 @@ File Summary:
 ----------------------------------------------------------------------
 */
 
-#include <spike/def_aliases.h>
-
 namespace imp {
 	struct vector2 {
-		f32 x, y;
+		float x, y;
 
 		vector2() noexcept : x(0.f), y(0.f) {}
-		vector2(f32 x, f32 y) noexcept : x(x), y(y) {}
+		vector2(float x, float y) noexcept : x(x), y(y) {}
 
 		bool operator==(const vector2& other) const {
 			return x == other.x && y == other.y;

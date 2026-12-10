@@ -104,33 +104,32 @@ void main() {
 ----------------------------------------------------------------------
 */
 
+#include <cstdint>
+#include <string>
 #include <vector>
 
-#include "spike/def_aliases.h"
-#include "spike/stl_aliases.h"
-
 namespace imp {
-	enum ShaderType_ : u32 {
-		ShaderType_vertex = 0,
-		ShaderType_geometry = 1,
-		ShaderType_fragment = 2,
-		ShaderType_tesc = 3,
-		ShaderType_hull = ShaderType_tesc,
-		ShaderType_tese = 4,
-		ShaderType_domain = ShaderType_tese,
-		ShaderType_compute = 5,
-		ShaderType_mesh = 6,
-		ShaderType_task = 7,
-		ShaderType_unknown = kMaxU32
+	enum class ShaderType : uint32_t {
+		vertex = 0,
+		geometry = 1,
+		fragment = 2,
+		tesc = 3,
+		hull = tesc,
+		tese = 4,
+		domain = tese,
+		compute = 5,
+		mesh = 6,
+		task = 7,
+		unknown = 999
 	};
 
 	struct ShaderStage {
-		ShaderType_ type;
+		ShaderType type;
 	};
 
 	struct ShaderProgram {
-		string name;
-		string source;
+		std::string name;
+		std::string source;
 		std::vector<ShaderStage> shaders;
 	};
 }

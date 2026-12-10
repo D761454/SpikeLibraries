@@ -36,9 +36,12 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #ifndef __ASSET_IMP_BTEX_IMPORTER_HPP
 #define __ASSET_IMP_BTEX_IMPORTER_HPP
 
-#include "spike/stl_aliases.h"
+#include <string>
 
-#include "spike/assetimp/BaseImporter.h"
+#include <spike/error.hpp>
+
+#include "BaseImporter.h"
+#include "aicollection.h"
 
 namespace imp {
 	class BTexImporter final : public BaseImporter {
@@ -47,9 +50,9 @@ namespace imp {
 		~BTexImporter() override;
 
 	protected:
-		errlib::Error InternReadFile(const string& file, Collection* scene) override;
+		errlib::Error InternReadFile(const std::string& file, Collection* scene) override;
 
-		string sourcePath;
+		std::string sourcePath;
 	};
 }
 

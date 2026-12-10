@@ -33,7 +33,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 ----------------------------------------------------------------------
 */
 
-#include "spike/assetimp/BaseImporter.h"
+#include <spike/assetimp/BaseImporter.h>
 
 #include <algorithm>
 #include <cassert>
@@ -41,15 +41,14 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include <exception>
 #include <filesystem>
 #include <memory>
-#include <new>
+#include <string>
 
-#include "spike/stl_aliases.h"
-#include "spike/error.hpp"
+#include <spike/error.hpp>
 
-#include "spike/assetimp/aicollection.h"
+#include <spike/assetimp/aicollection.h>
 
 namespace {
-	string normalize_extension(string extension) {
+	std::string normalize_extension(std::string extension) {
 		std::transform(extension.begin(), extension.end(), extension.begin(), [](unsigned char ch) {
 			return static_cast<char>(std::tolower(ch));
 		});
@@ -57,18 +56,18 @@ namespace {
 	}
 }
 
-imp::BaseImporter::BaseImporter() noexcept : extensions(), lastError(), ppFlags(0) {}
+imp::BaseImporter::BaseImporter() noexcept : extensions(), lastError(), impFlags(0) {}
 
-bool imp::BaseImporter::CanParse(const string& file) const {
+bool imp::BaseImporter::CanParse(const std::string& file) const {
 	const std::filesystem::path path(file);
 	return path.has_extension() && SupportsExtension(path.extension().string());
 }
 
-bool imp::BaseImporter::SupportsExtension(const string& extn) const {
+bool imp::BaseImporter::SupportsExtension(const std::string& extn) const {
 	return extensions.contains(normalize_extension(extn));
 }
 
-imp::Collection* imp::BaseImporter::ReadFile(const string& file) {
+imp::Collection* imp::BaseImporter::ReadFile(const std::string& file) {
 	lastError = {};
 	if (file.empty()) {
 		lastError = errlib::Error::FromCode(errlib::ErrorCode_invalidArgument, "The import path is empty.");

@@ -38,9 +38,12 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 #if defined(_USING_FBX)
 
-#include "spike/stl_aliases.h"
+#include <string>
 
-#include "spike/assetimp/BaseImporter.h"
+#include <spike/error.hpp>
+
+#include "BaseImporter.h"
+#include "aicollection.h"
 
 namespace imp {
 	class FbxImporter final : public BaseImporter {
@@ -49,9 +52,9 @@ namespace imp {
 		~FbxImporter() override;
 
 	protected:
-		errlib::Error InternReadFile(const string& file, Collection* scene) override;
+		errlib::Error InternReadFile(const std::string& file, Collection* scene) override;
 
-		string sourcePath;
+		std::string sourcePath;
 	};
 }
 
