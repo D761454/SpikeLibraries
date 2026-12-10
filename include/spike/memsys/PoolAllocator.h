@@ -53,17 +53,18 @@ File Summary:
 #include <cassert>
 #include <type_traits>
 #include <limits>
+#include <cstdarg>
 
 #include "spike/def_aliases.h"
 
-#include "spike/memsys/Allocator.h"
+#include "Allocator.h"
 
 namespace memsys {
     /// <summary>
     /// This is an allocator that holds a pool of fixed-size memory blocks for fast allocation / freeing.
     /// This is useful for allocating many small objects of the same size, such as particles or game entities.
     /// </summary>
-    template<class T, usize Capacity>
+    template<class T, size_t Capacity>
     class PoolAllocator : Allocator {
         static_assert(Capacity > 0);
         static_assert(std::is_nothrow_destructible_v<T>, "PoolAllocator requires a non-throwing T destructor");
@@ -77,22 +78,22 @@ namespace memsys {
             ~Chunk() = default;
         };
 
-        u64 _allocationCount = 0;
-        usize _allocatedMemory = 0;
+        size_t _allocationCount = 0;
+        size_t _allocatedMemory = 0;
 
         Chunk* _free = nullptr;
 
         const void* _memoryBase = nullptr;
-        const usize _memorySize = 0;
+        const size_t _memorySize = 0;
 
-        uptr _start;
-        uptr _end;
+        uintptr_t _start;
+        uintptr_t _end;
 
     public:
-        inline static constexpr usize kChunkSize = sizeof(Chunk);
-        static_assert(Capacity <= std::numeric_limits<usize>::max() / kChunkSize, "PoolAllocator pool size overflows usize");
+        inline static constexpr size_t kChunkSize = sizeof(Chunk);
+        static_assert(Capacity <= std::numeric_limits<size_t>::max() / kChunkSize, "PoolAllocator pool size overflows size_t");
 
-        PoolAllocator(const void* memoryBase, const usize memorySize) :
+        PoolAllocator(const void* memoryBase, const size_t memorySize) :
             _memoryBase(memoryBase),
             _memorySize(memorySize) {
 
@@ -103,7 +104,7 @@ namespace memsys {
                 return;
             }
 
-            const uptr baseAddress = reinterpret_cast<uptr>(memoryBase);
+            const uintptr_t baseAddress = reinterpret_cast<uintptr_t>(memoryBase);
             if (baseAddress % alignof(Chunk) != 0) {
                 Report("PoolAllocator: memory base does not satisfy the pool chunk alignment requirement!");
                 _start = 0;
@@ -111,7 +112,7 @@ namespace memsys {
                 return;
             }
 
-            if (memorySize > static_cast<usize>(-1) - baseAddress) {
+            if (memorySize > static_cast<size_t>(-1) - baseAddress) {
                 Report("PoolAllocator: memory range overflows the address space!");
                 _start = 0;
                 _end = 0;
@@ -125,13 +126,13 @@ namespace memsys {
                 return;
             }
 
-            _start = reinterpret_cast<uptr>(memoryBase);
-            _end = reinterpret_cast<uptr>(memoryBase) + memorySize;
+            _start = reinterpret_cast<uintptr_t>(memoryBase);
+            _end = reinterpret_cast<uintptr_t>(memoryBase) + memorySize;
 
             _free = reinterpret_cast<Chunk*>(const_cast<void*>(_memoryBase));
             Chunk* cur = _free;
 
-            for (usize i = 1; i < Capacity; ++i) {
+            for (size_t i = 1; i < Capacity; ++i) {
                 cur->next = reinterpret_cast<Chunk*>(const_cast<void*>(_memoryBase)) + i;
                 cur = cur->next;
             }
@@ -163,12 +164,12 @@ namespace memsys {
         void Reset() noexcept;
 
         inline const void* GetMemoryBase() const { return _memoryBase; }
-        inline const u64 GetAllocationCount() const noexcept { return _allocationCount; }
-        inline const usize GetAllocatedMemory() const noexcept { return _allocatedMemory; }
-        inline const usize GetMemorySize() const noexcept { return _memorySize; }
+        inline const size_t GetAllocationCount() const noexcept { return _allocationCount; }
+        inline const size_t GetAllocatedMemory() const noexcept { return _allocatedMemory; }
+        inline const size_t GetMemorySize() const noexcept { return _memorySize; }
 
-        inline const uptr GetStart() const noexcept { return _start; }
-        inline const uptr GetEnd() const noexcept { return _end; }
+        inline const uintptr_t GetStart() const noexcept { return _start; }
+        inline const uintptr_t GetEnd() const noexcept { return _end; }
         inline bool IsValid() const noexcept { return _start != _end; }
 
         PoolAllocator(const PoolAllocator&) = delete;
@@ -177,7 +178,7 @@ namespace memsys {
 
 #pragma region Implementation
 
-    template<class T, usize Capacity> template<typename... Args>
+    template<class T, size_t Capacity> template<typename... Args>
     T* PoolAllocator<T, Capacity>::Create(Args&&... args) {
         if (!_free) return nullptr;
 
@@ -202,14 +203,14 @@ namespace memsys {
         return nullptr;
     }
 
-    template<class T, usize Capacity>
+    template<class T, size_t Capacity>
     bool PoolAllocator<T, Capacity>::Destroy(T* ptr) {
         if (!ptr) return true; // not technically an error
         if (!IsValid() || !is_pointer_owned(ptr, _start, _end)) return false;
 
         Chunk* chunk = nullptr;
         Chunk* base = reinterpret_cast<Chunk*>(const_cast<void*>(_memoryBase));
-        for (usize i = 0; i < Capacity; ++i) {
+        for (size_t i = 0; i < Capacity; ++i) {
             Chunk* candidate = base + i;
             if (reinterpret_cast<T*>(candidate->storage) == ptr) {
                 chunk = candidate;
@@ -232,12 +233,12 @@ namespace memsys {
         return true;
     }
 
-    template<class T, usize Capacity>
+    template<class T, size_t Capacity>
     void PoolAllocator<T, Capacity>::Reset() noexcept {
         if (!IsValid()) return;
 
         Chunk* base = reinterpret_cast<Chunk*>(const_cast<void*>(_memoryBase));
-        for (usize i = 0; i < Capacity; ++i) {
+        for (size_t i = 0; i < Capacity; ++i) {
             Chunk* candidate = base + i;
             bool isFree = false;
             for (Chunk* freeChunk = _free; freeChunk; freeChunk = freeChunk->next) {
@@ -251,7 +252,7 @@ namespace memsys {
         }
 
         _free = base;
-        for (usize i = 0; i + 1 < Capacity; ++i)
+        for (size_t i = 0; i + 1 < Capacity; ++i)
             (base + i)->next = base + i + 1;
         (base + Capacity - 1)->next = nullptr;
 

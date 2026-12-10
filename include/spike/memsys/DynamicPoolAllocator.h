@@ -58,11 +58,9 @@ File Summary:
 #include <cassert>
 #include <memory>
 
-#include "spike/def_aliases.h"
-
-#include "spike/memsys/Allocator.h"
-#include "spike/memsys/PoolAllocator.h"
-#include "spike/memsys/MemoryUser.h"
+#include "Allocator.h"
+#include "PoolAllocator.h"
+#include "MemoryUser.h"
 
 namespace memsys {
     /// <summary>
@@ -70,13 +68,13 @@ namespace memsys {
     /// </summary>
     /// <typeparam name="T">Object type held within the pools</typeparam>
     /// <typeparam name="Capacity">The size of each dynamically allocated pool</typeparam>
-    template<class T, usize Capacity>
+    template<class T, size_t Capacity>
     class DynamicPoolAllocator : MemoryUser, Allocator {
         static_assert(Capacity > 0);
 
         using PoolAlloc = PoolAllocator<T, Capacity>;
 
-        inline static constexpr usize kPoolSize = Capacity * PoolAlloc::kChunkSize;
+        inline static constexpr size_t kPoolSize = Capacity * PoolAlloc::kChunkSize;
         const char* id = nullptr;
 
     public:
@@ -154,7 +152,7 @@ namespace memsys {
 
 #pragma region Implementation
 
-    template<class T, usize Capacity>
+    template<class T, size_t Capacity>
     DynamicPoolAllocator<T, Capacity>::~DynamicPoolAllocator() {
         for (Pool* pool : pools) {
             if (!pool) continue;
@@ -173,7 +171,7 @@ namespace memsys {
         pools.clear();
     }
 
-    template<class T, usize Capacity> template<class... Args>
+    template<class T, size_t Capacity> template<class... Args>
     T* DynamicPoolAllocator<T, Capacity>::Create(Args&&... args) {
         for (Pool* pool : pools) {
             if (pool && pool->allocatedObjects.size() < Capacity) {
@@ -220,7 +218,7 @@ namespace memsys {
         return obj;
     }
 
-    template<class T, usize Capacity>
+    template<class T, size_t Capacity>
     bool DynamicPoolAllocator<T, Capacity>::Destroy(T* obj) {
         if (!obj) return true; // not technically an error
 
@@ -247,7 +245,7 @@ namespace memsys {
         return false;
     }
 
-    template<class T, usize Capacity>
+    template<class T, size_t Capacity>
     std::vector<T*> DynamicPoolAllocator<T, Capacity>::GetAllocatedObjects() {
         std::vector<T*> v;
 
@@ -260,7 +258,7 @@ namespace memsys {
         return v;
     }
 
-    template<class T, usize Capacity>
+    template<class T, size_t Capacity>
     T* DynamicPoolAllocator<T, Capacity>::GetFirstAllocatedObject() {
         for (Pool* pool : pools) {
             if (!pool) continue;
