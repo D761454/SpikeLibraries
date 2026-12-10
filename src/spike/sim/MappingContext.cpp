@@ -484,7 +484,7 @@ inline float sim::MappingContext::ApplyDeadzone1D(float raw, float deadZone) con
 
 inline sim::Axis2D sim::MappingContext::ApplyDeadzone2D(Axis2D raw, float deadZone) const {
 	deadZone = std::clamp(deadZone, 0.0f, 0.99f);
-	const float len = std::sqrtf((raw.x * raw.x) + (raw.y * raw.y));
+	const float len = std::sqrt((raw.x * raw.x) + (raw.y * raw.y));
 	if (len <= deadZone || len == 0.f) return { 0.f, 0.f };
 	const float clamped = std::min(len, 1.f);
 	const float scaled = (clamped - deadZone) / (1.f - deadZone);
@@ -605,7 +605,7 @@ void sim::MappingContext::UpdateContext(
 
 			Axis2D raw(isConsumed(x) ? 0.f : getAxis(x.device, x.code), isConsumed(y) ? 0.f : getAxis(y.device, y.code));
 			Axis2D filtered = ApplyDeadzone2D(raw, act.deadZone);
-			float mag = std::sqrtf((filtered.x * filtered.x) + (filtered.y * filtered.y));
+			float mag = std::sqrt((filtered.x * filtered.x) + (filtered.y * filtered.y));
 
 			if (mag > bestMag) {
 				bestMag = mag;
@@ -619,7 +619,7 @@ void sim::MappingContext::UpdateContext(
 		for (const auto& binding : act.leftKeys) if (availableDown(binding)) dig.x -= 1.f;
 		for (const auto& binding : act.rightKeys) if (availableDown(binding)) dig.x += 1.f;
 
-		float digLen = std::sqrtf((dig.x * dig.x) + (dig.y * dig.y));
+		float digLen = std::sqrt((dig.x * dig.x) + (dig.y * dig.y));
 		if (digLen > 1.f) {
 			dig.x /= digLen;
 			dig.y /= digLen;
