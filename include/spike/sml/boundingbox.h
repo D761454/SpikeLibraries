@@ -47,11 +47,10 @@ File Summary:
 ----------------------------------------------------------------------
 */
 
-#include "spike/def_aliases.h"
-#include "spike/stl_aliases.h"
+#include <string>
 
-#include "spike/sml/vector3.h"
-#include "spike/sml/ray.h"
+#include "vector3.h"
+#include "ray.h"
 
 namespace sml {
 	/// <summary>
@@ -118,7 +117,7 @@ namespace sml {
 		/// Expands this bounding box by the specified amount in all directions.
 		/// </summary>
 		/// <param name="amount">the expansion amount</param>
-		void Expand(f32 amount) noexcept;
+		void Expand(float amount) noexcept;
 
 		/// <summary>
 		/// Tests if a ray intersects this bounding box.
@@ -142,10 +141,10 @@ namespace sml {
 		void SetMinMax(const sml::vector3& min, const sml::vector3& max) noexcept;
 
 		/// <summary>
-		/// Returns a formatted string for this bounding box.
+		/// Returns a formatted std::string for this bounding box.
 		/// </summary>
-		/// <returns>string representation of this bounding box</returns>
-		string ToString() const noexcept;
+		/// <returns>std::string representation of this bounding box</returns>
+		std::string ToString() const noexcept;
 	};
 }
 

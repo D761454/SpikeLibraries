@@ -51,12 +51,14 @@ File Summary:
 #include <initializer_list>
 #include <cmath>
 #include <type_traits>
-
-#include "spike/def_aliases.h"
+#include <cstdint>
 
 #define SQUARE(x) ((x) * (x))
 
 namespace sml {
+	inline constexpr double kPi = 3.141592653589793238462643383279;
+	inline constexpr double kEpsilon = 1e-6;
+
 	template<typename T>
 	concept ArithmeticType = std::is_arithmetic_v<T> && !std::is_same_v<T, bool>;
 
@@ -67,20 +69,20 @@ namespace sml {
 	/// Degrees-to-radians conversion constant.
 	/// Multiply a degree value by this constant to convert to radians.
 	/// </summary>
-	inline constexpr f64 Deg2Rad = (kPi * 2) / 360;
+	inline constexpr double Deg2Rad = (kPi * 2) / 360;
 
 	/// <summary>
 	/// Radians-to-degrees conversion constant.
 	/// Multiply a radian value by this constant to convert to degrees.
 	/// </summary>
-	inline constexpr f64 Rad2Deg = 360 / (kPi * 2);
+	inline constexpr double Rad2Deg = 360 / (kPi * 2);
 
 	/// <summary>
 	/// Uint8 to float conversion constant.
 	/// Used to convert uint8_t values (0-255) to float (0.0-1.0),
 	/// primarily for colour conversion in graphics applications.
 	/// </summary>
-	inline constexpr f32 k255to1 = 1.0f / 255.0f;
+	inline constexpr float k255to1 = 1.f / 255.f;
 
 	template<ArithmeticType T>
 	inline constexpr T sqr(T value) noexcept {
@@ -135,8 +137,8 @@ namespace sml {
 	/// <param name="value">the input floating point value</param>
 	/// <returns>ceiling of value as int32</returns>
 	template<DecimalType T>
-	inline i32 ceil_to_int32(T value) noexcept {
-		return static_cast<i32>(std::ceil(value));
+	inline int32_t ceil_to_int32(T value) noexcept {
+		return static_cast<int32_t>(std::ceil(value));
 	}
 
 	/// <summary>
@@ -145,8 +147,8 @@ namespace sml {
 	/// <param name="value">the input floating point value</param>
 	/// <returns>ceiling of value as int64</returns>
 	template<DecimalType T>
-	inline i64 ceil_to_int64(T value) noexcept {
-		return static_cast<i64>(std::ceil(value));
+	inline int64_t ceil_to_int64(T value) noexcept {
+		return static_cast<int64_t>(std::ceil(value));
 	}
 
 	/// <summary>
@@ -155,8 +157,8 @@ namespace sml {
 	/// <param name="value">the input floating point value</param>
 	/// <returns>ceiling of value as native integer</returns>
 	template<DecimalType T>
-	inline i64 ceil_to_int(T value) noexcept {
-		return static_cast<i64>(std::ceil(value));
+	inline int64_t ceil_to_int(T value) noexcept {
+		return static_cast<int64_t>(std::ceil(value));
 	}
 
 	/// <summary>
@@ -175,8 +177,8 @@ namespace sml {
 	/// <param name="value">the input floating point value</param>
 	/// <returns>floor of value as int32</returns>
 	template<DecimalType T>
-	inline i32 floor_to_int32(T value) noexcept {
-		return static_cast<i32>(std::floor(value));
+	inline int32_t floor_to_int32(T value) noexcept {
+		return static_cast<int32_t>(std::floor(value));
 	}
 
 	/// <summary>
@@ -185,8 +187,8 @@ namespace sml {
 	/// <param name="value">the input floating point value</param>
 	/// <returns>floor of value as int64</returns>
 	template<DecimalType T>
-	inline i64 floor_to_int64(T value) noexcept {
-		return static_cast<i64>(std::floor(value));
+	inline int64_t floor_to_int64(T value) noexcept {
+		return static_cast<int64_t>(std::floor(value));
 	}
 
 	/// <summary>
@@ -195,8 +197,8 @@ namespace sml {
 	/// <param name="value">the input floating point value</param>
 	/// <returns>floor of value as native integer</returns>
 	template<DecimalType T>
-	inline i64 floor_to_int(T value) noexcept {
-		return static_cast<i64>(std::floor(value));
+	inline int64_t floor_to_int(T value) noexcept {
+		return static_cast<int64_t>(std::floor(value));
 	}
 
 	/// <summary>
@@ -400,8 +402,8 @@ namespace sml {
 	/// <param name="value">the input floating point value</param>
 	/// <returns>value rounded to nearest integer as int32</returns>
 	template<DecimalType T>
-	inline i32 round_to_int32(T value) noexcept {
-		return static_cast<i32>(std::round(value));
+	inline int32_t round_to_int32(T value) noexcept {
+		return static_cast<int32_t>(std::round(value));
 	}
 
 	/// <summary>
@@ -410,8 +412,8 @@ namespace sml {
 	/// <param name="value">the input floating point value</param>
 	/// <returns>value rounded to nearest integer as int64</returns>
 	template<DecimalType T>
-	inline i64 round_to_int64(T value) noexcept {
-		return static_cast<i64>(std::round(value));
+	inline int64_t round_to_int64(T value) noexcept {
+		return static_cast<int64_t>(std::round(value));
 	}
 
 	/// <summary>
@@ -420,8 +422,8 @@ namespace sml {
 	/// <param name="value">the input floating point value</param>
 	/// <returns>value rounded to nearest integer as native integer</returns>
 	template<DecimalType T>
-	inline i64 round_to_int(T value) noexcept {
-		return static_cast<i64>(std::round(value));
+	inline int64_t round_to_int(T value) noexcept {
+		return static_cast<int64_t>(std::round(value));
 	}
 }
 

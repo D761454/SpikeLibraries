@@ -33,15 +33,13 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 ----------------------------------------------------------------------
 */
 
-#include "spike/sml/matrix2.h"
+#include <spike/sml/matrix2.h>
 
 #include <cassert>
-#include <string.h>
+#include <cstdint>
 
-#include "spike/def_aliases.h"
-
-#include "spike/sml/vector2.h"
-#include "spike/sml/sml_core.h"
+#include <spike/sml/vector2.h>
+#include <spike/sml/sml_core.h>
 
 namespace sml {
 	matrix2 matrix2::identity = matrix2({
@@ -51,57 +49,57 @@ namespace sml {
 
 	matrix2 matrix2::zero = matrix2();
 
-	sml::vector2 matrix2::GetColumn(const i32 index) const {
+	sml::vector2 matrix2::GetColumn(const int32_t index) const {
 		assert(index < 2 && "Index Out of Range! Column in range 0-1.");
-		const i32 base = index * 2;
+		const int32_t base = index * 2;
 
 		return { _data[base], _data[base + 1] };
 	}
 
-	sml::vector2 matrix2::GetRow(const i32 index) const {
+	sml::vector2 matrix2::GetRow(const int32_t index) const {
 		assert(index < 2 && "Index Out of Range! Column in range 0-1.");
 
 		return { _data[index], _data[index + 2] };
 	}
 
-	void matrix2::SetColumn(const i32 index, const sml::vector2& column) {
+	void matrix2::SetColumn(const int32_t index, const sml::vector2& column) {
 		assert(index < 2 && "Index Out of Range! Column in range 0-1.");
-		const i32 base = index * 2;
+		const int32_t base = index * 2;
 		_data[base] = column.x;
 		_data[base + 1] = column.y;
 	}
 
-	void matrix2::SetRow(const i32 index, const sml::vector2& row) {
+	void matrix2::SetRow(const int32_t index, const sml::vector2& row) {
 		assert(index < 2 && "Index Out of Range! Column in range 0-1.");
 
 		_data[index] = row.x;
 		_data[index + 2] = row.y;
 	}
 
-	f32 matrix2::Determinant() const noexcept {
-		f64 m00 = _data[0], m10 = _data[1];
-		f64 m01 = _data[2], m11 = _data[3];
+	float matrix2::Determinant() const noexcept {
+		double m00 = _data[0], m10 = _data[1];
+		double m01 = _data[2], m11 = _data[3];
 
-		f64 det = m00 * m11 - m01 * m10;
-		return (f32)det;
+		double det = m00 * m11 - m01 * m10;
+		return (float)det;
 	}
 
 	matrix2 matrix2::Inverse() const noexcept {
-		f64 m00 = _data[0], m10 = _data[1];
-		f64 m01 = _data[2], m11 = _data[3];
+		double m00 = _data[0], m10 = _data[1];
+		double m01 = _data[2], m11 = _data[3];
 
-		f64 det = m00 * m11 - m01 * m10;
+		double det = m00 * m11 - m01 * m10;
 
 		if (sml::abs(det) < 1e-8) {
 			return matrix2::zero;
 		}
 
-		f64 invDet = 1.0 / det;
+		double invDet = 1.0 / det;
 		matrix2 out;
-		out[0] = (f32)(m11 * invDet);
-		out[1] = (f32)(-m10 * invDet);
-		out[2] = (f32)(-m01 * invDet);
-		out[3] = (f32)(m00 * invDet);
+		out[0] = (float)(m11 * invDet);
+		out[1] = (float)(-m10 * invDet);
+		out[2] = (float)(-m01 * invDet);
+		out[3] = (float)(m00 * invDet);
 		return out;
 	}
 
@@ -111,8 +109,8 @@ namespace sml {
 
 	matrix2 matrix2::Transpose() const noexcept {
 		matrix2 out;
-		for (i32 r = 0; r < 2; ++r) {
-			for (i32 c = 0; c < 2; ++c) {
+		for (int32_t r = 0; r < 2; ++r) {
+			for (int32_t c = 0; c < 2; ++c) {
 				out[c * 2 + r] = _data[r * 2 + c];
 			}
 		}
@@ -135,16 +133,16 @@ namespace sml {
 		return matrix2({ _data[0] - other[0], _data[1] - other[1], _data[2] - other[2], _data[3] - other[3] });
 	}
 
-	matrix2 matrix2::operator*(const f32& scalar) const {
+	matrix2 matrix2::operator*(const float& scalar) const {
 		return matrix2({ _data[0] * scalar, _data[1] * scalar, _data[2] * scalar, _data[3] * scalar});
 	}
 
 	matrix2 matrix2::operator*(const matrix2& other) const {
 		matrix2 out;
-		for (i32 c = 0; c < 2; ++c) {
-			for (i32 r = 0; r < 2; ++r) {
-				f32 sum = 0.f;
-				for (i32 k = 0; k < 3; ++k) {
+		for (int32_t c = 0; c < 2; ++c) {
+			for (int32_t r = 0; r < 2; ++r) {
+				float sum = 0.f;
+				for (int32_t k = 0; k < 3; ++k) {
 					sum += _data[k * 2 + r] * other[c * 2 + k];
 				}
 				out[c * 2 + r] = sum;

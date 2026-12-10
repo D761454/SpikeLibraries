@@ -33,22 +33,16 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 ----------------------------------------------------------------------
 */
 
-#include "spike/sml/colour.h"
+#include <spike/sml/colour.h>
 
+#include <cstdint>
 #include <string>
 
-#include "spike/def_aliases.h"
-#include "spike/stl_aliases.h"
-
-#include "spike/sml/vector3.h"
-#include "spike/sml/vector4.h"
-#include "spike/sml/sml_core.h"
+#include <spike/sml/vector3.h>
+#include <spike/sml/vector4.h>
+#include <spike/sml/sml_core.h>
 
 namespace sml {
-	// ============================================================================
-	// colour24 Static Constants
-	// ============================================================================
-
 	colour24 colour24::white = colour24(255, 255, 255);
 	colour24 colour24::black = colour24(0, 0, 0);
 	colour24 colour24::red = colour24(255, 0, 0);
@@ -69,10 +63,6 @@ namespace sml {
 
 	colour24 colour24::clear = colour24(0, 0, 0);
 	colour24 colour24::aliceBlue = colour24(240, 247, 255);
-
-	// ============================================================================
-	// colour32 Static Constants
-	// ============================================================================
 
 	colour32 colour32::white = colour32(255, 255, 255, 255);
 	colour32 colour32::black = colour32(0, 0, 0, 255);
@@ -96,95 +86,87 @@ namespace sml {
 	colour32 colour32::aliceBlue = colour32(240, 247, 255, 255);
 }
 
-// ============================================================================
-// Constructors
-// ============================================================================
-
-sml::colour24::colour24(u8 ir, u8 ig, u8 ib) noexcept {
+sml::colour24::colour24(uint8_t ir, uint8_t ig, uint8_t ib) noexcept {
 	r = sml::clamp(ir, 0, 255);
 	g = sml::clamp(ig, 0, 255);
 	b = sml::clamp(ib, 0, 255);
 }
 
-sml::colour24::colour24(u8 rgb) {
+sml::colour24::colour24(uint8_t rgb) {
 	r = g = b = sml::clamp(rgb, 0, 255);
 }
 
-sml::colour32::colour32(u8 ir, u8 ig, u8 ib, u8 ia) noexcept {
+sml::colour32::colour32(uint8_t ir, uint8_t ig, uint8_t ib, uint8_t ia) noexcept {
 	r = sml::clamp(ir, 0, 255);
 	g = sml::clamp(ig, 0, 255);
 	b = sml::clamp(ib, 0, 255);
 	a = sml::clamp(ia, 0, 255);
 }
 
-sml::colour32::colour32(u8 rgb, u8 ia) noexcept {
-	u8 rgbc = sml::clamp(rgb, 0, 255);
+sml::colour32::colour32(uint8_t rgb, uint8_t ia) noexcept {
+	uint8_t rgbc = sml::clamp(rgb, 0, 255);
 	r = g = b = rgbc;
 	a = sml::clamp(ia, 0, 255);
 }
 
-sml::colour32::colour32(const colour24& col, u8 ia) noexcept {
+sml::colour32::colour32(const colour24& col, uint8_t ia) noexcept {
 	r = sml::clamp(col.r, 0, 255);
 	g = sml::clamp(col.g, 0, 255);
 	b = sml::clamp(col.b, 0, 255);
 	a = sml::clamp(ia, 0, 255);
 }
 
-sml::colour96::colour96(f32 ir, f32 ig, f32 ib) noexcept {
+sml::colour96::colour96(float ir, float ig, float ib) noexcept {
 	r = sml::clamp01(ir);
 	g = sml::clamp01(ig);
 	b = sml::clamp01(ib);
 }
 
-sml::colour96::colour96(f32 rgb) {
+sml::colour96::colour96(float rgb) {
 	r = g = b = sml::clamp01(rgb);
 }
 
-sml::colour128::colour128(f32 ir, f32 ig, f32 ib, f32 ia) noexcept {
+sml::colour128::colour128(float ir, float ig, float ib, float ia) noexcept {
 	r = sml::clamp01(ir);
 	g = sml::clamp01(ig);
 	b = sml::clamp01(ib);
 	a = sml::clamp01(ia);
 }
 
-sml::colour128::colour128(f32 rgb, f32 ia) noexcept {
+sml::colour128::colour128(float rgb, float ia) noexcept {
 	r = g = b = sml::clamp01(rgb);
 	a = sml::clamp01(ia);
 }
 
-sml::colour128::colour128(const colour96& col, f32 ia) noexcept {
+sml::colour128::colour128(const colour96& col, float ia) noexcept {
 	r = sml::clamp01(col.r);
 	g = sml::clamp01(col.g);
 	b = sml::clamp01(col.b);
 	a = sml::clamp01(ia);
 }
 
-// ============================================================================
-// Static Method Implementations
-// ============================================================================
-
-sml::colour24 sml::colour24::Lerp(const colour24& a, const colour24& b, f32 t) noexcept {
+sml::colour24 sml::colour24::Lerp(const colour24& a, const colour24& b, float t) noexcept {
 	colour24 temp;
 
-	temp.r = static_cast<u8>(static_cast<f32>(a.r) * (1.f - t) + (static_cast<f32>(b.r) * t));
-	temp.g = static_cast<u8>(static_cast<f32>(a.g) * (1.f - t) + (static_cast<f32>(b.g) * t));
-	temp.b = static_cast<u8>(static_cast<f32>(a.b) * (1.f - t) + (static_cast<f32>(b.b) * t));
+	temp.r = static_cast<uint8_t>(static_cast<float>(a.r) * (1.f - t) + (static_cast<float>(b.r) * t));
+	temp.g = static_cast<uint8_t>(static_cast<float>(a.g) * (1.f - t) + (static_cast<float>(b.g) * t));
+	temp.b = static_cast<uint8_t>(static_cast<float>(a.b) * (1.f - t) + (static_cast<float>(b.b) * t));
 
 	return temp;
 }
 
-sml::colour32 sml::colour32::Lerp(const colour32& a, const colour32& b, f32 t) noexcept {
+sml::colour32 sml::colour32::Lerp(const colour32& a, const colour32& b, float t) noexcept {
 	colour32 temp;
 
-	temp.r = static_cast<u8>(static_cast<f32>(a.r) * (1.f - t) + (static_cast<f32>(b.r) * t));
-	temp.g = static_cast<u8>(static_cast<f32>(a.g) * (1.f - t) + (static_cast<f32>(b.g) * t));
-	temp.b = static_cast<u8>(static_cast<f32>(a.b) * (1.f - t) + (static_cast<f32>(b.b) * t));
-	temp.a = static_cast<u8>(static_cast<f32>(a.a) * (1.f - t) + (static_cast<f32>(b.a) * t));
+	temp.r = static_cast<uint8_t>(static_cast<float>(a.r) * (1.f - t) + (static_cast<float>(b.r) * t));
+	temp.g = static_cast<uint8_t>(static_cast<float>(a.g) * (1.f - t) + (static_cast<float>(b.g) * t));
+	temp.b = static_cast<uint8_t>(static_cast<float>(a.b) * (1.f - t) + (static_cast<float>(b.b) * t));
+	temp.a = static_cast<uint8_t>(static_cast<float>(a.a) * (1.f - t) + (static_cast<float>(b.a) * t));
 
 	return temp;
 }
 
-sml::colour96 sml::colour96::Lerp(const colour96& a, const colour96& b, f32 t) noexcept {
+sml::colour96 sml::colour96::Lerp(const colour96& a, const colour96& b, float t) noexcept {
 	colour96 temp;
 
 	temp.r = a.r * (1.f - t) + (b.r * t);
@@ -194,7 +176,7 @@ sml::colour96 sml::colour96::Lerp(const colour96& a, const colour96& b, f32 t) n
 	return temp;
 }
 
-sml::colour128 sml::colour128::Lerp(const colour128& a, const colour128& b, f32 t) noexcept {
+sml::colour128 sml::colour128::Lerp(const colour128& a, const colour128& b, float t) noexcept {
 	colour128 temp;
 
 	temp.r = a.r * (1.f - t) + (b.r * t);
@@ -204,10 +186,6 @@ sml::colour128 sml::colour128::Lerp(const colour128& a, const colour128& b, f32 
 
 	return temp;
 }
-
-// ============================================================================
-// Member Method Implementations
-// ============================================================================
 
 sml::vector3 sml::colour24::To01RangeV() const noexcept {
 	return { r * k255to1, g * k255to1, b * k255to1 };
@@ -233,18 +211,18 @@ sml::colour128 sml::colour32::To01Range() const noexcept {
 	return { r * k255to1, g * k255to1, b * k255to1, a * k255to1 };
 }
 
-string sml::colour24::ToString() const noexcept {
+std::string sml::colour24::ToString() const noexcept {
 	return "{" + std::to_string(r) + ", " + std::to_string(g) + ", " + std::to_string(b) + "}";
 }
 
-string sml::colour32::ToString() const noexcept {
+std::string sml::colour32::ToString() const noexcept {
 	return "{" + std::to_string(r) + ", " + std::to_string(g) + ", " + std::to_string(b) + ", " + std::to_string(a) + "}";
 }
 
-string sml::colour96::ToString() const noexcept {
+std::string sml::colour96::ToString() const noexcept {
 	return "{" + std::to_string(r) + ", " + std::to_string(g) + ", " + std::to_string(b) + "}";
 }
 
-string sml::colour128::ToString() const noexcept {
+std::string sml::colour128::ToString() const noexcept {
 	return "{" + std::to_string(r) + ", " + std::to_string(g) + ", " + std::to_string(b) + ", " + std::to_string(a) + "}";
 }

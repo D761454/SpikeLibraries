@@ -33,14 +33,13 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 ----------------------------------------------------------------------
 */
 
-#include "spike/sml/matrix3.h"
+#include <spike/sml/matrix3.h>
 
 #include <cassert>
+#include <cstdint>
 
-#include "spike/def_aliases.h"
-
-#include "spike/sml/vector3.h"
-#include "spike/sml/sml_core.h"
+#include <spike/sml/vector3.h>
+#include <spike/sml/sml_core.h>
 
 namespace sml {
 	matrix3 matrix3::identity = matrix3({
@@ -51,28 +50,28 @@ namespace sml {
 
 	matrix3 matrix3::zero = matrix3();
 
-	sml::vector3 matrix3::GetColumn(const i32 index) const {
+	sml::vector3 matrix3::GetColumn(const int32_t index) const {
 		assert(index < 3 && "Index Out of Range! Column in range 0-2.");
-		const i32 base = index * 3;
+		const int32_t base = index * 3;
 
 		return { _data[base], _data[base + 1], _data[base + 2] };
 	}
 
-	sml::vector3 matrix3::GetRow(const i32 index) const {
+	sml::vector3 matrix3::GetRow(const int32_t index) const {
 		assert(index < 3 && "Index Out of Range! Column in range 0-2.");
 
 		return { _data[index], _data[index + 3], _data[index + 6] };
 	}
 
-	void matrix3::SetColumn(const i32 index, const sml::vector3& column) {
+	void matrix3::SetColumn(const int32_t index, const sml::vector3& column) {
 		assert(index < 3 && "Index Out of Range! Column in range 0-2.");
-		const i32 base = index * 3;
+		const int32_t base = index * 3;
 		_data[base] = column.x;
 		_data[base + 1] = column.y;
 		_data[base + 2] = column.z;
 	}
 
-	void matrix3::SetRow(const i32 index, const sml::vector3& row) {
+	void matrix3::SetRow(const int32_t index, const sml::vector3& row) {
 		assert(index < 3 && "Index Out of Range! Column in range 0-2.");
 
 		_data[index] = row.x;
@@ -80,24 +79,24 @@ namespace sml {
 		_data[index + 6] = row.z;
 	}
 
-	f32 matrix3::Determinant() const noexcept {
-		f64 m00 = _data[0], m10 = _data[1], m20 = _data[2];
-		f64 m01 = _data[3], m11 = _data[4], m21 = _data[5];
-		f64 m02 = _data[6], m12 = _data[7], m22 = _data[8];
+	float matrix3::Determinant() const noexcept {
+		double m00 = _data[0], m10 = _data[1], m20 = _data[2];
+		double m01 = _data[3], m11 = _data[4], m21 = _data[5];
+		double m02 = _data[6], m12 = _data[7], m22 = _data[8];
 
-		f64 det = m00 * (m11 * m22 - m12 * m21) -
+		double det = m00 * (m11 * m22 - m12 * m21) -
 			m01 * (m10 * m22 - m12 * m20) +
 			m02 * (m10 * m21 - m11 * m20);
 
-		return (f32)det;
+		return (float)det;
 	}
 
 	matrix3 matrix3::Inverse() const noexcept {
-		f64 m00 = _data[0], m10 = _data[1], m20 = _data[2];
-		f64 m01 = _data[3], m11 = _data[4], m21 = _data[5];
-		f64 m02 = _data[6], m12 = _data[7], m22 = _data[8];
+		double m00 = _data[0], m10 = _data[1], m20 = _data[2];
+		double m01 = _data[3], m11 = _data[4], m21 = _data[5];
+		double m02 = _data[6], m12 = _data[7], m22 = _data[8];
 
-		f64 adj[9];
+		double adj[9];
 		adj[0] = m11 * m22 - m12 * m21;
 		adj[3] = -(m10 * m22 - m12 * m20);
 		adj[6] = m10 * m21 - m11 * m20;
@@ -110,16 +109,16 @@ namespace sml {
 		adj[5] = -(m00 * m12 - m02 * m10);
 		adj[8] = m00 * m11 - m01 * m10;
 
-		f64 det = m00 * adj[0] + m01 * adj[3] + m02 * adj[6];
+		double det = m00 * adj[0] + m01 * adj[3] + m02 * adj[6];
 
 		if (sml::abs(det) < 1e-8) {
 			return matrix3::zero;
 		}
 
-		f64 invDet = 1.0 / det;
+		double invDet = 1.0 / det;
 		matrix3 out;
-		for (i32 i = 0; i < 9; ++i) {
-			out[i] = (f32)(adj[i] * invDet);
+		for (int32_t i = 0; i < 9; ++i) {
+			out[i] = (float)(adj[i] * invDet);
 		}
 		return out;
 	}
@@ -130,8 +129,8 @@ namespace sml {
 
 	matrix3 matrix3::Transpose() const noexcept {
 		matrix3 out;
-		for (i32 r = 0; r < 3; ++r) {
-			for (i32 c = 0; c < 3; ++c) {
+		for (int32_t r = 0; r < 3; ++r) {
+			for (int32_t c = 0; c < 3; ++c) {
 				out[c * 3 + r] = _data[r * 3 + c];
 			}
 		}
@@ -162,7 +161,7 @@ namespace sml {
 		});
 	}
 
-	matrix3 matrix3::operator*(const f32& scalar) const {
+	matrix3 matrix3::operator*(const float& scalar) const {
 		return matrix3({
 			_data[0] * scalar, _data[1] * scalar, _data[2] * scalar,
 			_data[3] * scalar, _data[4] * scalar, _data[5] * scalar,
@@ -172,10 +171,10 @@ namespace sml {
 
 	matrix3 matrix3::operator*(const matrix3& other) const {
 		matrix3 out;
-		for (i32 c = 0; c < 3; ++c) {
-			for (i32 r = 0; r < 3; ++r) {
-				f32 sum = 0.f;
-				for (i32 k = 0; k < 3; ++k) {
+		for (int32_t c = 0; c < 3; ++c) {
+			for (int32_t r = 0; r < 3; ++r) {
+				float sum = 0.f;
+				for (int32_t k = 0; k < 3; ++k) {
 					sum += _data[k * 3 + r] * other[c * 3 + k];
 				}
 				out[c * 3 + r] = sum;

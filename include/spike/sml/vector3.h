@@ -49,9 +49,8 @@ File Summary:
 */
 
 #include <cassert>
-
-#include "spike/def_aliases.h"
-#include "spike/stl_aliases.h"
+#include <cstdint>
+#include <string>
 
 namespace sml {
 	/// <summary>
@@ -67,18 +66,18 @@ namespace sml {
 	/// It also contains functions for doing common vector operations.
 	/// </summary>
 	struct vector3 {
-		f32 x, y, z;
+		float x, y, z;
 
 		vector3() noexcept : x(0.f), y(0.f), z(0.f) {}
-		vector3(f32 ix, f32 iy, f32 iz) noexcept : x(ix), y(iy), z(iz) {}
-		explicit vector3(f32 xyz) : x(xyz), y(xyz), z(xyz) {}
+		vector3(float ix, float iy, float iz) noexcept : x(ix), y(iy), z(iz) {}
+		explicit vector3(float xyz) : x(xyz), y(xyz), z(xyz) {}
 
 		vector3(const vector3& other) = default;
 		vector3(vector3&& other) = default;
 		vector3& operator=(const vector3& other) = default;
 		vector3& operator=(vector3&& other) = default;
 
-		inline f32 operator[](i32 i) const {
+		inline float operator[](int32_t i) const {
 			assert(i < 3 && "Index Out of Range! vector3 data in range 0-2.");
 
 			switch (i) {
@@ -89,7 +88,7 @@ namespace sml {
 			}
 		}
 
-		inline f32& operator[](i32 i) {
+		inline float& operator[](int32_t i) {
 			assert(i < 3 && "Index Out of Range! vector3 data in range 0-2.");
 
 			switch (i) {
@@ -137,8 +136,8 @@ namespace sml {
 		/// Returns the length of this vector.
 		/// </summary>
 		/// <returns>vector length</returns>
-		f32 Magnitude() const noexcept;
-		f32 MagnitudeSquared() const noexcept;
+		float Magnitude() const noexcept;
+		float MagnitudeSquared() const noexcept;
 
 		/// <summary>
 		/// Returns a normalized vector based on the current vector.
@@ -158,7 +157,7 @@ namespace sml {
 		/// <param name="ix">new X value</param>
 		/// <param name="iy">new Y value</param>
 		/// <param name="iz">new Z value</param>
-		inline void Set(f32 ix, f32 iy, f32 iz) noexcept { x = ix; y = iy; z = iz; }
+		inline void Set(float ix, float iy, float iz) noexcept { x = ix; y = iy; z = iz; }
 
 		/// <summary>
 		/// Returns a vector that is made from the smallest components of two vectors.
@@ -181,7 +180,7 @@ namespace sml {
 		/// <param name="lhs">first vector</param>
 		/// <param name="rhs">second vector</param>
 		/// <returns>angle between the 2 vectors in degrees</returns>
-		static f32 Angle(const vector3& lhs, const vector3& rhs) noexcept;
+		static float Angle(const vector3& lhs, const vector3& rhs) noexcept;
 		/// <summary>
 		/// Calculates the cross product of two three-dimensional vectors.
 		/// </summary>
@@ -195,15 +194,15 @@ namespace sml {
 		/// <param name="lhs">first vector</param>
 		/// <param name="rhs">second vector</param>
 		/// <returns>dot product scalar value</returns>
-		static f32 Dot(const vector3& lhs, const vector3& rhs) noexcept;
+		static float Dot(const vector3& lhs, const vector3& rhs) noexcept;
 		/// <summary>
 		/// Returns the distance between lhs and rhs.
 		/// </summary>
 		/// <param name="lhs">first point</param>
 		/// <param name="rhs">second point</param>
 		/// <returns>distance between the two points</returns>
-		static f32 Distance(const vector3& lhs, const vector3& rhs) noexcept;
-		static f32 DistanceSquared(const vector3& lhs, const vector3& rhs) noexcept;
+		static float Distance(const vector3& lhs, const vector3& rhs) noexcept;
+		static float DistanceSquared(const vector3& lhs, const vector3& rhs) noexcept;
 
 		/// <summary>
 		/// Modifies this vector to ensure a magnitude of 1 while preserving direction.
@@ -218,7 +217,7 @@ namespace sml {
 		/// <param name="rhs">end vector</param>
 		/// <param name="t">interpolation factor (typically in range [0, 1])</param>
 		/// <returns>vector representing a point at t, between lhs and rhs</returns>
-		static vector3 Lerp(const vector3& lhs, const vector3& rhs, f32 t) noexcept;
+		static vector3 Lerp(const vector3& lhs, const vector3& rhs, float t) noexcept;
 		/// <summary>
 		/// Multiplies two vectors component-wise.
 		/// </summary>
@@ -228,19 +227,19 @@ namespace sml {
 		static vector3 Scale(const vector3& lhs, const vector3& rhs) noexcept;
 
 		vector3 operator+(const vector3& other) const;
-		vector3 operator*(const f32 scalar) const;
+		vector3 operator*(const float scalar) const;
 		vector3 operator*(const vector3& other) const;
 		vector3 operator-(const vector3& other) const;
 		vector3 operator-() const;
-		vector3 operator/(const f32 scalar) const;
+		vector3 operator/(const float scalar) const;
 		vector3 operator/(const vector3& other) const;
 
 		vector3& operator+=(const vector3& other);
 		vector3& operator*=(const vector3& other);
-		vector3& operator*=(const f32 scalar);
+		vector3& operator*=(const float scalar);
 		vector3& operator-=(const vector3& other);
 		vector3& operator/=(const vector3& other);
-		vector3& operator/=(const f32 scalar);
+		vector3& operator/=(const float scalar);
 
 		bool operator>(const vector3& other) const;
 		bool operator<(const vector3& other) const;
@@ -269,10 +268,10 @@ namespace sml {
 		inline bool IsUniform() const noexcept { return x == y && y == z; }
 
 		/// <summary>
-		/// Returns a formatted string for this vector.
+		/// Returns a formatted std::string for this vector.
 		/// </summary>
-		/// <returns>string representation of this vector</returns>
-		string ToString() const noexcept;
+		/// <returns>std::string representation of this vector</returns>
+		std::string ToString() const noexcept;
 	};
 }
 

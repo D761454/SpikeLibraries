@@ -33,15 +33,12 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 ----------------------------------------------------------------------
 */
 
-#include "spike/sml/vector4.h"
+#include <spike/sml/vector4.h>
 
 #include <string>
 
-#include "spike/def_aliases.h"
-#include "spike/stl_aliases.h"
-
-#include "spike/sml/vector3.h"
-#include "spike/sml/sml_core.h"
+#include <spike/sml/vector3.h>
+#include <spike/sml/sml_core.h>
 
 namespace sml {
 	const vector4 vector4::up = vector4(0.0f, 1.0f, 0.0f, 0.f);
@@ -53,18 +50,18 @@ namespace sml {
 	const vector4 vector4::one = vector4(1.0f, 1.0f, 1.0f, 0.f);
 	const vector4 vector4::zero = vector4(0.0f, 0.0f, 0.0f, 0.f);
 
-	f32 vector4::Magnitude() const noexcept {
+	float vector4::Magnitude() const noexcept {
 		return sml::sqrt((x * x) + (y * y) + (z * z) + (w * w));
 	}
 
-	f32 vector4::MagnitudeSquared() const noexcept {
+	float vector4::MagnitudeSquared() const noexcept {
 		return (x * x) + (y * y) + (z * z) + (w * w);
 	}
 
 	vector4 vector4::Normalized() const noexcept {
-		f32 mag = this->Magnitude();
+		float mag = this->Magnitude();
 		if (mag == 0.f) return vector4();
-		f32 invMag = 1.f / mag;
+		float invMag = 1.f / mag;
 		return *this * invMag;
 	}
 
@@ -86,15 +83,15 @@ namespace sml {
 		};
 	}
 
-	f32 vector4::Dot(const vector4& lhs, const vector4& rhs) noexcept {
+	float vector4::Dot(const vector4& lhs, const vector4& rhs) noexcept {
 		return (lhs.x * rhs.x) + (lhs.y * rhs.y) + (lhs.z * rhs.z) + (lhs.w * rhs.w);
 	}
 
-	f32 vector4::Angle(const vector4& lhs, const vector4& rhs) noexcept {
+	float vector4::Angle(const vector4& lhs, const vector4& rhs) noexcept {
 		vector4 l = lhs.Normalized();
 		vector4 r = rhs.Normalized();
 
-		f32 d = vector4::Dot(l, r);
+		float d = vector4::Dot(l, r);
 
 		return sml::acos(d);
 	}
@@ -108,31 +105,31 @@ namespace sml {
 		};
 	}
 
-	f32 vector4::Distance(const vector4& lhs, const vector4& rhs) noexcept {
-		const f32 a = lhs.x - rhs.x;
-		const f32 b = lhs.y - rhs.y;
-		const f32 c = lhs.z - rhs.z;
-		const f32 d = lhs.w - rhs.w;
+	float vector4::Distance(const vector4& lhs, const vector4& rhs) noexcept {
+		const float a = lhs.x - rhs.x;
+		const float b = lhs.y - rhs.y;
+		const float c = lhs.z - rhs.z;
+		const float d = lhs.w - rhs.w;
 		return sml::sqrt((a * a) + (b * b) + (c * c) + (d * d));
 	}
 
-	f32 vector4::DistanceSquared(const vector4& lhs, const vector4& rhs) noexcept {
-		const f32 a = lhs.x - rhs.x;
-		const f32 b = lhs.y - rhs.y;
-		const f32 c = lhs.z - rhs.z;
-		const f32 d = lhs.w - rhs.w;
+	float vector4::DistanceSquared(const vector4& lhs, const vector4& rhs) noexcept {
+		const float a = lhs.x - rhs.x;
+		const float b = lhs.y - rhs.y;
+		const float c = lhs.z - rhs.z;
+		const float d = lhs.w - rhs.w;
 		return (a * a) + (b * b) + (c * c) + (d * d);
 	}
 
 	vector4 vector4::Normalize(const vector4& v) noexcept {
-		f32 mag = v.Magnitude();
+		float mag = v.Magnitude();
 		if (mag == 0.f) return vector4();
-		f32 invMag = 1.f / mag;
+		float invMag = 1.f / mag;
 
 		return v * invMag;
 	}
 
-	vector4 vector4::Lerp(const vector4& lhs, const vector4& rhs, f32 t) noexcept {
+	vector4 vector4::Lerp(const vector4& lhs, const vector4& rhs, float t) noexcept {
 		return (lhs * t) + (rhs * (1.f - t));
 	}
 
@@ -144,7 +141,7 @@ namespace sml {
 		return { x + other.x, y + other.y, z + other.z, w + other.w };
 	}
 
-	vector4 vector4::operator*(const f32 scalar) const {
+	vector4 vector4::operator*(const float scalar) const {
 		return { x * scalar, y * scalar, z * scalar, w * scalar };
 	}
 
@@ -160,9 +157,9 @@ namespace sml {
 		return { -x, -y, -z, -w };
 	}
 
-	vector4 vector4::operator/(const f32 scalar) const {
+	vector4 vector4::operator/(const float scalar) const {
 		if (scalar == 0) return vector4();
-		const f32 d = 1.f / scalar;
+		const float d = 1.f / scalar;
 		return { x * d, y * d, z * d, w * d };
 	}
 
@@ -186,7 +183,7 @@ namespace sml {
 		return *this;
 	}
 
-	vector4& vector4::operator*=(const f32 scalar) {
+	vector4& vector4::operator*=(const float scalar) {
 		x *= scalar;
 		y *= scalar;
 		z *= scalar;
@@ -210,12 +207,12 @@ namespace sml {
 		return *this;
 	}
 
-	vector4& vector4::operator/=(const f32 scalar) {
+	vector4& vector4::operator/=(const float scalar) {
 		if (scalar == 0) {
 			x = y = z = w = 0;
 		}
 		else {
-			const f32 d = 1.f / scalar;
+			const float d = 1.f / scalar;
 			x *= d;
 			y *= d;
 			z *= d;
@@ -252,7 +249,7 @@ namespace sml {
 		return { x, y, z };
 	}
 
-	string vector4::ToString() const noexcept {
+	std::string vector4::ToString() const noexcept {
 		return "{" + std::to_string(x) + ", " + std::to_string(y) + ", " + std::to_string(z) + ", " + std::to_string(w) + "}";
 	}
 }
