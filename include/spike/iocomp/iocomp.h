@@ -57,6 +57,17 @@ File Summary:
 #include <stdexcept>
 
 namespace iocomp {
+	namespace {
+		template <typename T>
+		class NoInitAllocator : public std::allocator<T> {
+			template <typename U>
+			struct rebind { using other = NoInitAllocator<U>; };
+
+			template <typename U, typename... Args>
+			void construct(U* p, Args&&...) noexcept {}
+		};
+	}
+
 	enum class CompressionMethod : uint32_t {
 		none = 0,	// raw text - YAML or uncompressed binary
 		zlib = 1,	// portable
@@ -201,7 +212,7 @@ namespace iocomp {
 				return 0;
 			}
 
-			std::vector<T> decoded;
+			std::vector<T, _Alloc> decoded;
 			decoded.resize(elementCount);
 			const size_t decodedSize = Decompress(src, srcSize, decoded.data(), expectedSize, expectedCrc32, compressionMethod);
 			if (decodedSize != expectedSize) {
@@ -375,7 +386,7 @@ namespace iocomp {
 		if (!internal::read_header(ifs, header, afterHeader, fileSize) || header.uncompressedSize != sizeof(T)) return nullptr;
 		if (seekBackToheader) position.set_restore_position(afterHeader);
 
-		std::vector<uint8_t> compressed;
+		std::vector<uint8_t, NoInitAllocator<uint8_t>> compressed;
 		if (!internal::read_payload(ifs, header, fileSize, static_cast<uint64_t>(static_cast<std::streamoff>(afterHeader)), compressed)) return nullptr;
 		std::unique_ptr<T> object(new T());
 		if (IOComp::Decompress(compressed.data(), header.compressedSize, object.get(), header.uncompressedSize, header.crc32, header.compressionMethod) != header.uncompressedSize) return nullptr;
@@ -402,7 +413,7 @@ namespace iocomp {
 		if (!internal::read_header(ifs, header, afterHeader, fileSize) || header.uncompressedSize > capacity) return false;
 		if (seekBackToheader) position.set_restore_position(afterHeader);
 
-		std::vector<uint8_t> compressed;
+		std::vector<uint8_t, NoInitAllocator<uint8_t>> compressed;
 		if (!internal::read_payload(ifs, header, fileSize, static_cast<uint64_t>(static_cast<std::streamoff>(afterHeader)), compressed)) return false;
 		if (IOComp::Decompress(compressed.data(), static_cast<size_t>(header.compressedSize), dst, static_cast<size_t>(header.uncompressedSize), header.crc32, header.compressionMethod) != header.uncompressedSize) return false;
 		if (seekBackToheader && !position.restore_position()) return false;
@@ -430,9 +441,9 @@ namespace iocomp {
 		if (!internal::read_header(ifs, header, afterHeader, fileSize)) return false;
 		if (seekBackToheader) position.set_restore_position(afterHeader);
 
-		std::vector<uint8_t> compressed;
+		std::vector<uint8_t, NoInitAllocator<uint8_t>> compressed;
 		if (!internal::read_payload(ifs, header, fileSize, static_cast<uint64_t>(static_cast<std::streamoff>(afterHeader)), compressed)) return false;
-		std::vector<T> decoded;
+		std::vector<T, _Alloc> decoded;
 		if (IOComp::Decompress(compressed.data(), static_cast<size_t>(header.compressedSize), decoded, static_cast<size_t>(header.uncompressedSize), header.crc32, header.compressionMethod) != header.uncompressedSize) return false;
 		if (seekBackToheader && !position.restore_position()) return false;
 		position.commit();
@@ -454,7 +465,7 @@ namespace iocomp {
 		uint64_t fileSize;
 		if (!internal::file_size(ifs, position.position(), fileSize)) return false;
 
-		std::vector<uint8_t> compressed;
+		std::vector<uint8_t, NoInitAllocator<uint8_t>> compressed;
 		if (!internal::read_payload(ifs, dataHeader, fileSize, 0, compressed)) return false;
 		if (IOComp::Decompress(compressed.data(), static_cast<size_t>(dataHeader.compressedSize), dst, static_cast<size_t>(dataHeader.uncompressedSize), dataHeader.crc32, dataHeader.compressionMethod) != dataHeader.uncompressedSize) return false;
 		position.commit();
@@ -477,9 +488,9 @@ namespace iocomp {
 		uint64_t fileSize;
 		if (!internal::file_size(ifs, position.position(), fileSize)) return false;
 
-		std::vector<uint8_t> compressed;
+		std::vector<uint8_t, NoInitAllocator<uint8_t>> compressed;
 		if (!internal::read_payload(ifs, dataHeader, fileSize, 0, compressed)) return false;
-		std::vector<T> decoded;
+		std::vector<T, _Alloc> decoded;
 		if (IOComp::Decompress(compressed.data(), static_cast<size_t>(dataHeader.compressedSize), decoded, static_cast<size_t>(dataHeader.uncompressedSize), dataHeader.crc32, dataHeader.compressionMethod) != dataHeader.uncompressedSize) return false;
 		position.commit();
 		dst.swap(decoded);

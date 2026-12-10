@@ -16,7 +16,7 @@ File Summary:
 
 namespace {
 	template <typename T>
-	class NoInitAllocator : std::allocator<T> {
+	class NoInitAllocator : public std::allocator<T> {
 		template <typename U>
 		struct rebind { using other = NoInitAllocator<U>; };
 
