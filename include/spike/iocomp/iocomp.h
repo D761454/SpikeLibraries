@@ -40,7 +40,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 ----------------------------------------------------------------------
 
 File Summary:
-	Holds the methoda and auxilary data required to allow users to 
+	Holds the methods and auxilary data required to allow users to 
 	compress and decompress data to/from buffers and files.
 
 ----------------------------------------------------------------------

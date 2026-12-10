@@ -21,7 +21,7 @@ namespace {
 		struct rebind { using other = NoInitAllocator<U>; };
 
 		template <typename U, typename... Args>
-		void construct(U* p, Args&&...) {
+		void construct(U* p, Args&&...) noexcept {
 			// Leave uninitialized for default construction
 		}
 	};
