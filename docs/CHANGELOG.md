@@ -1,20 +1,22 @@
-## SpikeLibraries v1.2.2
+## SpikeLibraries v1.2.3
 
 Reading this change-log is the recommended way to keep up to date with each libraries capabilities alongside the addition of any new libraries.
 
 Please refer to the [Wiki](https://github.com/D761454/SpikeLibraries/wiki) for details on using each library within your projects.
 
-## Changes in v1.2.2 (since [v1.2.1](https://github.com/D761454/SpikeLibraries/releases/v1.2.1))
+## Changes in v1.2.3 (since [v1.2.2](https://github.com/D761454/SpikeLibraries/releases/v1.2.2))
 
-This is the final stable library isolation related rleease. Within this update, the asset importer library has been both isolated
-and improved with better error handling and support for more of the import flags. Equally, index buffer optimisation has been
-implemented, reducing the memory footprint per mesh on gltf and fbx imports (obj had this first).
+This release contains a new import management library, making use of glfw with custom input mapping contexts to 
+enable users to handle inputs.
 
-Ontop of this, many file related methods have had improvements to their handling, that being they no longer return false on eof, and throw on 
-errors in read/write appropriately.
+Both M&K and Controller support is included, with the ability to handle single, doublt-tap, hold, chord, axis and scalar inputs.
 
-Finally, the libraries have been improved through the use of spans, reducing duplicated methods and providing more flexibility on integration
-with users code.
+The Mapping Contexts may be saved to file and loaded in from file, with the input manager providing functionality 
+to dynamically enable / disable contexts during runtime.
+
+Apart from this, all libraries have had their single spike header dependencies reduced, meaning all libraries only rely on the 
+error.hpp header and/or the external headers for uuid or stb image. This should make integration into user projects cleaner without
+the fallthrough aliases defined in both def_aliases.h and stb_aliases.h.
 
 ## Binaries Info
 
@@ -24,4 +26,4 @@ If you need the fbx importer, you can download the [fbx sdks](https://aps.autode
 FBXSDK_ROOT environment variable pointing to the sdks directory. Doing so will allow cmake to locate the sdks and generate the 
 asset importer project with the working fbx importer.
 
-**Full Changelog**: https://github.com/D761454/SpikeLibraries/commits/v1.2.2
+**Full Changelog**: https://github.com/D761454/SpikeLibraries/commits/v1.2.3
