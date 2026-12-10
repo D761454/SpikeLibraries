@@ -55,8 +55,7 @@ File Summary:
 #include <ios>
 #include <cstdint>
 #include <stdexcept>
-
-#include <spike/nivector.h>
+#include <vector>
 
 namespace iocomp {
 	enum class CompressionMethod : uint32_t {
@@ -142,7 +141,7 @@ namespace iocomp {
 		/// <param name="dst">byte array to hold the compressed data</param>
 		/// <param name="compressionMethod">compression method to use on the data</param>
 		/// <returns>size of the compressed data</returns>
-		static uint64_t Compress(const void* src, const uint64_t& srcSize, niVector<uint8_t>& dst, const CompressionMethod& compressionMethod);
+		static uint64_t Compress(const void* src, const uint64_t& srcSize, std::vector<uint8_t>& dst, const CompressionMethod& compressionMethod);
 
 		/// <summary>
 		/// Decompresses a compressed chunk of data to a buffer
@@ -168,7 +167,7 @@ namespace iocomp {
 		/// <param name="compressionMethod">compression method used to decompress the data, should be the same used to compress the data</param>
 		/// <returns>size of the decompressed data</returns>
 		template<typename T>
-		static uint64_t Decompress(const void* src, const uint64_t& srcSize, niVector<T>& dst, const uint64_t& expectedSize, const uint32_t& expectedCrc32, const CompressionMethod& compressionMethod) {
+		static uint64_t Decompress(const void* src, const uint64_t& srcSize, std::vector<T>& dst, const uint64_t& expectedSize, const uint32_t& expectedCrc32, const CompressionMethod& compressionMethod) {
 			static_assert(std::is_trivially_copyable_v<T>, "Decompressing into a vector requires trivially copyable elements");
 			if (expectedSize == 0 || expectedSize % sizeof(T) != 0 || expectedSize > std::numeric_limits<size_t>::max()) {
 				dst.clear();
@@ -181,7 +180,7 @@ namespace iocomp {
 				return 0;
 			}
 
-			niVector<T> decoded;
+			std::vector<T> decoded;
 			decoded.resize(elementCount);
 			const uint64_t decodedSize = Decompress(src, srcSize, decoded.data(), expectedSize, expectedCrc32, compressionMethod);
 			if (decodedSize != expectedSize) {
@@ -264,7 +263,7 @@ namespace iocomp {
 				&& header.compressedSize <= static_cast<uint64_t>(std::numeric_limits<std::streamsize>::max());
 		}
 
-		inline bool read_payload(std::ifstream& stream, const CompressedDataHeader& header, uint64_t fileSize, uint64_t minimumOffset, niVector<uint8_t>& compressed) {
+		inline bool read_payload(std::ifstream& stream, const CompressedDataHeader& header, uint64_t fileSize, uint64_t minimumOffset, std::vector<uint8_t>& compressed) {
 			if (!validate_payload(header, fileSize, minimumOffset) || header.compressedSize > compressed.max_size()) return false;
 
 			stream.clear();
@@ -299,7 +298,7 @@ namespace iocomp {
 		if (!ofs.good() || !source || srcSize == 0 || !internal::is_supported_method(compressionMethod)) return false;
 		if (compressionMethod == CompressionMethod::zstd && !IOComp::ZSTD()) compressionMethod = CompressionMethod::zlib;
 
-		niVector<uint8_t> compressed;
+		std::vector<uint8_t> compressed;
 		const uint64_t compressedSize = IOComp::Compress(source, static_cast<uint64_t>(srcSize), compressed, compressionMethod);
 		if (compressedSize == 0 || compressedSize > static_cast<uint64_t>(std::numeric_limits<std::streamsize>::max())) return false;
 		const std::streampos position = ofs.tellp();
@@ -354,7 +353,7 @@ namespace iocomp {
 		if (!internal::read_header(ifs, header, afterHeader, fileSize) || header.uncompressedSize != sizeof(T)) return nullptr;
 		if (seekBackToheader) position.set_restore_position(afterHeader);
 
-		niVector<uint8_t> compressed;
+		std::vector<uint8_t> compressed;
 		if (!internal::read_payload(ifs, header, fileSize, static_cast<uint64_t>(static_cast<std::streamoff>(afterHeader)), compressed)) return nullptr;
 		std::unique_ptr<T> object(new T());
 		if (IOComp::Decompress(compressed.data(), header.compressedSize, object.get(), header.uncompressedSize, header.crc32, header.compressionMethod) != header.uncompressedSize) return nullptr;
@@ -381,7 +380,7 @@ namespace iocomp {
 		if (!internal::read_header(ifs, header, afterHeader, fileSize) || header.uncompressedSize > capacity) return false;
 		if (seekBackToheader) position.set_restore_position(afterHeader);
 
-		niVector<uint8_t> compressed;
+		std::vector<uint8_t> compressed;
 		if (!internal::read_payload(ifs, header, fileSize, static_cast<uint64_t>(static_cast<std::streamoff>(afterHeader)), compressed)) return false;
 		if (IOComp::Decompress(compressed.data(), header.compressedSize, dst, header.uncompressedSize, header.crc32, header.compressionMethod) != header.uncompressedSize) return false;
 		if (seekBackToheader && !position.restore_position()) return false;
@@ -398,7 +397,7 @@ namespace iocomp {
 	/// <param name="seekBackToheader">whether to seek back to the file position just after the header or to remain after the compressed blob</param>
 	/// <returns>if the read and decompression were successful</returns>
 	template<typename T>
-	[[nodiscard]] static bool decompress_from_file(std::ifstream& ifs, niVector<T>& dst, bool seekBackToheader = false) {
+	[[nodiscard]] static bool decompress_from_file(std::ifstream& ifs, std::vector<T>& dst, bool seekBackToheader = false) {
 		static_assert(std::is_trivially_copyable_v<T>, "Decompressing into a vector requires trivially copyable elements");
 		internal::InputPositionGuard position(ifs);
 		if (!position.valid()) return false;
@@ -409,9 +408,9 @@ namespace iocomp {
 		if (!internal::read_header(ifs, header, afterHeader, fileSize)) return false;
 		if (seekBackToheader) position.set_restore_position(afterHeader);
 
-		niVector<uint8_t> compressed;
+		std::vector<uint8_t> compressed;
 		if (!internal::read_payload(ifs, header, fileSize, static_cast<uint64_t>(static_cast<std::streamoff>(afterHeader)), compressed)) return false;
-		niVector<T> decoded;
+		std::vector<T> decoded;
 		if (IOComp::Decompress(compressed.data(), header.compressedSize, decoded, header.uncompressedSize, header.crc32, header.compressionMethod) != header.uncompressedSize) return false;
 		if (seekBackToheader && !position.restore_position()) return false;
 		position.commit();
@@ -433,7 +432,7 @@ namespace iocomp {
 		uint64_t fileSize;
 		if (!internal::file_size(ifs, position.position(), fileSize)) return false;
 
-		niVector<uint8_t> compressed;
+		std::vector<uint8_t> compressed;
 		if (!internal::read_payload(ifs, dataHeader, fileSize, 0, compressed)) return false;
 		if (IOComp::Decompress(compressed.data(), dataHeader.compressedSize, dst, dataHeader.uncompressedSize, dataHeader.crc32, dataHeader.compressionMethod) != dataHeader.uncompressedSize) return false;
 		position.commit();
@@ -449,16 +448,16 @@ namespace iocomp {
 	/// <param name="dst">object vector used to store the decompressed output</param>
 	/// <returns>if the read and decompression were successful</returns>
 	template<typename T>
-	[[nodiscard]] static bool decompress_from_file(std::ifstream& ifs, const CompressedDataHeader& dataHeader, niVector<T>& dst) {
+	[[nodiscard]] static bool decompress_from_file(std::ifstream& ifs, const CompressedDataHeader& dataHeader, std::vector<T>& dst) {
 		static_assert(std::is_trivially_copyable_v<T>, "Decompressing into a vector requires trivially copyable elements");
 		internal::InputPositionGuard position(ifs);
 		if (!position.valid()) return false;
 		uint64_t fileSize;
 		if (!internal::file_size(ifs, position.position(), fileSize)) return false;
 
-		niVector<uint8_t> compressed;
+		std::vector<uint8_t> compressed;
 		if (!internal::read_payload(ifs, dataHeader, fileSize, 0, compressed)) return false;
-		niVector<T> decoded;
+		std::vector<T> decoded;
 		if (IOComp::Decompress(compressed.data(), dataHeader.compressedSize, decoded, dataHeader.uncompressedSize, dataHeader.crc32, dataHeader.compressionMethod) != dataHeader.uncompressedSize) return false;
 		position.commit();
 		dst.swap(decoded);

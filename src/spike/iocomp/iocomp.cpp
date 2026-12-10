@@ -48,8 +48,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include <zstd.h>
 #include <zstd_errors.h>
 
-#include <spike/nivector.h>
-
 const uint32_t iocomp::crc32(const uint8_t* data, size_t len) {
 	if (!data && len != 0) return 0;
 
@@ -103,7 +101,7 @@ bool iocomp::IOComp::ZSTD() {
 	return _zstdCtx.ok();
 }
 
-uint64_t iocomp::IOComp::Compress(const void* src, const uint64_t& srcSize, niVector<uint8_t>& dst, const CompressionMethod& compressionMethod) {
+uint64_t iocomp::IOComp::Compress(const void* src, const uint64_t& srcSize, std::vector<uint8_t>& dst, const CompressionMethod& compressionMethod) {
 	if (!src || srcSize == 0 || srcSize > std::numeric_limits<size_t>::max()) {
 		dst.clear();
 		return 0;
