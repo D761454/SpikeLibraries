@@ -33,7 +33,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 ----------------------------------------------------------------------
 */
 
-#include "spike/iocomp/iocomp.h"
+#include <spike/iocomp/iocomp.h>
 
 #include <algorithm>
 #include <cstring>
@@ -48,7 +48,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include <zstd.h>
 #include <zstd_errors.h>
 
-#include "spike/nivector.h"
+#include <spike/nivector.h>
 
 const uint32_t iocomp::crc32(const uint8_t* data, size_t len) {
 	if (!data && len != 0) return 0;

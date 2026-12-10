@@ -40,7 +40,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include <fstream>
 #include <stdexcept>
 #include <utility>
-#include <cstdint>
 #include <string>
 
 #include <yaml-cpp/node/node.h>

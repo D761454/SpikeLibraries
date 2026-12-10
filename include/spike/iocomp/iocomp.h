@@ -54,9 +54,9 @@ File Summary:
 #include <vector>
 #include <ios>
 #include <cstdint>
+#include <stdexcept>
 
-#include "spike/podio.hpp"
-#include "spike/nivector.h"
+#include <spike/nivector.h>
 
 namespace iocomp {
 	enum class CompressionMethod : uint32_t {
@@ -245,7 +245,12 @@ namespace iocomp {
 		}
 
 		inline bool read_header(std::ifstream& stream, CompressedDataHeader& header, std::streampos& afterHeader, uint64_t& fileSize) {
-			if (!stream.good() || !podio::read_pod(stream, header)) return false;
+			static_assert(std::is_trivially_copyable_v<CompressedDataHeader> && std::is_standard_layout_v<CompressedDataHeader>, "read_header requires trivially copyable, standard-layout type for CompressedDataHeader! CompressedDataHeader may have been modified!");
+
+			if (!stream.good()) return false;
+			stream.read(reinterpret_cast<char*>(&header), sizeof(header));
+			if (!static_cast<bool>(stream)) return false;
+
 			afterHeader = stream.tellg();
 			if (afterHeader == std::streampos(-1)) return false;
 			return file_size(stream, afterHeader, fileSize);
@@ -289,6 +294,8 @@ namespace iocomp {
 	/// <param name="compressionMethod">compression method to use on the data</param>
 	/// <returns>if the write was successful</returns>
 	[[nodiscard]] static bool compress_to_file(std::ofstream& ofs, const void* source, const size_t& srcSize, CompressionMethod& compressionMethod) {
+		static_assert(std::is_trivially_copyable_v<CompressedDataHeader> && std::is_standard_layout_v<CompressedDataHeader>, "compress_to_file requires trivially copyable, standard-layout type for CompressedDataHeader! CompressedDataHeader may have been modified!");
+
 		if (!ofs.good() || !source || srcSize == 0 || !internal::is_supported_method(compressionMethod)) return false;
 		if (compressionMethod == CompressionMethod::zstd && !IOComp::ZSTD()) compressionMethod = CompressionMethod::zlib;
 
@@ -303,7 +310,12 @@ namespace iocomp {
 			|| compressedSize > maxOffset - static_cast<uint64_t>(offset) - sizeof(CompressedDataHeader)) return false;
 
 		CompressedDataHeader header(compressionMethod, crc32(reinterpret_cast<const uint8_t*>(source), srcSize), srcSize, compressedSize, static_cast<uint64_t>(offset) + sizeof(CompressedDataHeader));
-		if (!podio::write_pod(ofs, header)) return false;
+		if (!ofs) throw std::runtime_error("Output stream is not open");
+		ofs.write(reinterpret_cast<const char*>(&header), sizeof(header));
+		if (!ofs) throw std::runtime_error("Failed to write to file");
+		if (!static_cast<bool>(ofs)) return false;
+
+
 		ofs.write(reinterpret_cast<const char*>(compressed.data()), static_cast<std::streamsize>(compressedSize));
 		return ofs.good();
 	}
@@ -318,7 +330,7 @@ namespace iocomp {
 	/// <returns>if the write was successful</returns>
 	template<typename T>
 	[[nodiscard]] static bool compress_to_file(std::ofstream& ofs, const T* source, CompressionMethod& compressionMethod) {
-		static_assert(podio::is_pod_writable_v<T>, "CompressToFile requires a trivially copyable, standard-layout type");
+		static_assert(std::is_trivially_copyable_v<T> && std::is_standard_layout_v<T>, "CompressToFile requires a trivially copyable, standard-layout type");
 		if (!source) return false;
 		return compress_to_file(ofs, static_cast<const void*>(source), sizeof(T), compressionMethod);
 	}
@@ -332,7 +344,7 @@ namespace iocomp {
 	/// <returns>object of type T if successful, else nullptr</returns>
 	template<typename T>
 	[[nodiscard]] static T* decompress_from_file(std::ifstream& ifs, bool seekBackToheader = false) {
-		static_assert(podio::is_pod_writable_v<T> && std::is_default_constructible_v<T>, "DecompressFromFile requires a default-constructible, trivially copyable, standard-layout type");
+		static_assert(std::is_trivially_copyable_v<T> && std::is_standard_layout_v<T> && std::is_default_constructible_v<T>, "DecompressFromFile requires a default-constructible, trivially copyable, standard-layout type");
 		internal::InputPositionGuard position(ifs);
 		if (!position.valid()) return nullptr;
 
