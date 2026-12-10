@@ -121,9 +121,9 @@ namespace sim {
 		bool thisFrame;
 		std::chrono::steady_clock::time_point start;
 
-		HoldInputAction() : name(), keys(), minHold(0.5), oncePerHold(true), isHolding(false), thisHold(false), thisFrame(false), start({}) {}
+		HoldInputAction() : name(), keys(), minHold(0.5), oncePerHold(true), isHolding(false), thisHold(false), thisFrame(false), start() {}
 		HoldInputAction(std::string name, std::vector<KeyInput> keys, double minHold = 0.5, bool oncePerHold = true) : 
-			name(std::move(name)), keys(std::move(keys)), minHold(minHold), oncePerHold(oncePerHold), isHolding(false), thisHold(false), thisFrame(false), start({}) {}
+			name(std::move(name)), keys(std::move(keys)), minHold(minHold), oncePerHold(oncePerHold), isHolding(false), thisHold(false), thisFrame(false), start() {}
 		~HoldInputAction() = default;
 	};
 
@@ -136,9 +136,9 @@ namespace sim {
 		bool waiting;
 		bool thisFrame;
 
-		DoubleTapInputAction() : name(), keys(), maxSpacing(0.25), firstInput({}), downPrevFrame(false), waiting(false), thisFrame(false) {}
+		DoubleTapInputAction() : name(), keys(), maxSpacing(0.25), firstInput(), downPrevFrame(false), waiting(false), thisFrame(false) {}
 		DoubleTapInputAction(std::string name, std::vector<KeyInput> keys, double maxSpacing = 0.25) : 
-			name(std::move(name)), keys(std::move(keys)), maxSpacing(maxSpacing), firstInput({}), downPrevFrame(false), waiting(false), thisFrame(false) {}
+			name(std::move(name)), keys(std::move(keys)), maxSpacing(maxSpacing), firstInput(), downPrevFrame(false), waiting(false), thisFrame(false) {}
 		~DoubleTapInputAction() = default;
 	};
 
@@ -164,7 +164,7 @@ namespace sim {
 		std::string action;
 		std::chrono::steady_clock::time_point timeStamp;
 
-		BufferedInputAction() : context(), action(), timeStamp({}) {}
+		BufferedInputAction() : context(), action(), timeStamp() {}
 		BufferedInputAction(std::string context, std::string action, std::chrono::steady_clock::time_point timeStamp) : context(std::move(context)), action(std::move(action)), timeStamp(timeStamp) {}
 		~BufferedInputAction() = default;
 	};

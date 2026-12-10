@@ -440,14 +440,14 @@ static bool load_glb(std::ifstream& inFile, GLTFData& gltf, const std::string& p
 		remaining -= 8;
 		if (chunkLength > remaining) return false;
 		if (chunkType == 0x4E4F534A) {
-			if (hasJsonChunk || chunkLength > jsonText.max_size()) return false;
+			if (hasJsonChunk) return false;
 			jsonText.resize(chunkLength);
 			if (chunkLength != 0) inFile.read(jsonText.data(), chunkLength);
 			if (!inFile) return false;
 			hasJsonChunk = true;
 		}
 		else if (chunkType == 0x004E4942) {
-			if (hasBinaryChunk || chunkLength > binaryChunk.max_size()) return false;
+			if (hasBinaryChunk) return false;
 			binaryChunk.resize(chunkLength);
 			if (chunkLength != 0) inFile.read(reinterpret_cast<char*>(binaryChunk.data()), chunkLength);
 			if (!inFile) return false;
