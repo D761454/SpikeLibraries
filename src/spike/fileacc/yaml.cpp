@@ -33,7 +33,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 ----------------------------------------------------------------------
 */
 
-#include "spike/fileacc/yaml.h"
+#include <spike/fileacc/yaml.h>
 
 #include <exception>
 #include <filesystem>
@@ -43,22 +43,22 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include <string>
 #include <ios>
 
-#include "external/stduuid/uuid.h"
+#include <external/stduuid/uuid.h>
 #include <yaml-cpp/emitter.h>
 #include <yaml-cpp/node/node.h>
 #include <yaml-cpp/node/parse.h>
 #include <yaml-cpp/node/type.h>
 
-#include "spike/warning.h"
+#include <spike/warning.h>
 
 DISABLE_WARNING_PUSH
 DISABLE_WARNING_YAML_H
 #include <yaml-cpp/yaml.h>
 DISABLE_WARNING_POP
 
-#include "spike/def_aliases.h"
-#include "spike/stl_aliases.h"
-#include "spike/error.hpp"
+#include <spike/def_aliases.h>
+#include <spike/stl_aliases.h>
+#include <spike/error.hpp>
 
 namespace YAML {
 	template<>

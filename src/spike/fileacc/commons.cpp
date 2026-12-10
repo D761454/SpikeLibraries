@@ -33,15 +33,15 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 ----------------------------------------------------------------------
 */
 
-#include "spike/fileacc/commons.hpp"
+#include <spike/fileacc/commons.hpp>
 
 #include <fstream>
 #include <string>
 #include <set>
 
-#include "spike/def_aliases.h"
-#include "spike/podio.hpp"
-#include "spike/stl_aliases.h"
+#include <spike/def_aliases.h>
+#include <spike/podio.hpp>
+#include <spike/stl_aliases.h>
 
 i32 fileacc::check_file(const string& path, const u32 expectedMagic, const u32 expectedVer, std::ifstream& ifs) noexcept {
 	if (path.empty()) return -3;
