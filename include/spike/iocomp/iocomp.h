@@ -115,6 +115,8 @@ namespace iocomp {
 		struct ContextZSTD;
 		static ContextZSTD _zstdCtx;
 
+		static size_t Bound(const size_t& size, const CompressionMethod& compressionMethod);
+
 	public:
 		/// <summary>
 		/// Used to check if zstd is available for use
@@ -141,7 +143,28 @@ namespace iocomp {
 		/// <param name="dst">byte array to hold the compressed data</param>
 		/// <param name="compressionMethod">compression method to use on the data</param>
 		/// <returns>size of the compressed data</returns>
-		static uint64_t Compress(const void* src, const uint64_t& srcSize, std::vector<uint8_t>& dst, const CompressionMethod& compressionMethod);
+		template<class _Alloc = std::allocator<uint8_t>>
+		static uint64_t Compress(const void* src, const uint64_t& srcSize, std::vector<uint8_t, _Alloc>& dst, const CompressionMethod& compressionMethod) {
+			if (!src || srcSize == 0 || srcSize > std::numeric_limits<size_t>::max()) {
+				dst.clear();
+				return 0;
+			}
+
+			const size_t sourceSize = static_cast<size_t>(srcSize);
+			size_t bound = Bound(sourceSize, compressionMethod);
+			if (bound > dst.max_size()) return 0;
+			dst.resize(bound);
+
+			uint64_t compressedSize = Compress(src, srcSize, dst.data(), bound, compressionMethod);
+
+			if (compressedSize == 0) {
+				dst.clear();
+				return 0;
+			}
+
+			dst.resize(compressedSize);
+			return static_cast<uint64_t>(compressedSize);
+		}
 
 		/// <summary>
 		/// Decompresses a compressed chunk of data to a buffer
@@ -166,8 +189,8 @@ namespace iocomp {
 		/// <param name="expectedCrc32">expected crc32 for the decompressed data, used for corruption detection</param>
 		/// <param name="compressionMethod">compression method used to decompress the data, should be the same used to compress the data</param>
 		/// <returns>size of the decompressed data</returns>
-		template<typename T>
-		static uint64_t Decompress(const void* src, const uint64_t& srcSize, std::vector<T>& dst, const uint64_t& expectedSize, const uint32_t& expectedCrc32, const CompressionMethod& compressionMethod) {
+		template<typename T, class _Alloc = std::allocator<T>>
+		static uint64_t Decompress(const void* src, const uint64_t& srcSize, std::vector<T, _Alloc>& dst, const uint64_t& expectedSize, const uint32_t& expectedCrc32, const CompressionMethod& compressionMethod) {
 			static_assert(std::is_trivially_copyable_v<T>, "Decompressing into a vector requires trivially copyable elements");
 			if (expectedSize == 0 || expectedSize % sizeof(T) != 0 || expectedSize > std::numeric_limits<size_t>::max()) {
 				dst.clear();
@@ -263,7 +286,8 @@ namespace iocomp {
 				&& header.compressedSize <= static_cast<uint64_t>(std::numeric_limits<std::streamsize>::max());
 		}
 
-		inline bool read_payload(std::ifstream& stream, const CompressedDataHeader& header, uint64_t fileSize, uint64_t minimumOffset, std::vector<uint8_t>& compressed) {
+		template<class _Alloc = std::allocator<uint8_t>>
+		inline bool read_payload(std::ifstream& stream, const CompressedDataHeader& header, uint64_t fileSize, uint64_t minimumOffset, std::vector<uint8_t, _Alloc>& compressed) {
 			if (!validate_payload(header, fileSize, minimumOffset) || header.compressedSize > compressed.max_size()) return false;
 
 			stream.clear();
@@ -396,8 +420,8 @@ namespace iocomp {
 	/// <param name="dst">object vector used to store the decompressed output</param>
 	/// <param name="seekBackToheader">whether to seek back to the file position just after the header or to remain after the compressed blob</param>
 	/// <returns>if the read and decompression were successful</returns>
-	template<typename T>
-	[[nodiscard]] static bool decompress_from_file(std::ifstream& ifs, std::vector<T>& dst, bool seekBackToheader = false) {
+	template<typename T, class _Alloc = std::allocator<T>>
+	[[nodiscard]] static bool decompress_from_file(std::ifstream& ifs, std::vector<T, _Alloc>& dst, bool seekBackToheader = false) {
 		static_assert(std::is_trivially_copyable_v<T>, "Decompressing into a vector requires trivially copyable elements");
 		internal::InputPositionGuard position(ifs);
 		if (!position.valid()) return false;
@@ -447,8 +471,8 @@ namespace iocomp {
 	/// <param name="dataHeader">header containing all required information to decompress the associated blob</param>
 	/// <param name="dst">object vector used to store the decompressed output</param>
 	/// <returns>if the read and decompression were successful</returns>
-	template<typename T>
-	[[nodiscard]] static bool decompress_from_file(std::ifstream& ifs, const CompressedDataHeader& dataHeader, std::vector<T>& dst) {
+	template<typename T, class _Alloc = std::allocator<T>>
+	[[nodiscard]] static bool decompress_from_file(std::ifstream& ifs, const CompressedDataHeader& dataHeader, std::vector<T, _Alloc>& dst) {
 		static_assert(std::is_trivially_copyable_v<T>, "Decompressing into a vector requires trivially copyable elements");
 		internal::InputPositionGuard position(ifs);
 		if (!position.valid()) return false;

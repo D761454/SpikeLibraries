@@ -16,7 +16,7 @@ File Summary:
 
 namespace {
 	template <typename T>
-	struct NoInitAllocator : std::allocator<T> {
+	class NoInitAllocator : std::allocator<T> {
 		template <typename U>
 		struct rebind { using other = NoInitAllocator<U>; };
 
@@ -32,7 +32,7 @@ namespace {
 /// </summary>
 /// <typeparam name="T">Type of object held by the nivector</typeparam>
 template<typename T>
-struct niVector : public std::vector<T, NoInitAllocator<T>> {
+class niVector : public std::vector<T, NoInitAllocator<T>> {
 	using Base = std::vector<T, NoInitAllocator<T>>;
 	using Base::Base; // inherit ctors
 
