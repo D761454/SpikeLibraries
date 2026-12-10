@@ -48,9 +48,8 @@ File Summary:
 
 #include <set>
 #include <fstream>
-
-#include "spike/def_aliases.h"
-#include "spike/stl_aliases.h"
+#include <cstdint>
+#include <string>
 
 namespace fileacc {
 	/* file header data used to verify file validity and type */

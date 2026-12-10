@@ -35,20 +35,22 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 #include <spike/fileacc/commons.hpp>
 
+#include <type_traits>
+#include <stdexcept>
 #include <fstream>
-#include <std::string>
 #include <set>
-
-#include <spike/def_aliases.h>
-#include <spike/podio.hpp>
-#include <spike/stl_aliases.h>
+#include <string>
+#include <cstdint>
 
 int32_t fileacc::check_file(const std::string& path, const uint32_t expectedMagic, const uint32_t expectedVer, std::ifstream& ifs) noexcept {
 	if (path.empty()) return -3;
 	ifs.open(path, std::ios::binary);
 	if (!ifs) return -3;
 	FileCheck hdr;
-	if (!podio::read_pod(ifs, hdr)) return -3;
+	static_assert(std::is_trivially_copyable_v<FileCheck> && std::is_standard_layout_v<FileCheck>, "check_file requires trivially copyable, standard-layout file check struct!");
+	if (!ifs) throw std::runtime_error("Output stream is not open");
+	ifs.read(reinterpret_cast<char*>(&hdr), sizeof(hdr));
+	if (!static_cast<bool>(ifs)) return -3;
 	return valid_file(hdr, expectedMagic, expectedVer);
 }
 
@@ -57,6 +59,9 @@ int32_t fileacc::check_file(const std::string& path, std::set<uint32_t> expected
 	ifs.open(path, std::ios::binary);
 	if (!ifs) return -3;
 	FileCheck hdr;
-	if (!podio::read_pod(ifs, hdr)) return -3;
+	static_assert(std::is_trivially_copyable_v<FileCheck> && std::is_standard_layout_v<FileCheck>, "check_file requires trivially copyable, standard-layout file check struct!");
+	if (!ifs) throw std::runtime_error("Output stream is not open");
+	ifs.read(reinterpret_cast<char*>(&hdr), sizeof(hdr));
+	if (!static_cast<bool>(ifs)) return -3;
 	return valid_file(hdr, expectedMagicSet, expectedVer);
 }
