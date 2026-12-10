@@ -54,7 +54,7 @@ File Summary:
 #include <vector>
 #include <algorithm>
 #include <fstream>
-#include <string>
+#include <std::string>
 #include <type_traits>
 #include <stdexcept>
 #include <span>
@@ -95,7 +95,7 @@ namespace fileacc {
 	}
 
 	template<>
-	inline bool write(std::ofstream& ofs, const std::string& obj) {
+	inline bool write(std::ofstream& ofs, const std::std::string& obj) {
 		if (!ofs) throw std::runtime_error("Output stream is not open");
 		uint32_t len = std::min(static_cast<uint32_t>(obj.size()), std::numeric_limits<uint32_t>::max());
 		ofs.write(reinterpret_cast<const char*>(&len), sizeof(len));
@@ -106,7 +106,7 @@ namespace fileacc {
 	}
 
 	template<>
-	inline bool read(std::ifstream& ifs, std::string& obj) {
+	inline bool read(std::ifstream& ifs, std::std::string& obj) {
 		uint32_t len = 0;
 		ifs.read(reinterpret_cast<char*>(&len), sizeof(len));
 		if (!ifs.good()) return false;

@@ -56,12 +56,12 @@ namespace fileacc {
 	/* file header data used to verify file validity and type */
 	struct FileCheck {
 		/* denotes content structure for the file */
-		u32 magic;
+		uint32_t magic;
 		/* determines fileacc version used for file creation */
-		u32 version;
+		uint32_t version;
 
 		FileCheck() noexcept : magic(0), version(0) {}
-		FileCheck(const u32 magic, const u32 version) noexcept : magic(magic), version(version) {}
+		FileCheck(const uint32_t magic, const uint32_t version) noexcept : magic(magic), version(version) {}
 	};
 
 	/// <summary>
@@ -71,7 +71,7 @@ namespace fileacc {
 	/// <param name="expectedMagic">magic value that should be held within header</param>
 	/// <param name="expectedVer">version header that should be held in the header</param>
 	/// <returns>if the header values match the expected values: 0 = good, -1 = magic error, -2 = version error</returns>
-	inline i32 valid_file(FileCheck& header, const u32 expectedMagic, const u32 expectedVer) noexcept {
+	inline int32_t valid_file(FileCheck& header, const uint32_t expectedMagic, const uint32_t expectedVer) noexcept {
 		if (header.magic != expectedMagic) return -1;
 		if (header.version != expectedVer) return -2;
 		return 0;
@@ -84,7 +84,7 @@ namespace fileacc {
 	/// <param name="expectedMagicSet">a set of valid file magics that the header should use</param>
 	/// <param name="expectedVer">version header that should be held in the header</param>
 	/// <returns>if the header values match the expected values: 0 = good, -1 = magic error, -2 = version error</returns>
-	inline i32 valid_file(FileCheck& header, std::set<u32> expectedMagicSet, const u32 expectedVer) noexcept {
+	inline int32_t valid_file(FileCheck& header, std::set<uint32_t> expectedMagicSet, const uint32_t expectedVer) noexcept {
 		if (!expectedMagicSet.contains(header.magic)) return -1;
 		if (header.version != expectedVer) return -2;
 		return 0;
@@ -97,7 +97,7 @@ namespace fileacc {
 	/// <param name="expectedMagic">magic value that should be held within header</param>
 	/// <param name="expectedVer">version header that should be held in the header</param>
 	/// <returns>if the file exists and the headers match: 0 = good, -1 = magic error, -2 = version error, -3 = file error</returns>
-	i32 check_file(const string& path, const u32 expectedMagic, const u32 expectedVer, std::ifstream& ifs) noexcept;
+	int32_t check_file(const std::string& path, const uint32_t expectedMagic, const uint32_t expectedVer, std::ifstream& ifs) noexcept;
 
 	/// <summary>
 	/// Checks if a file exists and, if so, that the header data matches the expected data
@@ -106,7 +106,7 @@ namespace fileacc {
 	/// <param name="expectedMagicSet">a set of valid file magics that the header should use</param>
 	/// <param name="expectedVer">version header that should be held in the header</param>
 	/// <returns>if the file exists and the headers match: 0 = good, -1 = magic error, -2 = version error, -3 = file error</returns>
-	i32 check_file(const string& path, std::set<u32> expectedMagicSet, const u32 expectedVer, std::ifstream& ifs) noexcept;
+	int32_t check_file(const std::string& path, std::set<uint32_t> expectedMagicSet, const uint32_t expectedVer, std::ifstream& ifs) noexcept;
 }
 
 #endif

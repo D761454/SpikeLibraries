@@ -36,14 +36,14 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include <spike/fileacc/commons.hpp>
 
 #include <fstream>
-#include <string>
+#include <std::string>
 #include <set>
 
 #include <spike/def_aliases.h>
 #include <spike/podio.hpp>
 #include <spike/stl_aliases.h>
 
-i32 fileacc::check_file(const string& path, const u32 expectedMagic, const u32 expectedVer, std::ifstream& ifs) noexcept {
+int32_t fileacc::check_file(const std::string& path, const uint32_t expectedMagic, const uint32_t expectedVer, std::ifstream& ifs) noexcept {
 	if (path.empty()) return -3;
 	ifs.open(path, std::ios::binary);
 	if (!ifs) return -3;
@@ -52,7 +52,7 @@ i32 fileacc::check_file(const string& path, const u32 expectedMagic, const u32 e
 	return valid_file(hdr, expectedMagic, expectedVer);
 }
 
-i32 fileacc::check_file(const string& path, std::set<u32> expectedMagicSet, const u32 expectedVer, std::ifstream& ifs) noexcept {
+int32_t fileacc::check_file(const std::string& path, std::set<uint32_t> expectedMagicSet, const uint32_t expectedVer, std::ifstream& ifs) noexcept {
 	if (path.empty()) return -3;
 	ifs.open(path, std::ios::binary);
 	if (!ifs) return -3;
