@@ -55,7 +55,6 @@ File Summary:
 #include <ios>
 #include <cstdint>
 #include <stdexcept>
-#include <vector>
 
 namespace iocomp {
 	enum class CompressionMethod : uint32_t {
@@ -133,7 +132,7 @@ namespace iocomp {
 		/// <param name="dstCapacity">available size of the destination buffer in bytes; use the codec's bound when compressing</param>
 		/// <param name="compressionMethod">compression method to use on the data</param>
 		/// <returns>size of the compressed data, or 0 if the input, method, or destination is invalid or too small</returns>
-		static uint64_t Compress(const void* src, const uint64_t& srcSize, void* dst, const uint64_t& dstCapacity, const CompressionMethod& compressionMethod);
+		static size_t Compress(const void* src, const size_t& srcSize, void* dst, const size_t& dstCapacity, const CompressionMethod& compressionMethod);
 
 		/// <summary>
 		/// Compresses a chunk of memory to a byte array using the corresponding compression method
@@ -144,18 +143,17 @@ namespace iocomp {
 		/// <param name="compressionMethod">compression method to use on the data</param>
 		/// <returns>size of the compressed data</returns>
 		template<class _Alloc = std::allocator<uint8_t>>
-		static uint64_t Compress(const void* src, const uint64_t& srcSize, std::vector<uint8_t, _Alloc>& dst, const CompressionMethod& compressionMethod) {
-			if (!src || srcSize == 0 || srcSize > std::numeric_limits<size_t>::max()) {
+		static size_t Compress(const void* src, const size_t& srcSize, std::vector<uint8_t, _Alloc>& dst, const CompressionMethod& compressionMethod) {
+			if (!src || srcSize == 0) {
 				dst.clear();
 				return 0;
 			}
 
-			const size_t sourceSize = static_cast<size_t>(srcSize);
-			size_t bound = Bound(sourceSize, compressionMethod);
+			size_t bound = Bound(srcSize, compressionMethod);
 			if (bound > dst.max_size()) return 0;
 			dst.resize(bound);
 
-			uint64_t compressedSize = Compress(src, srcSize, dst.data(), bound, compressionMethod);
+			size_t compressedSize = Compress(src, srcSize, dst.data(), bound, compressionMethod);
 
 			if (compressedSize == 0) {
 				dst.clear();
@@ -163,7 +161,7 @@ namespace iocomp {
 			}
 
 			dst.resize(compressedSize);
-			return static_cast<uint64_t>(compressedSize);
+			return compressedSize;
 		}
 
 		/// <summary>
@@ -176,7 +174,7 @@ namespace iocomp {
 		/// <param name="expectedCrc32">expected crc32 for the decompressed data, used for corruption detection</param>
 		/// <param name="compressionMethod">compression method used to decompress the data, should be the same used to compress the data</param>
 		/// <returns>size of the decompressed data</returns>
-		static uint64_t Decompress(const void* src, const uint64_t& srcSize, void* dst, const uint64_t& expectedSize, const uint32_t& expectedCrc32, const CompressionMethod& compressionMethod);
+		static size_t Decompress(const void* src, const size_t& srcSize, void* dst, const size_t& expectedSize, const uint32_t& expectedCrc32, const CompressionMethod& compressionMethod);
 
 		/// <summary>
 		/// Decompresses a compressed chunk of data to an array of objects of type T, such as compressed vectors of structs
@@ -190,14 +188,14 @@ namespace iocomp {
 		/// <param name="compressionMethod">compression method used to decompress the data, should be the same used to compress the data</param>
 		/// <returns>size of the decompressed data</returns>
 		template<typename T, class _Alloc = std::allocator<T>>
-		static uint64_t Decompress(const void* src, const uint64_t& srcSize, std::vector<T, _Alloc>& dst, const uint64_t& expectedSize, const uint32_t& expectedCrc32, const CompressionMethod& compressionMethod) {
+		static size_t Decompress(const void* src, const size_t& srcSize, std::vector<T, _Alloc>& dst, const size_t& expectedSize, const uint32_t& expectedCrc32, const CompressionMethod& compressionMethod) {
 			static_assert(std::is_trivially_copyable_v<T>, "Decompressing into a vector requires trivially copyable elements");
-			if (expectedSize == 0 || expectedSize % sizeof(T) != 0 || expectedSize > std::numeric_limits<size_t>::max()) {
+			if (expectedSize == 0 || expectedSize % sizeof(T) != 0) {
 				dst.clear();
 				return 0;
 			}
 
-			const size_t elementCount = static_cast<size_t>(expectedSize / sizeof(T));
+			const size_t elementCount = expectedSize / sizeof(T);
 			if (elementCount > dst.max_size()) {
 				dst.clear();
 				return 0;
@@ -205,7 +203,7 @@ namespace iocomp {
 
 			std::vector<T> decoded;
 			decoded.resize(elementCount);
-			const uint64_t decodedSize = Decompress(src, srcSize, decoded.data(), expectedSize, expectedCrc32, compressionMethod);
+			const size_t decodedSize = Decompress(src, srcSize, decoded.data(), expectedSize, expectedCrc32, compressionMethod);
 			if (decodedSize != expectedSize) {
 				dst.clear();
 				return 0;
@@ -323,8 +321,8 @@ namespace iocomp {
 		if (compressionMethod == CompressionMethod::zstd && !IOComp::ZSTD()) compressionMethod = CompressionMethod::zlib;
 
 		std::vector<uint8_t> compressed;
-		const uint64_t compressedSize = IOComp::Compress(source, static_cast<uint64_t>(srcSize), compressed, compressionMethod);
-		if (compressedSize == 0 || compressedSize > static_cast<uint64_t>(std::numeric_limits<std::streamsize>::max())) return false;
+		const size_t compressedSize = IOComp::Compress(source, srcSize, compressed, compressionMethod);
+		if (compressedSize == 0 || compressedSize > static_cast<size_t>(std::numeric_limits<std::streamsize>::max())) return false;
 		const std::streampos position = ofs.tellp();
 		if (position == std::streampos(-1)) return false;
 		const std::streamoff offset = static_cast<std::streamoff>(position);
@@ -332,7 +330,7 @@ namespace iocomp {
 		if (offset < 0 || static_cast<uint64_t>(offset) > maxOffset - sizeof(CompressedDataHeader)
 			|| compressedSize > maxOffset - static_cast<uint64_t>(offset) - sizeof(CompressedDataHeader)) return false;
 
-		CompressedDataHeader header(compressionMethod, crc32(reinterpret_cast<const uint8_t*>(source), srcSize), srcSize, compressedSize, static_cast<uint64_t>(offset) + sizeof(CompressedDataHeader));
+		CompressedDataHeader header(compressionMethod, crc32(reinterpret_cast<const uint8_t*>(source), srcSize), static_cast<uint64_t>(srcSize), static_cast<uint64_t>(compressedSize), static_cast<uint64_t>(offset) + sizeof(CompressedDataHeader));
 		if (!ofs) throw std::runtime_error("Output stream is not open");
 		ofs.write(reinterpret_cast<const char*>(&header), sizeof(header));
 		if (!ofs) throw std::runtime_error("Failed to write to file");
@@ -394,7 +392,7 @@ namespace iocomp {
 	/// <param name="capacity">size of the destination buffer</param>
 	/// <param name="seekBackToheader">whether to seek back to the file position just after the header or to remain after the compressed blob</param>
 	/// <returns>if the read and decompression were successful</returns>
-	[[nodiscard]] static bool decompress_from_file(std::ifstream& ifs, void* dst, const uint64_t capacity, bool seekBackToheader = false) {
+	[[nodiscard]] static bool decompress_from_file(std::ifstream& ifs, void* dst, const size_t capacity, bool seekBackToheader = false) {
 		internal::InputPositionGuard position(ifs);
 		if (!position.valid() || !dst) return false;
 
@@ -406,7 +404,7 @@ namespace iocomp {
 
 		std::vector<uint8_t> compressed;
 		if (!internal::read_payload(ifs, header, fileSize, static_cast<uint64_t>(static_cast<std::streamoff>(afterHeader)), compressed)) return false;
-		if (IOComp::Decompress(compressed.data(), header.compressedSize, dst, header.uncompressedSize, header.crc32, header.compressionMethod) != header.uncompressedSize) return false;
+		if (IOComp::Decompress(compressed.data(), static_cast<size_t>(header.compressedSize), dst, static_cast<size_t>(header.uncompressedSize), header.crc32, header.compressionMethod) != header.uncompressedSize) return false;
 		if (seekBackToheader && !position.restore_position()) return false;
 		position.commit();
 		return true;
@@ -435,7 +433,7 @@ namespace iocomp {
 		std::vector<uint8_t> compressed;
 		if (!internal::read_payload(ifs, header, fileSize, static_cast<uint64_t>(static_cast<std::streamoff>(afterHeader)), compressed)) return false;
 		std::vector<T> decoded;
-		if (IOComp::Decompress(compressed.data(), header.compressedSize, decoded, header.uncompressedSize, header.crc32, header.compressionMethod) != header.uncompressedSize) return false;
+		if (IOComp::Decompress(compressed.data(), static_cast<size_t>(header.compressedSize), decoded, static_cast<size_t>(header.uncompressedSize), header.crc32, header.compressionMethod) != header.uncompressedSize) return false;
 		if (seekBackToheader && !position.restore_position()) return false;
 		position.commit();
 		dst.swap(decoded);
@@ -450,7 +448,7 @@ namespace iocomp {
 	/// <param name="dst">pointer to the buffer to store the decompressed data</param>
 	/// <param name="capacity">size of the destination buffer in bytes</param>
 	/// <returns>if the read and decompression were successful</returns>
-	[[nodiscard]] static bool decompress_from_file(std::ifstream& ifs, const CompressedDataHeader& dataHeader, void* dst, uint64_t capacity) {
+	[[nodiscard]] static bool decompress_from_file(std::ifstream& ifs, const CompressedDataHeader& dataHeader, void* dst, size_t capacity) {
 		internal::InputPositionGuard position(ifs);
 		if (!position.valid() || !dst || dataHeader.uncompressedSize > capacity) return false;
 		uint64_t fileSize;
@@ -458,7 +456,7 @@ namespace iocomp {
 
 		std::vector<uint8_t> compressed;
 		if (!internal::read_payload(ifs, dataHeader, fileSize, 0, compressed)) return false;
-		if (IOComp::Decompress(compressed.data(), dataHeader.compressedSize, dst, dataHeader.uncompressedSize, dataHeader.crc32, dataHeader.compressionMethod) != dataHeader.uncompressedSize) return false;
+		if (IOComp::Decompress(compressed.data(), static_cast<size_t>(dataHeader.compressedSize), dst, static_cast<size_t>(dataHeader.uncompressedSize), dataHeader.crc32, dataHeader.compressionMethod) != dataHeader.uncompressedSize) return false;
 		position.commit();
 		return true;
 	}
@@ -482,7 +480,7 @@ namespace iocomp {
 		std::vector<uint8_t> compressed;
 		if (!internal::read_payload(ifs, dataHeader, fileSize, 0, compressed)) return false;
 		std::vector<T> decoded;
-		if (IOComp::Decompress(compressed.data(), dataHeader.compressedSize, decoded, dataHeader.uncompressedSize, dataHeader.crc32, dataHeader.compressionMethod) != dataHeader.uncompressedSize) return false;
+		if (IOComp::Decompress(compressed.data(), static_cast<size_t>(dataHeader.compressedSize), decoded, static_cast<size_t>(dataHeader.uncompressedSize), dataHeader.crc32, dataHeader.compressionMethod) != dataHeader.uncompressedSize) return false;
 		position.commit();
 		dst.swap(decoded);
 		return true;
