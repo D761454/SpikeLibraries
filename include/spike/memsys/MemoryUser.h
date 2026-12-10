@@ -51,6 +51,8 @@ File Summary:
 ----------------------------------------------------------------------
 */
 
+#include <cstddef>
+
 namespace memsys {
 	/// <summary>
 	/// Inheriting from this class allows the inheritor to request and free memory from the
