@@ -47,10 +47,9 @@ File Summary:
 ----------------------------------------------------------------------
 */
 
-#include "spike/def_aliases.h"
-#include "spike/stl_aliases.h"
+#include <string>
 
-#include "spike/sml/vector3.h"
+#include "vector3.h"
 
 namespace sml {
 	/// <summary>
@@ -67,13 +66,13 @@ namespace sml {
 		/// </summary>
 		/// <param name="dist">distance along the rays path</param>
 		/// <returns>world position at distance dist along the ray</returns>
-		vector3 GetPoint(f32 dist) const noexcept;
+		vector3 GetPoint(float dist) const noexcept;
 
 		/// <summary>
-		/// Returns a formatted string for this Ray
+		/// Returns a formatted std::string for this Ray
 		/// </summary>
-		/// <returns>string representation of this ray</returns>
-		string ToString() const noexcept;
+		/// <returns>std::string representation of this ray</returns>
+		std::string ToString() const noexcept;
 	};
 }
 

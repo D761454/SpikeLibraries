@@ -47,22 +47,21 @@ File Summary:
 ----------------------------------------------------------------------
 */
 
-#include "spike/def_aliases.h"
-#include "spike/stl_aliases.h"
+#include <string>
 
-#include "spike/sml/vector2.h"
+#include "vector2.h"
 
 namespace sml {
 	/// <summary>
 	/// A 2D Rectangle defined by X and Y position, width and height.
 	/// </summary>
 	struct Rect {
-		f32 x, y, width, height;
+		float x, y, width, height;
 
 		static Rect zero;
 
 		Rect() noexcept : x(0.0f), y(0.0f), width(0.0f), height(0.0f) {}
-		Rect(f32 ix, f32 iy, f32 iwidth, f32 iheight) noexcept : x(ix), y(iy), width(iwidth), height(iheight) {}
+		Rect(float ix, float iy, float iwidth, float iheight) noexcept : x(ix), y(iy), width(iwidth), height(iheight) {}
 
 		/// <summary>
 		/// Used to access the center position of the rect
@@ -94,10 +93,10 @@ namespace sml {
 		/// <returns>Size of the rect as a vector2</returns>
 		inline vector2 Size() const noexcept { return { width, height }; }
 
-		inline f32 XMax() const noexcept { return x + width; }
-		inline f32 XMin() const noexcept { return x; }
-		inline f32 YMax() const noexcept { return y + height; }
-		inline f32 YMin() const noexcept { return y; }
+		inline float XMax() const noexcept { return x + width; }
+		inline float XMin() const noexcept { return x; }
+		inline float YMax() const noexcept { return y + height; }
+		inline float YMin() const noexcept { return y; }
 
 		/// <summary>
 		/// Set the rects values to equal that of the parameters
@@ -112,7 +111,7 @@ namespace sml {
 		/// <param name="iy">new y position</param>
 		/// <param name="iwidth">new width</param>
 		/// <param name="iheight">new height</param>
-		inline void Set(const f32 ix, const f32 iy, const f32 iwidth, const f32 iheight) noexcept { x = ix; y = iy; width = iwidth; height = iheight; }
+		inline void Set(const float ix, const float iy, const float iwidth, const float iheight) noexcept { x = ix; y = iy; width = iwidth; height = iheight; }
 
 		/// <summary>
 		/// Used to determine if a 2D position is contained within the bounds of the rect
@@ -136,7 +135,7 @@ namespace sml {
 		/// <param name="xmax">new position for the upper right vertex on the x axis</param>
 		/// <param name="ymax">new position for the upper right vertex on the y axis</param>
 		/// <returns>Newly generated rect object</returns>
-		static Rect	MinMaxRect(f32 xmin, f32 ymin, f32 xmax, f32 ymax) noexcept;
+		static Rect	MinMaxRect(float xmin, float ymin, float xmax, float ymax) noexcept;
 
 		/// <summary>
 		/// Generates a rect based on the supplied parameters
@@ -146,17 +145,17 @@ namespace sml {
 		/// <returns>Newly generated rect object</returns>
 		static Rect	MinMaxRect(const vector2& min, const vector2& max) noexcept;
 
-		Rect operator*(const f32 scalar) const;
+		Rect operator*(const float scalar) const;
 		Rect operator*(const vector2& other) const;
 
 		bool operator==(const Rect& other) const;
 		bool operator!=(const Rect& other) const;
 
 		/// <summary>
-		/// Returns a formatted string for this Rect
+		/// Returns a formatted std::string for this Rect
 		/// </summary>
-		/// <returns>string representation of this rectangle</returns>
-		string ToString() const noexcept;
+		/// <returns>std::string representation of this rectangle</returns>
+		std::string ToString() const noexcept;
 	};
 }
 

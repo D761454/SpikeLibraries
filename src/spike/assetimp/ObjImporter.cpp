@@ -33,7 +33,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 ----------------------------------------------------------------------
 */
 
-#include "spike/assetimp/ObjImporter.h"
+#include <spike/assetimp/ObjImporter.h>
 
 #include <functional>
 #include <sstream>
@@ -61,24 +61,24 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include <algorithm>
 #include <cstdlib>
 #include <istream>
+#include <limits>
+#include <cstdint>
 
-#include "spike/error.hpp"
-#include "spike/def_aliases.h"
-#include "spike/stl_aliases.h"
+#include <spike/error.hpp>
 
-#include "spike/assetimp/ImportFlags.h"
-#include "spike/assetimp/aicollection.h"
-#include "spike/assetimp/aivector2.h"
-#include "spike/assetimp/aivector3.h"
-#include "spike/assetimp/aivector4.h"
-#include "spike/assetimp/aimesh.h"
-#include "spike/assetimp/BaseImporter.h"
+#include <spike/assetimp/ImportFlags.h>
+#include <spike/assetimp/aicollection.h>
+#include <spike/assetimp/aivector2.h>
+#include <spike/assetimp/aivector3.h>
+#include <spike/assetimp/aivector4.h>
+#include <spike/assetimp/aimesh.h>
+#include <spike/assetimp/BaseImporter.h>
 
 namespace {
 	struct ObjTuple {
-		u32 posIdx;
-		u32 normIdx;
-		u32 tcIdx;
+		uint32_t posIdx;
+		uint32_t normIdx;
+		uint32_t tcIdx;
 
 		bool operator==(const ObjTuple& other) const {
 			return posIdx == other.posIdx && tcIdx == other.tcIdx && normIdx == other.normIdx;
@@ -93,7 +93,7 @@ namespace {
 namespace std {
 	template<> struct hash<ObjTuple> {
 		size_t operator()(const ObjTuple& t) const {
-			return hash<u32>()(t.posIdx) ^ (hash<u32>()(t.tcIdx) << 1) ^ (hash<u32>()(t.normIdx) << 2);
+			return hash<uint32_t>()(t.posIdx) ^ (hash<uint32_t>()(t.tcIdx) << 1) ^ (hash<uint32_t>()(t.normIdx) << 2);
 		}
 	};
 }
@@ -104,19 +104,19 @@ imp::ObjImporter::ObjImporter() : BaseImporter(), sourcePath() {
 
 imp::ObjImporter::~ObjImporter() {}
 
-static bool parse_obj_index(const string& text, usize count, u32& index, bool optional) {
+static bool parse_obj_index(const std::string& text, size_t count, uint32_t& index, bool optional) {
 	if (text.empty()) {
-		index = kMaxU32;
+		index = std::numeric_limits<uint32_t>::max();
 		return optional;
 	}
 
 	try {
-		usize parsed = 0;
-		const ll raw = std::stoll(text, &parsed);
+		size_t parsed = 0;
+		const long long raw = std::stoll(text, &parsed);
 		if (parsed != text.size() || raw == 0) return false;
-		const ll resolved = raw > 0 ? raw - 1 : static_cast<ll>(count) + raw;
-		if (resolved < 0 || static_cast<ull>(resolved) >= count || resolved >= kMaxU32) return false;
-		index = static_cast<u32>(resolved);
+		const long long resolved = raw > 0 ? raw - 1 : static_cast<long long>(count) + raw;
+		if (resolved < 0 || static_cast<unsigned long long>(resolved) >= count || resolved >= std::numeric_limits<uint32_t>::max()) return false;
+		index = static_cast<uint32_t>(resolved);
 		return true;
 	}
 	catch (const std::exception&) {
@@ -124,11 +124,11 @@ static bool parse_obj_index(const string& text, usize count, u32& index, bool op
 	}
 }
 
-static bool parse_face_tuple(const string& tuple, ObjTuple& face, usize positionCount, usize uvCount, usize normalCount) {
-	std::array<string, 3> fields;
-	usize field = 0;
-	usize start = 0;
-	for (usize i = 0; i <= tuple.size(); ++i) {
+static bool parse_face_tuple(const std::string& tuple, ObjTuple& face, size_t positionCount, size_t uvCount, size_t normalCount) {
+	std::array<std::string, 3> fields;
+	size_t field = 0;
+	size_t start = 0;
+	for (size_t i = 0; i <= tuple.size(); ++i) {
 		if (i == tuple.size() || tuple[i] == '/') {
 			if (field >= fields.size()) return false;
 			fields[field++] = tuple.substr(start, i - start);
@@ -141,7 +141,7 @@ static bool parse_face_tuple(const string& tuple, ObjTuple& face, usize position
 		&& parse_obj_index(fields[2], normalCount, face.normIdx, true);
 }
 
-static bool parse_face(const std::vector<string>& verts, std::vector<ObjTuple>& vertices, usize positionCount, usize uvCount, usize normalCount) {
+static bool parse_face(const std::vector<std::string>& verts, std::vector<ObjTuple>& vertices, size_t positionCount, size_t uvCount, size_t normalCount) {
 	if (verts.size() < 3) return false;
 	for (const auto& vert : verts) {
 		ObjTuple face;
@@ -152,7 +152,7 @@ static bool parse_face(const std::vector<string>& verts, std::vector<ObjTuple>& 
 }
 
 /*Generates raw data buffers and sub-mesh offsets (pre validation)*/
-static errlib::Error raw_import(const string& file,
+static errlib::Error raw_import(const std::string& file,
 	std::vector<imp::vector3>& positionBuffer,
 	std::vector<imp::vector3>& normalBuffer,
 	std::vector<imp::vector2>& uvBuffer,
@@ -176,46 +176,46 @@ static errlib::Error raw_import(const string& file,
 		auto finishSubMesh = [&]() {
 			if (model.subMeshes.size() > 0) {
 				const auto& last = model.subMeshes[model.subMeshes.size() - 1];
-				sm.indexCount = static_cast<u32>(faceBuffer.size()) - (last.indexCount + last.indexOffset);
+				sm.indexCount = static_cast<uint32_t>(faceBuffer.size()) - (last.indexCount + last.indexOffset);
 			}
-			else sm.indexCount = static_cast<u32>(faceBuffer.size());
+			else sm.indexCount = static_cast<uint32_t>(faceBuffer.size());
 
 			model.subMeshes.push_back(std::move(sm));
 			sm = imp::SubMesh();
-			sm.indexOffset = static_cast<u32>(faceBuffer.size());
+			sm.indexOffset = static_cast<uint32_t>(faceBuffer.size());
 		};
 
-		umap<string, u32> materialMap;
+		std::unordered_map<std::string, uint32_t> materialMap;
 
-		for (string tmp; std::getline(fileStream, tmp);) {
-			const usize comment = tmp.find('#');
-			if (comment != string::npos) tmp.resize(comment);
+		for (std::string tmp; std::getline(fileStream, tmp);) {
+			const size_t comment = tmp.find('#');
+			if (comment != std::string::npos) tmp.resize(comment);
 			std::istringstream iss(tmp);
-			string pref;
+			std::string pref;
 			iss >> pref;
 			if (pref.empty()) continue;
 
 			if (pref == "v") {
-				f32 x = 0, y = 0, z = 0;
+				float x = 0, y = 0, z = 0;
 				if (!(iss >> x >> y >> z) || !std::isfinite(x) || !std::isfinite(y) || !std::isfinite(z))
 					return errlib::Error::FromCode(errlib::ErrorCode_invalidAsset, "Invalid position record in " + file);
 				positionBuffer.emplace_back(imp::vector3(x, y, z));
 			}
 			else if (pref == "vn") {
-				f32 x = 0, y = 0, z = 0;
+				float x = 0, y = 0, z = 0;
 				if (!(iss >> x >> y >> z) || !std::isfinite(x) || !std::isfinite(y) || !std::isfinite(z))
 					return errlib::Error::FromCode(errlib::ErrorCode_invalidAsset, "Invalid normal record in " + file);
 				normalBuffer.emplace_back(imp::vector3(x, y, z));
 			}
 			else if (pref == "vt") {
-				f32 u = 0, v = 0;
+				float u = 0, v = 0;
 				if (!(iss >> u >> v) || !std::isfinite(u) || !std::isfinite(v))
 					return errlib::Error::FromCode(errlib::ErrorCode_invalidAsset, "Invalid texture-coordinate record in " + file);
 				uvBuffer.emplace_back(imp::vector2(u, v));
 			}
 			else if (pref == "f") {
-				std::vector<string> face;
-				string tuple;
+				std::vector<std::string> face;
+				std::string tuple;
 				while (iss >> tuple) face.push_back(tuple);
 				Poly p;
 				if (!parse_face(face, p.indices, positionBuffer.size(), uvBuffer.size(), normalBuffer.size()))
@@ -224,28 +224,28 @@ static errlib::Error raw_import(const string& file,
 			}
 			else if (pref == "o") {
 				finishSubMesh();
-				string name;
+				std::string name;
 				std::getline(iss >> std::ws, name);
 				if (model.name.empty()) model.name = name;
 			}
 			else if (pref == "usemtl") {
-				string material;
+				std::string material;
 				if (!(iss >> material))
 					return errlib::Error::FromCode(errlib::ErrorCode_invalidAsset, "Missing material name in " + file);
 				finishSubMesh();
 				if (auto it = materialMap.find(material); it != materialMap.end()) {
-					sm.materialIdx = static_cast<u8>(it->second);
+					sm.materialIdx = static_cast<uint8_t>(it->second);
 				}
 				else {
-					if (materialMap.size() >= kMaxU8)
+					if (materialMap.size() >= std::numeric_limits<uint8_t>::max())
 						return errlib::Error::FromCode(errlib::ErrorCode_outOfBounds, "OBJ exceeds the supported material count");
-					const u32 materialIndex = static_cast<u32>(materialMap.size());
+					const uint32_t materialIndex = static_cast<uint32_t>(materialMap.size());
 					materialMap.emplace(material, materialIndex);
-					sm.materialIdx = static_cast<u8>(materialIndex);
+					sm.materialIdx = static_cast<uint8_t>(materialIndex);
 				}
 			}
 		}
-		model.materialCount = static_cast<u8>(materialMap.size());
+		model.materialCount = static_cast<uint8_t>(materialMap.size());
 		fileStream.close();
 
 		finishSubMesh();
@@ -267,18 +267,18 @@ static errlib::Error raw_import(const string& file,
 
 /*modify face to ensure it is made of triangles*/
 static void validate_faces(std::vector<Poly>& faces) {
-	const usize faceCount = faces.size();
-	for (usize i = 0; i < faceCount; i++) {
+	const size_t faceCount = faces.size();
+	for (size_t i = 0; i < faceCount; i++) {
 		Poly& face = faces[i];
-		const usize oldSize = face.indices.size();
+		const size_t oldSize = face.indices.size();
 		if (oldSize == 3) continue;
 
-		const usize additions = (oldSize - 3) * 2;
+		const size_t additions = (oldSize - 3) * 2;
 		std::vector<ObjTuple> tmp;
 		tmp.reserve(oldSize + additions);
 		ObjTuple zero = face.indices[0];
 
-		for (usize j = 0; j < oldSize; j++) {
+		for (size_t j = 0; j < oldSize; j++) {
 			if (j > 2) {
 				tmp.emplace_back(zero);
 				tmp.emplace_back(face.indices[j - 1]);
@@ -292,33 +292,33 @@ static void validate_faces(std::vector<Poly>& faces) {
 
 static void generate_normals(std::vector<Poly>& faces, const std::vector<imp::vector3>& positions, std::vector<imp::vector3>& normals) {
 	for (auto& face : faces) {
-		if (face.indices.size() < 3 || std::all_of(face.indices.begin(), face.indices.end(), [](const ObjTuple& vertex) { return vertex.normIdx != kMaxU32; })) continue;
+		if (face.indices.size() < 3 || std::all_of(face.indices.begin(), face.indices.end(), [](const ObjTuple& vertex) { return vertex.normIdx != std::numeric_limits<uint32_t>::max(); })) continue;
 		const imp::vector3& a = positions[face.indices[0].posIdx];
 		const imp::vector3& b = positions[face.indices[1].posIdx];
 		const imp::vector3& c = positions[face.indices[2].posIdx];
 		const imp::vector3 normal = imp::normalize(imp::cross(b - a, c - a));
-		const u32 normalIndex = static_cast<u32>(normals.size());
+		const uint32_t normalIndex = static_cast<uint32_t>(normals.size());
 		normals.push_back(normal);
 		for (auto& vertex : face.indices) {
-			if (vertex.normIdx == kMaxU32) vertex.normIdx = normalIndex;
+			if (vertex.normIdx == std::numeric_limits<uint32_t>::max()) vertex.normIdx = normalIndex;
 		}
 	}
 }
 
 static void generate_missing_uvs(std::vector<Poly>& faces, const std::vector<imp::vector3>& positions, std::vector<imp::vector2>& uvs) {
 	for (auto& face : faces) {
-		if (face.indices.size() < 3 || std::all_of(face.indices.begin(), face.indices.end(), [](const ObjTuple& vertex) { return vertex.tcIdx != kMaxU32; })) continue;
+		if (face.indices.size() < 3 || std::all_of(face.indices.begin(), face.indices.end(), [](const ObjTuple& vertex) { return vertex.tcIdx != std::numeric_limits<uint32_t>::max(); })) continue;
 		const imp::vector3& a = positions[face.indices[0].posIdx];
 		const imp::vector3& b = positions[face.indices[1].posIdx];
 		const imp::vector3& c = positions[face.indices[2].posIdx];
 		const imp::vector3 normal = imp::cross(b - a, c - a);
-		const f32 absX = std::abs(normal.x), absY = std::abs(normal.y), absZ = std::abs(normal.z);
+		const float absX = std::abs(normal.x), absY = std::abs(normal.y), absZ = std::abs(normal.z);
 		for (auto& vertex : face.indices) {
-			if (vertex.tcIdx != kMaxU32) continue;
+			if (vertex.tcIdx != std::numeric_limits<uint32_t>::max()) continue;
 			const imp::vector3& position = positions[vertex.posIdx];
 			const imp::vector2 uv = absX >= absY && absX >= absZ ? imp::vector2(position.y, position.z)
 				: absY >= absZ ? imp::vector2(position.x, position.z) : imp::vector2(position.x, position.y);
-			vertex.tcIdx = static_cast<u32>(uvs.size());
+			vertex.tcIdx = static_cast<uint32_t>(uvs.size());
 			uvs.push_back(uv);
 		}
 	}
@@ -333,15 +333,15 @@ void generate_buffer(
 	std::vector<Poly>& faceBuffer,
 	imp::Mesh& model, std::vector<T>& vertexBuffer, std::vector<U>& indexBuffer)
 {
-	umap<ObjTuple, U> tupleToIndex;
+	std::unordered_map<ObjTuple, U> tupleToIndex;
 
 	vertexBuffer.reserve(positionBuffer.size());
 	for (auto& subMesh : model.subMeshes) {
-		u32 nidc = 0;
-		const u32 faceEnd = subMesh.indexOffset + subMesh.indexCount;
-		for (u32 i = subMesh.indexOffset; i < faceEnd; i++) {
+		uint32_t nidc = 0;
+		const uint32_t faceEnd = subMesh.indexOffset + subMesh.indexCount;
+		for (uint32_t i = subMesh.indexOffset; i < faceEnd; i++) {
 			Poly& face = faceBuffer[i];
-			nidc += static_cast<u32>(face.indices.size());
+			nidc += static_cast<uint32_t>(face.indices.size());
 
 			for (auto& tup : face.indices) {
 				if (auto it = tupleToIndex.find(tup); it != tupleToIndex.end()) {
@@ -352,8 +352,8 @@ void generate_buffer(
 					tupleToIndex.emplace(tup, s);
 					indexBuffer.emplace_back(s);
 					vertexBuffer.emplace_back(positionBuffer[tup.posIdx],
-						tup.normIdx == kMaxU32 ? imp::vector3() : normalBuffer[tup.normIdx],
-						tup.tcIdx == kMaxU32 ? imp::vector2() : uvBuffer[tup.tcIdx]);
+						tup.normIdx == std::numeric_limits<uint32_t>::max() ? imp::vector3() : normalBuffer[tup.normIdx],
+						tup.tcIdx == std::numeric_limits<uint32_t>::max() ? imp::vector2() : uvBuffer[tup.tcIdx]);
 				}
 			}
 		}
@@ -365,10 +365,10 @@ template<typename T>
 inline void generate_tangents(imp::Mesh& model, std::vector<T>& idxBuff) {
 	std::vector<imp::vector3> tan1(model.vertices48.size()), tan2(model.vertices48.size());
 
-	for (usize i = 0; i + 2 < idxBuff.size(); i += 3) {
-		const usize i1 = idxBuff[i];
-		const usize i2 = idxBuff[i + 1];
-		const usize i3 = idxBuff[i + 2];
+	for (size_t i = 0; i + 2 < idxBuff.size(); i += 3) {
+		const size_t i1 = idxBuff[i];
+		const size_t i2 = idxBuff[i + 1];
+		const size_t i3 = idxBuff[i + 2];
 		assert(i1 < model.vertices48.size() && i2 < model.vertices48.size() && i3 < model.vertices48.size());
 		if (i1 >= model.vertices48.size() || i2 >= model.vertices48.size() || i3 >= model.vertices48.size()) return;
 
@@ -376,19 +376,19 @@ inline void generate_tangents(imp::Mesh& model, std::vector<T>& idxBuff) {
 		const imp::VertexP3N3T2T4& v2 = model.vertices48[i2];
 		const imp::VertexP3N3T2T4& v3 = model.vertices48[i3];
 
-		const f32 x1 = v2.position.x - v1.position.x;
-		const f32 x2 = v3.position.x - v1.position.x;
-		const f32 y1 = v2.position.y - v1.position.y;
-		const f32 y2 = v3.position.y - v1.position.y;
-		const f32 z1 = v2.position.z - v1.position.z;
-		const f32 z2 = v3.position.z - v1.position.z;
+		const float x1 = v2.position.x - v1.position.x;
+		const float x2 = v3.position.x - v1.position.x;
+		const float y1 = v2.position.y - v1.position.y;
+		const float y2 = v3.position.y - v1.position.y;
+		const float z1 = v2.position.z - v1.position.z;
+		const float z2 = v3.position.z - v1.position.z;
 
-		const f32 s1 = v2.texCoord.x - v1.texCoord.x;
-		const f32 s2 = v3.texCoord.x - v1.texCoord.x;
-		const f32 t1 = v2.texCoord.y - v1.texCoord.y;
-		const f32 t2 = v3.texCoord.y - v1.texCoord.y;
+		const float s1 = v2.texCoord.x - v1.texCoord.x;
+		const float s2 = v3.texCoord.x - v1.texCoord.x;
+		const float t1 = v2.texCoord.y - v1.texCoord.y;
+		const float t2 = v3.texCoord.y - v1.texCoord.y;
 
-		f32 r = (s1 * t2 - s2 * t1);
+		float r = (s1 * t2 - s2 * t1);
 		r = (std::abs(r) < 1e-8f) ? 1.0f : (1.0f / r);
 
 		imp::vector3 sdir = { // tangent dir
@@ -412,25 +412,25 @@ inline void generate_tangents(imp::Mesh& model, std::vector<T>& idxBuff) {
 		tan2[i3] += tdir;
 	}
 
-	for (usize i = 0; i < model.vertices48.size(); ++i) {
+	for (size_t i = 0; i < model.vertices48.size(); ++i) {
 		const imp::vector3& norm = model.vertices48[i].normal;
 		const imp::vector3& tangent = tan1[i];
 		const imp::vector3& bitangent = tan2[i];
 
 		const imp::vector3 tangentXYZ = imp::normalize(tangent - norm * imp::dot(norm, tangent));
-		const f32 handedness = imp::dot(imp::cross(norm, tangent), bitangent) < 0.f ? -1.f : 1.f;
+		const float handedness = imp::dot(imp::cross(norm, tangent), bitangent) < 0.f ? -1.f : 1.f;
 		model.vertices48[i].tangent = { tangentXYZ.x, tangentXYZ.y, tangentXYZ.z, handedness };
 	}
 }
 
 template<typename T>
 inline void flip_winding_order(std::vector<T>& indexBuffer) {
-	for (usize i = 0; i < indexBuffer.size(); i += 3) {
+	for (size_t i = 0; i < indexBuffer.size(); i += 3) {
 		std::swap(indexBuffer[i + 1], indexBuffer[i + 2]);
 	}
 }
 
-errlib::Error imp::ObjImporter::InternReadFile(const string& file, Collection* scene) {
+errlib::Error imp::ObjImporter::InternReadFile(const std::string& file, Collection* scene) {
 	std::vector<imp::vector3> tmpPos;
 	std::vector<imp::vector3> tmpNorm;
 	std::vector<imp::vector2> tmpUV;
@@ -443,17 +443,17 @@ errlib::Error imp::ObjImporter::InternReadFile(const string& file, Collection* s
 		return e;
 	}
 
-	const bool generateTangents = (ppFlags & ImportFlags_importTangents) || (ppFlags & ImportFlags_pbrImport);
-	const bool index32 = tmpPos.size() > static_cast<usize>(kMaxU16);
+	const bool generateTangents = (impFlags & static_cast<uint32_t>(ImportFlags::importTangents)) || (impFlags & static_cast<uint32_t>(ImportFlags::pbrImport));
+	const bool index32 = tmpPos.size() > static_cast<size_t>(std::numeric_limits<uint16_t>::max());
 
-	if ((ppFlags & ImportFlags_triangulateFaces) || generateTangents || (ppFlags & ImportFlags_flipWindingOrder))
+	if ((impFlags & static_cast<uint32_t>(ImportFlags::triangulateFaces)) || generateTangents || (impFlags & static_cast<uint32_t>(ImportFlags::flipWindingOrder)))
 		validate_faces(faces);
-	if ((ppFlags & ImportFlags_generateMissingNormals) || generateTangents)
+	if ((impFlags & static_cast<uint32_t>(ImportFlags::generateMissingNormals)) || generateTangents)
 		generate_normals(faces, tmpPos, tmpNorm);
-	if ((ppFlags & ImportFlags_generateMissingUVs) || generateTangents)
+	if ((impFlags & static_cast<uint32_t>(ImportFlags::generateMissingUVs)) || generateTangents)
 		generate_missing_uvs(faces, tmpPos, tmpUV);
 
-	if (ppFlags & ImportFlags_flipUVs) {
+	if (impFlags & static_cast<uint32_t>(ImportFlags::flipUVs)) {
 		for (auto& uv : tmpUV) uv.y *= -1;
 	}
 
@@ -468,21 +468,21 @@ errlib::Error imp::ObjImporter::InternReadFile(const string& file, Collection* s
 		else generate_buffer(tmpPos, tmpNorm, tmpUV, tmpTang, faces, model, model.vertices32, model.indexBuffer16);
 	}
 
-	if (ppFlags & ImportFlags_importTangents || ppFlags & ImportFlags_pbrImport) {
+	if (impFlags & static_cast<uint32_t>(ImportFlags::importTangents) || impFlags & static_cast<uint32_t>(ImportFlags::pbrImport)) {
 		if (index32) generate_tangents(model, model.indexBuffer32);
 		else generate_tangents(model, model.indexBuffer16);
 	}
 
-	if (ppFlags & ImportFlags_flipWindingOrder) {
+	if (impFlags & static_cast<uint32_t>(ImportFlags::flipWindingOrder)) {
 		if (index32) flip_winding_order(model.indexBuffer32);
 		else flip_winding_order(model.indexBuffer16);
 	}
 
-	for (usize i = 1; i < model.subMeshes.size(); i++) {
+	for (size_t i = 1; i < model.subMeshes.size(); i++) {
 		model.subMeshes[i].indexOffset = model.subMeshes[i - 1].indexOffset + model.subMeshes[i - 1].indexCount;
 	}
 	for (auto& subMesh : model.subMeshes) {
-		if (ppFlags & ImportFlags_importTangents || ppFlags & ImportFlags_pbrImport) {
+		if (impFlags & static_cast<uint32_t>(ImportFlags::importTangents) || impFlags & static_cast<uint32_t>(ImportFlags::pbrImport)) {
 			if (index32) calculate_submesh_bounds(subMesh, model.vertices48, model.indexBuffer32);
 			else calculate_submesh_bounds(subMesh, model.vertices48, model.indexBuffer16);
 		}

@@ -33,14 +33,12 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 ----------------------------------------------------------------------
 */
 
-#include "spike/memsys/MemoryUser.h"
+#include <spike/memsys/MemoryUser.h>
 
-#include "spike/def_aliases.h"
-
-#include "spike/memsys/MemoryManager.h"
+#include <spike/memsys/MemoryManager.h>
 
 namespace memsys {
-	void* MemoryUser::RequestMemoryChunk(const usize size, const char* id) const {
+	void* MemoryUser::RequestMemoryChunk(const size_t size, const char* id) const {
 		return GetMemoryManager().AllocateChunk(size, id);
 	}
 

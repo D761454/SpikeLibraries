@@ -33,7 +33,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 ----------------------------------------------------------------------
 */
 
-#include "spike/memsys/MemoryManager.h"
+#include <spike/memsys/MemoryManager.h>
 
 #if defined (_WIN32) || defined(__linux__)
 #include <malloc.h>
@@ -42,13 +42,12 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #endif
 #include <utility>
 #include <string>
+#include <cstdarg>
 #include <cassert>
 #include <stdexcept>
 
-#include "spike/def_aliases.h"
-
-#include "spike/memsys/Allocator.h"
-#include "spike/memsys/StackAllocator.h"
+#include <spike/memsys/Allocator.h>
+#include <spike/memsys/StackAllocator.h>
 
 namespace memsys {
 	MemoryManager::MemoryManager() {
@@ -93,7 +92,7 @@ namespace memsys {
 		_freeChunks.clear();
 	}
 
-	void* MemoryManager::AllocateChunk(const usize size, const char* id) {
+	void* MemoryManager::AllocateChunk(const size_t size, const char* id) {
 		if (!_allocator) return nullptr;
 		void* chunk = _allocator->Allocate(size);
 		if (!chunk) return nullptr;
@@ -182,12 +181,12 @@ namespace memsys {
 				}
 
 				if (!isFree)
-					Report("Leaked Chunk " + (chunk.first ? std::string(chunk.first) : "null ID") + " at address " + std::to_string(reinterpret_cast<uptr>(chunk.second)));
+					Report("Leaked Chunk " + (chunk.first ? std::string(chunk.first) : "null ID") + " at address " + std::to_string(reinterpret_cast<uintptr_t>(chunk.second)));
 			}
 		}
 	}
 
-	const usize MemoryManager::GetTotalAllocatedMemory() const noexcept {
+	const size_t MemoryManager::GetTotalAllocatedMemory() const noexcept {
 		return _allocator ? _allocator->GetAllocatedMemory() : 0;
 	}
 

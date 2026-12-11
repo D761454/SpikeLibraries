@@ -48,11 +48,11 @@ File Summary:
 ----------------------------------------------------------------------
 */
 
-#include "spike/def_aliases.h"
-#include "spike/stl_aliases.h"
+#include <cstdint>
+#include <string>
 
-#include "spike/sml/vector3.h"
-#include "spike/sml/vector4.h"
+#include "vector3.h"
+#include "vector4.h"
 
 namespace sml {
 	/// <summary>
@@ -69,11 +69,11 @@ namespace sml {
 	/// Colour representation using 3 byte values, no alpha channel
 	/// </summary>
 	struct colour24 {
-		u8 r, g, b;
+		uint8_t r, g, b;
 
 		colour24() noexcept : r(0), g(0), b(0) {}
-		colour24(u8 ir, u8 ig, u8 ib) noexcept;
-		explicit colour24(u8 rgb);
+		colour24(uint8_t ir, uint8_t ig, uint8_t ib) noexcept;
+		explicit colour24(uint8_t rgb);
 
 		colour24(const colour24& other) = default;
 		colour24(colour24&& other) = default;
@@ -87,7 +87,7 @@ namespace sml {
 		/// <param name="b">end colour</param>
 		/// <param name="t">interpolation factor</param>
 		/// <returns>interpolated colour</returns>
-		static colour24 Lerp(const colour24& a, const colour24& b, f32 t) noexcept;
+		static colour24 Lerp(const colour24& a, const colour24& b, float t) noexcept;
 
 		/// <summary>
 		/// Converts this colour to vector3 with normalized components (0.0-1.0).
@@ -119,10 +119,10 @@ namespace sml {
 		}
 
 		/// <summary>
-		/// Returns a formatted string for this colour.
+		/// Returns a formatted std::string for this colour.
 		/// </summary>
-		/// <returns>string representation of this colour</returns>
-		string ToString() const noexcept;
+		/// <returns>std::string representation of this colour</returns>
+		std::string ToString() const noexcept;
 
 		static colour24 white;
 		static colour24 black;
@@ -150,12 +150,12 @@ namespace sml {
 	/// Colour representation using 4 byte values
 	/// </summary>
 	struct colour32 {
-		u8 r, g, b, a;
+		uint8_t r, g, b, a;
 
 		colour32() noexcept : r(0), g(0), b(0), a(255) {}
-		colour32(u8 ir, u8 ig, u8 ib, u8 ia = 255) noexcept;
-		colour32(u8 rgb, u8 ia) noexcept;
-		colour32(const colour24& col, u8 ia = 255) noexcept;
+		colour32(uint8_t ir, uint8_t ig, uint8_t ib, uint8_t ia = 255) noexcept;
+		colour32(uint8_t rgb, uint8_t ia) noexcept;
+		colour32(const colour24& col, uint8_t ia = 255) noexcept;
 
 		colour32(const colour32& other) = default;
 		colour32(colour32&& other) = default;
@@ -169,7 +169,7 @@ namespace sml {
 		/// <param name="b">end colour</param>
 		/// <param name="t">interpolation factor</param>
 		/// <returns>interpolated colour</returns>
-		static colour32 Lerp(const colour32& a, const colour32& b, f32 t) noexcept;
+		static colour32 Lerp(const colour32& a, const colour32& b, float t) noexcept;
 
 		/// <summary>
 		/// Converts this colour to vector4 with normalized components (0.0-1.0).
@@ -191,10 +191,10 @@ namespace sml {
 		}
 
 		/// <summary>
-		/// Returns a formatted string for this colour.
+		/// Returns a formatted std::string for this colour.
 		/// </summary>
-		/// <returns>string representation of this colour</returns>
-		string ToString() const noexcept;
+		/// <returns>std::string representation of this colour</returns>
+		std::string ToString() const noexcept;
 
 		static colour32 white;
 		static colour32 black;
@@ -222,11 +222,11 @@ namespace sml {
 	/// Colour representation using 3 float values, no alpha channel
 	/// </summary>
 	struct colour96 {
-		f32 r, g, b;
+		float r, g, b;
 
 		colour96() noexcept : r(0.f), g(0.f), b(0.f) {}
-		colour96(f32 ir, f32 ig, f32 ib) noexcept;
-		explicit colour96(f32 rgb);
+		colour96(float ir, float ig, float ib) noexcept;
+		explicit colour96(float rgb);
 
 		colour96(const colour96& other) = default;
 		colour96(colour96&& other) = default;
@@ -240,7 +240,7 @@ namespace sml {
 		/// <param name="b">end colour</param>
 		/// <param name="t">interpolation factor</param>
 		/// <returns>interpolated colour</returns>
-		static colour96 Lerp(const colour96& a, const colour96& b, f32 t) noexcept;
+		static colour96 Lerp(const colour96& a, const colour96& b, float t) noexcept;
 
 		bool operator==(const colour96& other) const {
 			return r == other.r && g == other.g && b == other.b;
@@ -251,22 +251,22 @@ namespace sml {
 		}
 
 		/// <summary>
-		/// Returns a formatted string for this colour.
+		/// Returns a formatted std::string for this colour.
 		/// </summary>
-		/// <returns>string representation of this colour</returns>
-		string ToString() const noexcept;
+		/// <returns>std::string representation of this colour</returns>
+		std::string ToString() const noexcept;
 	};
 
 	/// <summary>
 	/// Colour representation using 4 float values
 	/// </summary>
 	struct colour128 {
-		f32 r, g, b, a;
+		float r, g, b, a;
 
 		colour128() noexcept : r(0.f), g(0.f), b(0.f), a(1.f) {}
-		colour128(f32 ir, f32 ig, f32 ib, f32 ia = 1.f) noexcept;
-		colour128(f32 rgb, f32 ia = 1.f) noexcept;
-		colour128(const colour96& col, f32 ia = 1.f) noexcept;
+		colour128(float ir, float ig, float ib, float ia = 1.f) noexcept;
+		colour128(float rgb, float ia = 1.f) noexcept;
+		colour128(const colour96& col, float ia = 1.f) noexcept;
 
 		colour128(const colour128& other) = default;
 		colour128(colour128&& other) = default;
@@ -280,7 +280,7 @@ namespace sml {
 		/// <param name="b">end colour</param>
 		/// <param name="t">interpolation factor</param>
 		/// <returns>interpolated colour</returns>
-		static colour128 Lerp(const colour128& a, const colour128& b, f32 t) noexcept;
+		static colour128 Lerp(const colour128& a, const colour128& b, float t) noexcept;
 
 		bool operator==(const colour128& other) const {
 			return r == other.r && g == other.g && b == other.b && a == other.a;
@@ -291,10 +291,10 @@ namespace sml {
 		}
 
 		/// <summary>
-		/// Returns a formatted string for this colour.
+		/// Returns a formatted std::string for this colour.
 		/// </summary>
-		/// <returns>string representation of this colour</returns>
-		string ToString() const noexcept;
+		/// <returns>std::string representation of this colour</returns>
+		std::string ToString() const noexcept;
 	};
 }
 

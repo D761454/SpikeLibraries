@@ -47,16 +47,15 @@ File Summary:
 ----------------------------------------------------------------------
 */
 
+#include <cstdint>
+#include <string>
 #include <algorithm>
 #include <type_traits>
 #include <vector>
 
-#include "spike/def_aliases.h"
-#include "spike/stl_aliases.h"
-
-#include "spike/assetimp/aivector2.h"
-#include "spike/assetimp/aivector3.h"
-#include "spike/assetimp/aivector4.h"
+#include "aivector2.h"
+#include "aivector3.h"
+#include "aivector4.h"
 
 namespace imp {
 	/*default layout*/
@@ -93,16 +92,16 @@ namespace imp {
 	struct SubMesh {
 		vector3 min, max;
 
-		u32 indexOffset = 0;
-		u32 indexCount = 0;
-		u8 materialIdx = 0;
+		uint32_t indexOffset = 0;
+		uint32_t indexCount = 0;
+		uint8_t materialIdx = 0;
 
 		SubMesh() noexcept = default;
 		~SubMesh() {}
 	};
 
 	struct Mesh {
-		string name;
+		std::string name;
 
 		/*each sub mesh used to define a model, holding index offset and count for use with the vertex buffers*/
 		std::vector<SubMesh> subMeshes;
@@ -112,22 +111,22 @@ namespace imp {
 		/*vertex buffer for pos,norm,uv,tangent data (bi-tangent is reconstructed within a shader)*/
 		std::vector<VertexP3N3T2T4> vertices48;
 
-		std::vector<u32> indexBuffer32; // used for meshes with > 65,535 vertices
-		std::vector<u16> indexBuffer16; // used for meshes with <= 65,535 vertices
+		std::vector<uint32_t> indexBuffer32; // used for meshes with > 65,535 vertices
+		std::vector<uint16_t> indexBuffer16; // used for meshes with <= 65,535 vertices
 
-		u8 materialCount = 0;
+		uint8_t materialCount = 0;
 
 		Mesh() noexcept = default;
 		~Mesh() {}
 	};
 
 	struct VertexHash {
-		usize operator()(const VertexP3N3T2& v) const {
-			usize seed = 0;
-			auto hash_combine = [](usize& s, f32 val) {
+		size_t operator()(const VertexP3N3T2& v) const {
+			size_t seed = 0;
+			auto hash_combine = [](size_t& s, float val) {
 				// Normalize -0.0 to 0.0 to prevent bit-pattern mismatches
-				f32 normalized = (val == 0.0f) ? 0.0f : val;
-				s ^= std::hash<f32>{}(normalized)+0x9e3779b9 + (s << 6) + (s >> 2);
+				float normalized = (val == 0.0f) ? 0.0f : val;
+				s ^= std::hash<float>{}(normalized)+0x9e3779b9 + (s << 6) + (s >> 2);
 				};
 
 			hash_combine(seed, v.position.x);
@@ -142,12 +141,12 @@ namespace imp {
 			return seed;
 		}
 
-		usize operator()(const VertexP3N3T2T4& v) const {
-			usize seed = 0;
-			auto hash_combine = [](usize& s, f32 val) {
+		size_t operator()(const VertexP3N3T2T4& v) const {
+			size_t seed = 0;
+			auto hash_combine = [](size_t& s, float val) {
 				// Normalize -0.0 to 0.0 to prevent bit-pattern mismatches
-				f32 normalized = (val == 0.0f) ? 0.0f : val;
-				s ^= std::hash<f32>{}(normalized)+0x9e3779b9 + (s << 6) + (s >> 2);
+				float normalized = (val == 0.0f) ? 0.0f : val;
+				s ^= std::hash<float>{}(normalized)+0x9e3779b9 + (s << 6) + (s >> 2);
 				};
 
 			hash_combine(seed, v.position.x);
@@ -176,12 +175,12 @@ namespace imp {
 	/// <param name="indices">index array used by the submesh</param>
 	template<typename Vertex, typename Index>
 	inline void calculate_submesh_bounds(SubMesh& subMesh, const std::vector<Vertex>& vertices, const std::vector<Index>& indices) {
-		const usize start = subMesh.indexOffset;
+		const size_t start = subMesh.indexOffset;
 		if (start >= indices.size()) return;
 
-		const usize end = std::min(start + subMesh.indexCount, indices.size());
+		const size_t end = std::min(start + subMesh.indexCount, indices.size());
 		bool hasBounds = false;
-		for (usize i = start; i < end; ++i) {
+		for (size_t i = start; i < end; ++i) {
 			const imp::vector3& position = vertices[indices[i]].position;
 			if (!hasBounds) {
 				subMesh.min = position;

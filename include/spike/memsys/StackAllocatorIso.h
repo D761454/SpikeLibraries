@@ -57,15 +57,15 @@ File Summary:
 #include <vector>
 #include <algorithm>
 #include <cstddef>
+#include <cstdarg>
 #include <cassert>
 #include <string>
 #include <stdexcept>
 #include <exception>
 
-#include "spike/def_aliases.h"
-#include "spike/error.hpp"
+#include <spike/error.hpp>
 
-#include "spike/memsys/Allocator.h"
+#include "Allocator.h"
 
 namespace memsys {
 	/// <summary>
@@ -75,14 +75,14 @@ namespace memsys {
 	/// </summary>
 	class StackAllocatorIso : Allocator {
 	private:
-		u64 _allocationCount;
-		usize _allocatedMemory;
+		size_t _allocationCount;
+		size_t _allocatedMemory;
 
 		const void* _memoryBase;
-		const usize _memorySize;
+		const size_t _memorySize;
 
-		uptr _start;
-		uptr _end;
+		uintptr_t _start;
+		uintptr_t _end;
 
 		std::vector<void*> _stack;
 		std::vector<void*> _toFree;
@@ -115,7 +115,7 @@ namespace memsys {
 			}
 		}
 
-		bool CalculateAllocationSize(usize headerAdjustment, usize headerSize, usize offsetStorageSize, usize objectAdjustment, usize objectSize, usize& totalSize) const noexcept {
+		bool CalculateAllocationSize(size_t headerAdjustment, size_t headerSize, size_t offsetStorageSize, size_t objectAdjustment, size_t objectSize, size_t& totalSize) const noexcept {
 			return checked_add(headerAdjustment, headerSize, totalSize)
 				&& checked_add(totalSize, offsetStorageSize, totalSize)
 				&& checked_add(totalSize, objectAdjustment, totalSize)
@@ -125,13 +125,13 @@ namespace memsys {
 		}
 
 	public:
-		StackAllocatorIso(const usize memorySize) : 
+		StackAllocatorIso(const size_t memorySize) : 
 			_memoryBase(malloc(memorySize)), 
 			_memorySize(memorySize), 
 			_allocationCount(0), 
 			_allocatedMemory(0),
-			_start(reinterpret_cast<uptr>(_memoryBase) + (sizeof(MemoryHeader) + sizeof(uptr))),
-			_end(reinterpret_cast<uptr>(_memoryBase) + memorySize)
+			_start(reinterpret_cast<uintptr_t>(_memoryBase) + (sizeof(MemoryHeader) + sizeof(uintptr_t))),
+			_end(reinterpret_cast<uintptr_t>(_memoryBase) + memorySize)
 		{
 			if (!_memoryBase) {
 				Report("StackAllocatorIso: memory base is nullptr! malloc failure!");
@@ -140,8 +140,8 @@ namespace memsys {
 				return;
 			}
 
-			_start = reinterpret_cast<uptr>(_memoryBase) + (sizeof(MemoryHeader) + sizeof(uptr));
-			_end = reinterpret_cast<uptr>(_memoryBase) + memorySize;
+			_start = reinterpret_cast<uintptr_t>(_memoryBase) + (sizeof(MemoryHeader) + sizeof(uintptr_t));
+			_end = reinterpret_cast<uintptr_t>(_memoryBase) + memorySize;
 		}
 
 		~StackAllocatorIso() { 
@@ -156,7 +156,7 @@ namespace memsys {
 		/// <param name="size">size of memory chunk to allocate</param>
 		/// <param name="alignment">alignment of object within memory chunk</param>
 		/// <returns>pointer to the memory chunk or nullptr if it could not be allocated</returns>
-		[[nodiscard]] void* Allocate(usize size, usize alignment = alignof(std::max_align_t));
+		[[nodiscard]] void* Allocate(size_t size, size_t alignment = alignof(std::max_align_t));
 
 		/// <summary>
 		/// Allocate a memory chunk of sizeof T, ensuring alignment of T is satisfied
@@ -181,7 +181,7 @@ namespace memsys {
 		/// <param name="alignment">alignment of object within memory chunk</param>
 		/// <returns>pointer to the memory chunk or nullptr if it could not be allocated, paired with an error 
 		/// output, allowing identification of the cause of an allocation failure</returns>
-		[[nodiscard]] std::pair<void*, errlib::Error> CheckedAllocate(usize size, usize alignment = alignof(std::max_align_t));
+		[[nodiscard]] std::pair<void*, errlib::Error> CheckedAllocate(size_t size, size_t alignment = alignof(std::max_align_t));
 
 		/// <summary>
 		/// Allocate a memory chunk of sizeof T, ensuring alignment of T is satisfied
@@ -208,12 +208,12 @@ namespace memsys {
 		void Reset() noexcept;
 
 		inline const void* GetMemoryBase() const { return _memoryBase; }
-		inline const u64 GetAllocationCount() const noexcept { return _allocationCount; }
-		inline const usize GetAllocatedMemory() const noexcept { return _allocatedMemory; }
-		inline const usize GetMemorySize() const noexcept { return _memorySize; }
+		inline const size_t GetAllocationCount() const noexcept { return _allocationCount; }
+		inline const size_t GetAllocatedMemory() const noexcept { return _allocatedMemory; }
+		inline const size_t GetMemorySize() const noexcept { return _memorySize; }
 
-		inline const uptr GetStart() const noexcept { return _start; }
-		inline const uptr GetEnd() const noexcept { return _end; }
+		inline const uintptr_t GetStart() const noexcept { return _start; }
+		inline const uintptr_t GetEnd() const noexcept { return _end; }
 
 		StackAllocatorIso(const StackAllocatorIso&) = delete;
 		StackAllocatorIso(StackAllocatorIso&&) = delete;
@@ -221,37 +221,37 @@ namespace memsys {
 
 #pragma region Implementation
 
-	void* StackAllocatorIso::Allocate(usize size, usize alignment) {
+	void* StackAllocatorIso::Allocate(size_t size, size_t alignment) {
 		if (!_memoryBase || size <= 0) return nullptr;
 
-		const usize headerSize = sizeof(MemoryHeader);
-		const usize offsetStorageSize = sizeof(uptr);
+		const size_t headerSize = sizeof(MemoryHeader);
+		const size_t offsetStorageSize = sizeof(uintptr_t);
 
-		byte* baseAddress = reinterpret_cast<byte*>(const_cast<void*>(_memoryBase)) + _allocatedMemory;
+		unsigned char* baseAddress = reinterpret_cast<unsigned char*>(const_cast<void*>(_memoryBase)) + _allocatedMemory;
 
-		usize headerAdjustment;
-		if (!get_adjustment(reinterpret_cast<uptr>(baseAddress), alignof(MemoryHeader), headerAdjustment).ok())
+		size_t headerAdjustment;
+		if (!get_adjustment(reinterpret_cast<uintptr_t>(baseAddress), alignof(MemoryHeader), headerAdjustment).ok())
 			return nullptr;
 
-		byte* headerAddress = baseAddress + headerAdjustment;
+		unsigned char* headerAddress = baseAddress + headerAdjustment;
 
-		byte* offsetStorageAddress = headerAddress + headerSize;
+		unsigned char* offsetStorageAddress = headerAddress + headerSize;
 
-		byte* objectAddress = offsetStorageAddress + offsetStorageSize;
-		usize objectAdjustment;
-		if (!get_adjustment(reinterpret_cast<uptr>(objectAddress), alignment, objectAdjustment).ok())
+		unsigned char* objectAddress = offsetStorageAddress + offsetStorageSize;
+		size_t objectAdjustment;
+		if (!get_adjustment(reinterpret_cast<uintptr_t>(objectAddress), alignment, objectAdjustment).ok())
 			return nullptr;
 
 		objectAddress += objectAdjustment;
 
-		usize totalSize;
+		size_t totalSize;
 		if (!CalculateAllocationSize(headerAdjustment, headerSize, offsetStorageSize, objectAdjustment, size, totalSize) || !ReserveStackEntry())
 			return nullptr;
 
 		MemoryHeader* mH = std::construct_at(reinterpret_cast<MemoryHeader*>(headerAddress), totalSize);
 
-		uptr offsetToHeader = reinterpret_cast<uptr>(objectAddress) - reinterpret_cast<uptr>(mH);
-		*reinterpret_cast<uptr*>(objectAddress - offsetStorageSize) = offsetToHeader;
+		uintptr_t offsetToHeader = reinterpret_cast<uintptr_t>(objectAddress) - reinterpret_cast<uintptr_t>(mH);
+		*reinterpret_cast<uintptr_t*>(objectAddress - offsetStorageSize) = offsetToHeader;
 
 		void* ptr = reinterpret_cast<void*>(objectAddress);
 		_stack.push_back(ptr);
@@ -265,36 +265,36 @@ namespace memsys {
 	T* StackAllocatorIso::Allocate(Args&&... args) {
 		if (!_memoryBase) return nullptr;
 
-		const usize objectSize = sizeof(T);
-		const usize headerSize = sizeof(MemoryHeader);
-		const usize objectAlignment = alignof(T);
-		const usize offsetStorageSize = sizeof(uptr);
+		const size_t objectSize = sizeof(T);
+		const size_t headerSize = sizeof(MemoryHeader);
+		const size_t objectAlignment = alignof(T);
+		const size_t offsetStorageSize = sizeof(uintptr_t);
 
-		byte* baseAddress = reinterpret_cast<byte*>(const_cast<void*>(_memoryBase)) + _allocatedMemory;
+		unsigned char* baseAddress = reinterpret_cast<unsigned char*>(const_cast<void*>(_memoryBase)) + _allocatedMemory;
 
-		usize headerAdjustment; 
-		if (!get_adjustment(reinterpret_cast<uptr>(baseAddress), alignof(MemoryHeader), headerAdjustment).ok())
+		size_t headerAdjustment; 
+		if (!get_adjustment(reinterpret_cast<uintptr_t>(baseAddress), alignof(MemoryHeader), headerAdjustment).ok())
 			return nullptr;
 
-		byte* headerAddress = baseAddress + headerAdjustment;
+		unsigned char* headerAddress = baseAddress + headerAdjustment;
 
-		byte* offsetStorageAddress = headerAddress + headerSize;
+		unsigned char* offsetStorageAddress = headerAddress + headerSize;
 
-		byte* objectAddress = offsetStorageAddress + offsetStorageSize;
-		usize objectAdjustment;
-		if (!get_adjustment(reinterpret_cast<uptr>(objectAddress), objectAlignment, objectAdjustment).ok())
+		unsigned char* objectAddress = offsetStorageAddress + offsetStorageSize;
+		size_t objectAdjustment;
+		if (!get_adjustment(reinterpret_cast<uintptr_t>(objectAddress), objectAlignment, objectAdjustment).ok())
 			return nullptr;
 
 		objectAddress += objectAdjustment;
 
-		usize totalSize;
+		size_t totalSize;
 		if (!CalculateAllocationSize(headerAdjustment, headerSize, offsetStorageSize, objectAdjustment, objectSize, totalSize) || !ReserveStackEntry())
 			return nullptr;
 
 		MemoryHeader* mH = std::construct_at(reinterpret_cast<MemoryHeader*>(headerAddress), totalSize);
 
-		uptr offsetToHeader = reinterpret_cast<uptr>(objectAddress) - reinterpret_cast<uptr>(mH);
-		*reinterpret_cast<uptr*>(objectAddress - offsetStorageSize) = offsetToHeader;
+		uintptr_t offsetToHeader = reinterpret_cast<uintptr_t>(objectAddress) - reinterpret_cast<uintptr_t>(mH);
+		*reinterpret_cast<uintptr_t*>(objectAddress - offsetStorageSize) = offsetToHeader;
 
 		_stack.push_back(reinterpret_cast<void*>(objectAddress));
 		_allocatedMemory += totalSize;
@@ -325,9 +325,9 @@ namespace memsys {
 		}
 		if (!valid) return false;
 
-		const usize offsetStorageSize = sizeof(uptr);
-		uptr offsetToHeader = *reinterpret_cast<uptr*>(reinterpret_cast<byte*>(ptr) - offsetStorageSize);
-		MemoryHeader* mH = reinterpret_cast<MemoryHeader*>(reinterpret_cast<byte*>(ptr) - offsetToHeader);
+		const size_t offsetStorageSize = sizeof(uintptr_t);
+		uintptr_t offsetToHeader = *reinterpret_cast<uintptr_t*>(reinterpret_cast<unsigned char*>(ptr) - offsetStorageSize);
+		MemoryHeader* mH = reinterpret_cast<MemoryHeader*>(reinterpret_cast<unsigned char*>(ptr) - offsetToHeader);
 
 #if _DEBUG
 		assert(mH->checkVal == kCheckVal && "Check value in memory header for object within the stack allocator is corrupted!");
@@ -355,8 +355,8 @@ namespace memsys {
 			auto pending = std::find(_toFree.begin(), _toFree.end(), _stack.back());
 			if (pending == _toFree.end()) break;
 
-			uptr offsetToHeader2 = *reinterpret_cast<uptr*>(reinterpret_cast<byte*>(*pending) - offsetStorageSize);
-			MemoryHeader* mH2 = reinterpret_cast<MemoryHeader*>(reinterpret_cast<byte*>(*pending) - offsetToHeader2);
+			uintptr_t offsetToHeader2 = *reinterpret_cast<uintptr_t*>(reinterpret_cast<unsigned char*>(*pending) - offsetStorageSize);
+			MemoryHeader* mH2 = reinterpret_cast<MemoryHeader*>(reinterpret_cast<unsigned char*>(*pending) - offsetToHeader2);
 
 			_allocatedMemory -= mH2->size;
 			_allocationCount--;
@@ -367,31 +367,31 @@ namespace memsys {
 		return true;
 	}
 
-	std::pair<void*, errlib::Error> StackAllocatorIso::CheckedAllocate(usize size, usize alignment) {
+	std::pair<void*, errlib::Error> StackAllocatorIso::CheckedAllocate(size_t size, size_t alignment) {
 		if (!_memoryBase || size <= 0)
 			return { nullptr, !_memoryBase ? errlib::Error::FromCode(errlib::ErrorCode_attemptingUseOfNullptr, "StackAllocatorIso.CheckedAllocate: memory base is nullptr!") : errlib::Error(errlib::ErrorCode_invalidArgument, "StackAllocatorIso.CheckedAllocate: allocation size must be > 0!") };
 
-		const usize headerSize = sizeof(MemoryHeader);
-		const usize offsetStorageSize = sizeof(uptr);
+		const size_t headerSize = sizeof(MemoryHeader);
+		const size_t offsetStorageSize = sizeof(uintptr_t);
 
-		byte* baseAddress = reinterpret_cast<byte*>(const_cast<void*>(_memoryBase)) + _allocatedMemory;
+		unsigned char* baseAddress = reinterpret_cast<unsigned char*>(const_cast<void*>(_memoryBase)) + _allocatedMemory;
 
-		usize headerAdjustment;
-		if (auto ex = get_adjustment(reinterpret_cast<uptr>(baseAddress), alignof(MemoryHeader), headerAdjustment); !ex.ok())
+		size_t headerAdjustment;
+		if (auto ex = get_adjustment(reinterpret_cast<uintptr_t>(baseAddress), alignof(MemoryHeader), headerAdjustment); !ex.ok())
 			return { nullptr, ex };
 
-		byte* headerAddress = baseAddress + headerAdjustment;
+		unsigned char* headerAddress = baseAddress + headerAdjustment;
 
-		byte* offsetStorageAddress = headerAddress + headerSize;
+		unsigned char* offsetStorageAddress = headerAddress + headerSize;
 
-		byte* objectAddress = offsetStorageAddress + offsetStorageSize;
-		usize objectAdjustment;
-		if (auto ex = get_adjustment(reinterpret_cast<uptr>(objectAddress), alignment, objectAdjustment); !ex.ok())
+		unsigned char* objectAddress = offsetStorageAddress + offsetStorageSize;
+		size_t objectAdjustment;
+		if (auto ex = get_adjustment(reinterpret_cast<uintptr_t>(objectAddress), alignment, objectAdjustment); !ex.ok())
 			return { nullptr, ex };
 
 		objectAddress += objectAdjustment;
 
-		usize totalSize;
+		size_t totalSize;
 		if (!CalculateAllocationSize(headerAdjustment, headerSize, offsetStorageSize, objectAdjustment, size, totalSize))
 			return { nullptr, errlib::Error::FromCode(errlib::ErrorCode_outOfMemory, "StackAllocatorIso.CheckedAllocate: allocation size plus allocator overhead exceeds available memory.") };
 		if (!ReserveStackEntry())
@@ -399,8 +399,8 @@ namespace memsys {
 
 		MemoryHeader* mH = std::construct_at(reinterpret_cast<MemoryHeader*>(headerAddress), totalSize);
 
-		uptr offsetToHeader = reinterpret_cast<uptr>(objectAddress) - reinterpret_cast<uptr>(mH);
-		*reinterpret_cast<uptr*>(objectAddress - offsetStorageSize) = offsetToHeader;
+		uintptr_t offsetToHeader = reinterpret_cast<uintptr_t>(objectAddress) - reinterpret_cast<uintptr_t>(mH);
+		*reinterpret_cast<uintptr_t*>(objectAddress - offsetStorageSize) = offsetToHeader;
 
 		void* ptr = reinterpret_cast<void*>(objectAddress);
 		_stack.push_back(ptr);
@@ -415,29 +415,29 @@ namespace memsys {
 		if (!_memoryBase)
 			return { nullptr, !_memoryBase ? errlib::Error::FromCode(errlib::ErrorCode_attemptingUseOfNullptr, "StackAllocatorIso.CheckedAllocate: memory base is nullptr!") : errlib::Error(errlib::ErrorCode_invalidArgument, "StackAllocator.CheckedAllocate: allocation size must be > 0!") };
 
-		const usize objectSize = sizeof(T);
-		const usize headerSize = sizeof(MemoryHeader);
-		const usize objectAlignment = alignof(T);
-		const usize offsetStorageSize = sizeof(uptr);
+		const size_t objectSize = sizeof(T);
+		const size_t headerSize = sizeof(MemoryHeader);
+		const size_t objectAlignment = alignof(T);
+		const size_t offsetStorageSize = sizeof(uintptr_t);
 
-		byte* baseAddress = reinterpret_cast<byte*>(const_cast<void*>(_memoryBase)) + _allocatedMemory;
+		unsigned char* baseAddress = reinterpret_cast<unsigned char*>(const_cast<void*>(_memoryBase)) + _allocatedMemory;
 
-		usize headerAdjustment;
-		if (auto ex = get_adjustment(reinterpret_cast<uptr>(baseAddress), alignof(MemoryHeader), headerAdjustment); !ex.ok())
+		size_t headerAdjustment;
+		if (auto ex = get_adjustment(reinterpret_cast<uintptr_t>(baseAddress), alignof(MemoryHeader), headerAdjustment); !ex.ok())
 			return { nullptr, ex };
 
-		byte* headerAddress = baseAddress + headerAdjustment;
+		unsigned char* headerAddress = baseAddress + headerAdjustment;
 
-		byte* offsetStorageAddress = headerAddress + headerSize;
+		unsigned char* offsetStorageAddress = headerAddress + headerSize;
 
-		byte* objectAddress = offsetStorageAddress + offsetStorageSize;
-		usize objectAdjustment;
-		if (auto ex = get_adjustment(reinterpret_cast<uptr>(objectAddress), objectAlignment, objectAdjustment); !ex.ok())
+		unsigned char* objectAddress = offsetStorageAddress + offsetStorageSize;
+		size_t objectAdjustment;
+		if (auto ex = get_adjustment(reinterpret_cast<uintptr_t>(objectAddress), objectAlignment, objectAdjustment); !ex.ok())
 			return { nullptr, ex };
 
 		objectAddress += objectAdjustment;
 
-		usize totalSize;
+		size_t totalSize;
 		if (!CalculateAllocationSize(headerAdjustment, headerSize, offsetStorageSize, objectAdjustment, objectSize, totalSize))
 			return { nullptr, errlib::Error::FromCode(errlib::ErrorCode_outOfMemory, "StackAllocatorIso.CheckedAllocate: allocation size plus allocator overhead exceeds available memory.") };
 		if (!ReserveStackEntry())
@@ -445,8 +445,8 @@ namespace memsys {
 
 		MemoryHeader* mH = std::construct_at(reinterpret_cast<MemoryHeader*>(headerAddress), totalSize);
 
-		uptr offsetToHeader = reinterpret_cast<uptr>(objectAddress) - reinterpret_cast<uptr>(mH);
-		*reinterpret_cast<uptr*>(objectAddress - offsetStorageSize) = offsetToHeader;
+		uintptr_t offsetToHeader = reinterpret_cast<uintptr_t>(objectAddress) - reinterpret_cast<uintptr_t>(mH);
+		*reinterpret_cast<uintptr_t*>(objectAddress - offsetStorageSize) = offsetToHeader;
 
 		_stack.push_back(reinterpret_cast<void*>(objectAddress));
 		_allocatedMemory += totalSize;
@@ -470,7 +470,7 @@ namespace memsys {
 			return errlib::Error(); // not technically an error
 
 		if (!is_pointer_owned(ptr, _start, _end)) {
-			return errlib::Error::FromCode(errlib::ErrorCode_invalidArgument, "StackAllocator.CheckedFree: pointer is not owned by this allocator! " + std::to_string(reinterpret_cast<uptr>(ptr)));
+			return errlib::Error::FromCode(errlib::ErrorCode_invalidArgument, "StackAllocator.CheckedFree: pointer is not owned by this allocator! " + std::to_string(reinterpret_cast<uintptr_t>(ptr)));
 		}
 
 		if (_stack.empty()) {
@@ -483,9 +483,9 @@ namespace memsys {
 		}
 		if (!valid) return errlib::Error::FromCode(errlib::ErrorCode_invalidArgument, "StackAllocator.CheckedFree: pointer is not to an active object!");
 
-		const usize offsetStorageSize = sizeof(uptr);
-		uptr offsetToHeader = *reinterpret_cast<uptr*>(reinterpret_cast<byte*>(ptr) - offsetStorageSize);
-		MemoryHeader* mH = reinterpret_cast<MemoryHeader*>(reinterpret_cast<byte*>(ptr) - offsetToHeader);
+		const size_t offsetStorageSize = sizeof(uintptr_t);
+		uintptr_t offsetToHeader = *reinterpret_cast<uintptr_t*>(reinterpret_cast<unsigned char*>(ptr) - offsetStorageSize);
+		MemoryHeader* mH = reinterpret_cast<MemoryHeader*>(reinterpret_cast<unsigned char*>(ptr) - offsetToHeader);
 
 #if _DEBUG
 		assert(mH->checkVal == kCheckVal && "Check value in memory header for object within the stack allocator is corrupted!");
@@ -514,8 +514,8 @@ namespace memsys {
 			auto pending = std::find(_toFree.begin(), _toFree.end(), _stack.back());
 			if (pending == _toFree.end()) break;
 
-			uptr offsetToHeader2 = *reinterpret_cast<uptr*>(reinterpret_cast<byte*>(*pending) - offsetStorageSize);
-			MemoryHeader* mH2 = reinterpret_cast<MemoryHeader*>(reinterpret_cast<byte*>(*pending) - offsetToHeader2);
+			uintptr_t offsetToHeader2 = *reinterpret_cast<uintptr_t*>(reinterpret_cast<unsigned char*>(*pending) - offsetStorageSize);
+			MemoryHeader* mH2 = reinterpret_cast<MemoryHeader*>(reinterpret_cast<unsigned char*>(*pending) - offsetToHeader2);
 
 			_allocatedMemory -= mH2->size;
 			_allocationCount--;

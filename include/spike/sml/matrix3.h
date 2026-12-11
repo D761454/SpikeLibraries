@@ -47,12 +47,13 @@ File Summary:
 ----------------------------------------------------------------------
 */
 
+#include <algorithm>
+#include <iterator>
 #include <cassert>
 #include <array>
+#include <cstdint>
 
-#include "spike/def_aliases.h"
-
-#include "spike/sml/vector3.h"
+#include "vector3.h"
 
 namespace sml {
 	/// <summary>
@@ -62,9 +63,8 @@ namespace sml {
 	/// </summary>
 	struct matrix3 {
 	private:
-		std::array<f32, 9> _data;
-
-		using data_size_type = std::array<f32, 9>::size_type;
+		std::array<float, 9> _data;
+		using data_size_type = std::array<float, 9>::size_type;
 
 	public:
 		static matrix3 identity;
@@ -72,11 +72,11 @@ namespace sml {
 
 		matrix3() noexcept : _data({}) {}
 		
-		matrix3(f32(&arr)[9]) noexcept {
+		matrix3(float(&arr)[9]) noexcept {
 			std::copy(std::cbegin(arr), std::cend(arr), std::begin(_data));
 		}
 
-		constexpr explicit matrix3(const std::array<f32, 9>& arr) noexcept : _data(arr) {}
+		constexpr explicit matrix3(const std::array<float, 9>& arr) noexcept : _data(arr) {}
 
 		/// <summary>
 		/// Access to an element by index (0..8).
@@ -84,7 +84,7 @@ namespace sml {
 		/// </summary>
 		/// <param name="index">element index in the range 0..8</param>
 		/// <returns>reference to selected matrix element</returns>
-		inline f32& operator[](const i32 index) {
+		inline float& operator[](const int32_t index) {
 			assert(index < 9 && "Index Out of Range! matrix3 data in range 0-8.");
 
 			return _data[index];
@@ -96,7 +96,7 @@ namespace sml {
 		/// </summary>
 		/// <param name="index">element index in the range 0..8</param>
 		/// <returns>selected matrix element</returns>
-		inline const f32 operator[](const i32 index) const {
+		inline const float operator[](const int32_t index) const {
 			assert(index < 9 && "Index Out of Range! matrix3 data in range 0-8.");
 
 			return _data[index];
@@ -106,7 +106,7 @@ namespace sml {
 		/// The determinant of the matrix.
 		/// </summary>
 		/// <returns>determinant of this matrix</returns>
-		f32	Determinant() const noexcept;
+		float	Determinant() const noexcept;
 
 		/// <summary>
 		/// The inverse of this matrix.
@@ -142,21 +142,21 @@ namespace sml {
 		/// </summary>
 		/// <param name="index">column index in the range 0..2</param>
 		/// <returns>selected matrix column</returns>
-		sml::vector3 GetColumn(const i32 index) const;
+		sml::vector3 GetColumn(const int32_t index) const;
 		/// <summary>
 		/// Returns the row assembled from the columns at index (0..2).
 		/// </summary>
 		/// <param name="index">row index in the range 0..2</param>
 		/// <returns>selected matrix row</returns>
-		sml::vector3 GetRow(const i32 index) const;
+		sml::vector3 GetRow(const int32_t index) const;
 
-		void SetColumn(const i32 index, const sml::vector3& column);
-		void SetRow(const i32 index, const sml::vector3& row);
+		void SetColumn(const int32_t index, const sml::vector3& column);
+		void SetRow(const int32_t index, const sml::vector3& row);
 
 		matrix3 operator+(const matrix3& other) const;
 		matrix3 operator-(const matrix3& other) const;
 
-		matrix3 operator*(const f32& scalar) const;
+		matrix3 operator*(const float& scalar) const;
 
 		matrix3 operator*(const matrix3& other) const;
 		vector3 operator*(const vector3& other) const;
@@ -166,8 +166,8 @@ namespace sml {
 		bool operator==(const matrix3& other) const;
 		bool operator!=(const matrix3& other) const;
 
-		const f32* Data() const noexcept { return &_data[0]; }
-		f32* Data() noexcept { return &_data[0]; }
+		const float* Data() const noexcept { return &_data[0]; }
+		float* Data() noexcept { return &_data[0]; }
 	};
 }
 

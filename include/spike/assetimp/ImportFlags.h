@@ -36,30 +36,30 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #ifndef __ASSET_IMP_IMPORT_FLAGS_H
 #define __ASSET_IMP_IMPORT_FLAGS_H
 
-#include "spike/def_aliases.h"
+#include <cstdint>
 
 namespace imp {
 	/// <summary>
 	/// flags used on import, modifying what data is read, generated or modifying the data post parsing
 	/// </summary>
-	enum ImportFlags_ : u32 {
-		ImportFlags_none = 0,
-		ImportFlags_triangulateFaces = 1 << 0, // if a mesh does not have triangular faces, and they are desired, imported meshes will have extra indices added to ensure triangular faces
-		ImportFlags_pbrImport = 1 << 1, // data is loaded in as (position, normal, uv, tangent)
-		ImportFlags_importTangents = 1 << 2, // import tangents if present, or generates them if not (generates missing UVs or Normals if needed, if neither are present, will not generate tangents)
-		ImportFlags_importColours = 1 << 3, // (currently unavailable with the current buffers) imports vertex colours
-		ImportFlags_vec3UVs = 1 << 4, // imports UVs as vector3 data
-		ImportFlags_generateMissingNormals = 1 << 5, 
-		ImportFlags_generateMissingUVs = 1 << 6,
-		ImportFlags_importMeshes = 1 << 7, // import all meshes from the asset file, if meshes are present
-		ImportFlags_importTextures = 1 << 8, // import textures from the asset file, if textures are referenced
-		ImportFlags_importAnimations = 1 << 9, // import animations form the asset file, if animations ore present
-		ImportFlags_splitLargeMeshes = 1 << 10, // splits a large mesh into many sub meshes (meshes are already split by material, this will divide/split the buffers)
-		ImportFlags_improveCacheLocality = 1 << 11, // reorders vertices and indices to improve fetching (mesh optimization)
-		ImportFlags_populateArmatureData = 1 << 12,
-		ImportFlags_flipUVs = 1 << 13, // flips UVs along the Y axis
-		ImportFlags_flipWindingOrder = 1 << 14, // swaps the last 2 indexes every 3 to swap winding order
-		ImportFlags_flipTextureYOnImport = 1 << 15, // flips a texture on the Y during import
+	enum class ImportFlags : uint32_t {
+		none = 0,
+		triangulateFaces = 1 << 0, // if a mesh does not have triangular faces, and they are desired, imported meshes will have extra indices added to ensure triangular faces
+		pbrImport = 1 << 1, // data is loaded in as (position, normal, uv, tangent)
+		importTangents = 1 << 2, // import tangents if present, or generates them if not (generates missing UVs or Normals if needed, if neither are present, will not generate tangents)
+		importColours = 1 << 3, // (currently unavailable with the current buffers) imports vertex colours
+		vec3UVs = 1 << 4, // imports UVs as vector3 data
+		generateMissingNormals = 1 << 5, 
+		generateMissingUVs = 1 << 6,
+		importMeshes = 1 << 7, // import all meshes from the asset file, if meshes are present
+		importTextures = 1 << 8, // import textures from the asset file, if textures are referenced
+		importAnimations = 1 << 9, // import animations form the asset file, if animations ore present
+		splitLargeMeshes = 1 << 10, // splits a large mesh into many sub meshes (meshes are already split by material, this will divide/split the buffers)
+		improveCacheLocality = 1 << 11, // reorders vertices and indices to improve fetching (mesh optimization)
+		populateArmatureData = 1 << 12,
+		flipUVs = 1 << 13, // flips UVs along the Y axis
+		flipWindingOrder = 1 << 14, // swaps the last 2 indexes every 3 to swap winding order
+		flipTextureYOnImport = 1 << 15, // flips a texture on the Y during import
 	};
 }
 

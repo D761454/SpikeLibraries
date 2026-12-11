@@ -47,15 +47,16 @@ File Summary:
 ----------------------------------------------------------------------
 */
 
+#include <algorithm>
+#include <iterator>
 #include <cassert>
 #include <array>
+#include <cstdint>
 
-#include "spike/def_aliases.h"
-
-#include "spike/sml/vector3.h"
-#include "spike/sml/vector4.h"
-#include "spike/sml/quaternion.h"
-#include "spike/sml/frustumplane.h"
+#include "vector3.h"
+#include "vector4.h"
+#include "quaternion.h"
+#include "frustumplane.h"
 
 namespace sml {
 	/// <summary>
@@ -66,9 +67,9 @@ namespace sml {
 	/// </summary>
 	struct matrix4 {
 	private:
-		std::array<f32, 16> _data;
+		std::array<float, 16> _data;
 
-		using data_size_type = std::array<f32, 16>::size_type;
+		using data_size_type = std::array<float, 16>::size_type;
 
 	public:
 		static matrix4 identity;
@@ -76,11 +77,11 @@ namespace sml {
 
 		matrix4() noexcept : _data({}) {}
 		
-		matrix4(f32(&arr)[16]) noexcept {
+		matrix4(float(&arr)[16]) noexcept {
 			std::copy(std::cbegin(arr), std::cend(arr), std::begin(_data));
 		}
 
-		constexpr explicit matrix4(const std::array<f32, 16>& arr) noexcept : _data(arr) {}
+		constexpr explicit matrix4(const std::array<float, 16>& arr) noexcept : _data(arr) {}
 
 		/// <summary>
 		/// Access to an element by index (0..15).
@@ -88,7 +89,7 @@ namespace sml {
 		/// </summary>
 		/// <param name="index">element index in the range 0..15</param>
 		/// <returns>reference to selected matrix element</returns>
-		inline f32& operator[](const i32 index) {
+		inline float& operator[](const int32_t index) {
 			assert(index < 16 && "Index Out of Range! matrix4 data in range 0-15.");
 
 			return _data[index];
@@ -100,7 +101,7 @@ namespace sml {
 		/// </summary>
 		/// <param name="index">element index in the range 0..15</param>
 		/// <returns>selected matrix element</returns>
-		inline const f32 operator[](const i32 index) const {
+		inline const float operator[](const int32_t index) const {
 			assert(index < 16 && "Index Out of Range! matrix4 data in range 0-15.");
 
 			return _data[index];
@@ -110,7 +111,7 @@ namespace sml {
 		/// The determinant of the matrix.
 		/// </summary>
 		/// <returns>determinant of this matrix</returns>
-		f32	Determinant() const noexcept;
+		float	Determinant() const noexcept;
 
 		/// <summary>
 		/// The inverse of this matrix.
@@ -187,7 +188,7 @@ namespace sml {
 		/// <param name="zNear">near clipping distance</param>
 		/// <param name="zFar">far clipping distance</param>
 		/// <returns>perspective frustum matrix</returns>
-		static matrix4 Frustum(f32 left, f32 right, f32 bottom, f32 top, f32 zNear, f32 zFar) noexcept;
+		static matrix4 Frustum(float left, float right, float bottom, float top, float zNear, float zFar) noexcept;
 		/// <summary>
 		/// This function returns a projection matrix with viewing frustum that has a near plane defined by the coordinates that were passed in.
 		/// </summary>
@@ -211,7 +212,7 @@ namespace sml {
 		/// <param name="bottom">bottom boundary</param><param name="top">top boundary</param>
 		/// <param name="zNear">near clipping distance</param><param name="zFar">far clipping distance</param>
 		/// <returns>orthographic projection matrix</returns>
-		static matrix4 Ortho(f32 left, f32 right, f32 bottom, f32 top, f32 zNear, f32 zFar) noexcept;
+		static matrix4 Ortho(float left, float right, float bottom, float top, float zNear, float zFar) noexcept;
 		/// <summary>Creates an orthographic projection matrix from frustum planes.</summary>
 		/// <param name="fPlane">frustum plane values</param>
 		/// <returns>orthographic projection matrix</returns>
@@ -225,7 +226,7 @@ namespace sml {
 		/// <param name="zNear">near clipping distance</param>
 		/// <param name="zFar">far clipping distance</param>
 		/// <returns>perspective projection matrix</returns>
-		static matrix4 Perspective(f32 fov, f32 aspect, f32 zNear, f32 zFar) noexcept;
+		static matrix4 Perspective(float fov, float aspect, float zNear, float zFar) noexcept;
 
 		/// <summary>
 		/// Creates a rotation matrix (column-major).
@@ -308,21 +309,21 @@ namespace sml {
 		/// </summary>
 		/// <param name="index">column index in the range 0..3</param>
 		/// <returns>selected matrix column</returns>
-		sml::vector4 GetColumn(const i32 index) const;
+		sml::vector4 GetColumn(const int32_t index) const;
 		/// <summary>
 		/// Returns the row assembled from the columns at index (0..3).
 		/// </summary>
 		/// <param name="index">row index in the range 0..3</param>
 		/// <returns>selected matrix row</returns>
-		sml::vector4 GetRow(const i32 index) const;
+		sml::vector4 GetRow(const int32_t index) const;
 
-		void SetColumn(const i32 index, const sml::vector4& column);
-		void SetRow(const i32 index, const sml::vector4& row);
+		void SetColumn(const int32_t index, const sml::vector4& column);
+		void SetRow(const int32_t index, const sml::vector4& row);
 
 		matrix4 operator+(const matrix4& other) const;
 		matrix4 operator-(const matrix4& other) const;
 
-		matrix4 operator*(const f32& scalar) const;
+		matrix4 operator*(const float& scalar) const;
 
 		matrix4 operator*(const matrix4& other) const;
 		vector3 operator*(const vector3& other) const;
@@ -330,8 +331,8 @@ namespace sml {
 		bool operator==(const matrix4& other) const;
 		bool operator!=(const matrix4& other) const;
 
-		const f32* Data() const noexcept { return &_data[0]; }
-		f32* Data() noexcept { return &_data[0]; }
+		const float* Data() const noexcept { return &_data[0]; }
+		float* Data() noexcept { return &_data[0]; }
 	};
 }
 

@@ -33,20 +33,21 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 ----------------------------------------------------------------------
 */
 
-#include "spike/assetimp/Importer.hpp"
+#include <spike/assetimp/Importer.hpp>
 
+#include <cstdint>
+#include <string>
 #include <cassert>
 #include <exception>
 #include <new>
 
-#include "spike/def_aliases.h"
-#include "spike/stl_aliases.h"
+#include <spike/error.hpp>
 
-#include "spike/assetimp/BaseImporter.h"
-#include "spike/assetimp/ImporterRegistry.h"
-#include "spike/assetimp/aicollection.h"
+#include <spike/assetimp/BaseImporter.h>
+#include <spike/assetimp/ImporterRegistry.h>
+#include <spike/assetimp/aicollection.h>
 
-imp::Importer::Importer() : importers(), scene(nullptr), lastError(), pp(0) {
+imp::Importer::Importer() : importers(), scene(nullptr), lastError(), impFlags(0) {
 	get_importer_instances(importers);
 }
 
@@ -56,11 +57,11 @@ imp::Importer::~Importer() {
 	scene = nullptr;
 }
 
-const imp::Collection* imp::Importer::ReadFile(const string& path) {
-	return ReadFile(path, pp);
+const imp::Collection* imp::Importer::ReadFile(const std::string& path) {
+	return ReadFile(path, impFlags);
 }
 
-const imp::Collection* imp::Importer::ReadFile(const string& path, u32 ppSteps) {
+const imp::Collection* imp::Importer::ReadFile(const std::string& path, uint32_t flags) {
 	FreeCollection();
 	lastError = {};
 	if (path.empty()) {
@@ -74,7 +75,7 @@ const imp::Collection* imp::Importer::ReadFile(const string& path, u32 ppSteps) 
 			assert(importer && "Importer registry contains a null importer.");
 			if (!importer || !importer->CanParse(path)) continue;
 			foundImporter = true;
-			importer->SetFlags(ppSteps);
+			importer->SetFlags(flags);
 			scene = importer->ReadFile(path);
 			if (scene) {
 				lastError = {};
@@ -111,7 +112,7 @@ void imp::Importer::FreeCollection() {
 	scene = nullptr;
 }
 
-bool imp::Importer::IsExtensionSupported(const string& extn) const {
+bool imp::Importer::IsExtensionSupported(const std::string& extn) const {
 	for (auto* bi : importers) {
 		if (bi && bi->SupportsExtension(extn)) return true;
 	}

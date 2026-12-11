@@ -81,17 +81,17 @@ namespace fileacc {
 	template<typename T>
 	[[nodiscard]] inline bool read(std::ifstream& ifs, T& obj) {
 		static_assert(std::is_trivially_copyable_v<T>, "Reading from file requires trivially copyable elements");
-		if (!ifs) throw std::runtime_error("Output stream is not open");
+		if (!ifs) throw std::runtime_error("Input stream is not open");
 		ifs.read(reinterpret_cast<char*>(&obj), static_cast<std::streamsize>(sizeof(obj)));
-		return ifs.good();
+		return static_cast<bool>(ifs);
 	}
 
 	template<typename T>
 	[[nodiscard]] inline bool read(std::ifstream& ifs, std::span<T> objArr) {
 		static_assert(std::is_trivially_copyable_v<T>, "Reading from file requires trivially copyable elements");
-		if (!ifs) throw std::runtime_error("Output stream is not open");
+		if (!ifs) throw std::runtime_error("Input stream is not open");
 		ifs.read(reinterpret_cast<char*>(objArr.data()), static_cast<std::streamsize>(objArr.size_bytes()));
-		return ifs.good();
+		return static_cast<bool>(ifs);
 	}
 
 	template<>
@@ -122,7 +122,7 @@ namespace fileacc {
 	/// <param name="value">size of object to place</param>
 	/// <param name="boundary">desired alignment boundary to align with</param>
 	/// <returns>the total size needed per object of size 'value'</returns>
-	inline uint64_t align_to_boundary(uint64_t value, uint64_t boundary) noexcept {
+	inline size_t align_to_boundary(size_t value, size_t boundary) noexcept {
 		return (value + boundary - 1) & ~(boundary - 1);
 	}
 
@@ -132,9 +132,9 @@ namespace fileacc {
 	/// <param name="currentPosition">value to align</param>
 	/// <param name="boundary">desired alignment boundary to align with</param>
 	/// <returns>the bytes required to pad to reach the boundary</returns>
-	inline uint64_t padding_needed(uint64_t currentPosition, uint64_t boundary) noexcept {
-		uint64_t aligned = align_to_boundary(currentPosition, boundary);
-		return static_cast<uint64_t>(aligned - currentPosition);
+	inline size_t padding_needed(size_t currentPosition, size_t boundary) noexcept {
+		size_t aligned = align_to_boundary(currentPosition, boundary);
+		return aligned - currentPosition;
 	}
 
 	/// <summary>
@@ -142,10 +142,10 @@ namespace fileacc {
 	/// </summary>
 	/// <param name="ofs">file stream currently in use</param>
 	/// <param name="alignment">desired boundary to align with</param>
-	inline void pad_to_boundary(std::ofstream& ofs, uint64_t alignment = 64) {
+	inline void pad_to_boundary(std::ofstream& ofs, size_t alignment = 64) {
 		if (!ofs) throw std::runtime_error("Output stream is not open");
-		uint64_t currentPos = ofs.tellp();
-		uint64_t namePadding = padding_needed(currentPos, alignment);
+		size_t currentPos = static_cast<size_t>(ofs.tellp());
+		size_t namePadding = padding_needed(currentPos, alignment);
 		if (namePadding > 0) {
 			std::vector<uint8_t> pad(namePadding, 0);
 			ofs.write(reinterpret_cast<const char*>(pad.data()), namePadding);
@@ -158,7 +158,7 @@ namespace fileacc {
 	/// </summary>
 	/// <param name="ifs">file stream currently in use</param>
 	/// <param name="alignment">desired boundary to align with</param>
-	inline void align_self(std::ifstream& ifs, uint64_t alignment = 64) {
+	inline void align_self(std::ifstream& ifs, size_t alignment = 64) {
 		ifs.seekg(align_to_boundary(ifs.tellg(), alignment), std::ios::beg);
 	}
 }

@@ -28,10 +28,10 @@ STL Types also include:
 using string = std::string;
 using string_view = std::string_view;
 
-template<typename T>
-using uset = std::unordered_set<T>;
+template<typename Key, typename Hash = std::hash<Key>>
+using uset = std::unordered_set<Key, Hash>;
 
-template<typename T, typename Y, typename U = std::hash<T>>
-using umap = std::unordered_map<T, Y, U>;
+template<typename Key, typename T, typename Hash = std::hash<Key>>
+using umap = std::unordered_map<Key, T, Hash>;
 
 #endif

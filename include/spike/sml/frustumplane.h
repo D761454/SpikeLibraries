@@ -46,14 +46,12 @@ File Summary:
 ----------------------------------------------------------------------
 */
 
-#include "spike/def_aliases.h"
-
 namespace sml {
 	/// <summary>
 	/// Describes the six planes of a view frustum.
 	/// </summary>
 	struct FrustumPlane {
-		f32 bottom, left, right, top, zNear, zFar;
+		float bottom, left, right, top, zNear, zFar;
 	};
 }
 

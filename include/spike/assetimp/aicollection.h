@@ -46,13 +46,12 @@ File Summary:
 ----------------------------------------------------------------------
 */
 
+#include <string>
 #include <vector>
 
-#include "spike/stl_aliases.h"
-
-#include "spike/assetimp/aimesh.h"
-#include "spike/assetimp/aishader.h"
-#include "spike/assetimp/aitexture.h"
+#include "aimesh.h"
+#include "aishader.h"
+#include "aitexture.h"
 
 namespace imp {
 	struct Collection {
@@ -60,7 +59,7 @@ namespace imp {
 		std::vector<Texture> textures;
 		std::vector<ShaderProgram> shaders;
 
-		string name;
+		std::string name;
 
 		Collection() noexcept {}
 		~Collection() = default;

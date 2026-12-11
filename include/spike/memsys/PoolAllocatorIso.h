@@ -53,10 +53,11 @@ File Summary:
 #include <array>
 #include <cassert>
 #include <type_traits>
+#include <cstdarg>
 
 #include "spike/def_aliases.h"
 
-#include "spike/memsys/Allocator.h"
+#include "Allocator.h"
 
 namespace memsys {
 
@@ -65,7 +66,7 @@ namespace memsys {
     /// This is useful for allocating many small objects of the same size, such as particles or game entities.
     /// This Iso version manages its memory itself.
     /// </summary>
-    template<class T, usize Capacity>
+    template<class T, size_t Capacity>
     class PoolAllocatorIso : Allocator {
         static_assert(Capacity > 0);
         static_assert(std::is_nothrow_destructible_v<T>, "PoolAllocatorIso requires a non-throwing T destructor");
@@ -80,20 +81,20 @@ namespace memsys {
         };
 
         Chunk* _free = nullptr;
-        u64 _allocationCount = 0;
-        usize _allocatedMemory = 0;
+        size_t _allocationCount = 0;
+        size_t _allocatedMemory = 0;
 
         std::array<Chunk, Capacity> _pool{};
 
-        const uptr _start;
-        const uptr _end;
+        const uintptr_t _start;
+        const uintptr_t _end;
 
     public:
         PoolAllocatorIso() noexcept :
-            _start(reinterpret_cast<uptr>(&_pool)),
-            _end(reinterpret_cast<uptr>(&_pool) + (Capacity * sizeof(Chunk))) {
+            _start(reinterpret_cast<uintptr_t>(&_pool)),
+            _end(reinterpret_cast<uintptr_t>(&_pool) + (Capacity * sizeof(Chunk))) {
 
-            for (usize i = 0; i + 1 < Capacity; ++i) _pool[i].next = &_pool[i + 1];
+            for (size_t i = 0; i + 1 < Capacity; ++i) _pool[i].next = &_pool[i + 1];
             _pool.back().next = nullptr;
             _free = &_pool.front();
         }
@@ -121,12 +122,12 @@ namespace memsys {
         /// </summary>
         void Reset() noexcept;
 
-        inline const u64 GetAllocationCount() const noexcept { return _allocationCount; }
-        inline const usize GetAllocatedMemory() const noexcept { return _allocatedMemory; }
-        inline const usize GetMemorySize() const noexcept { return Capacity * sizeof(Chunk); }
+        inline const size_t GetAllocationCount() const noexcept { return _allocationCount; }
+        inline const size_t GetAllocatedMemory() const noexcept { return _allocatedMemory; }
+        inline const size_t GetMemorySize() const noexcept { return Capacity * sizeof(Chunk); }
 
-        inline const uptr GetStart() const noexcept { return _start; }
-        inline const uptr GetEnd() const noexcept { return _end; }
+        inline const uintptr_t GetStart() const noexcept { return _start; }
+        inline const uintptr_t GetEnd() const noexcept { return _end; }
 
         PoolAllocatorIso(const PoolAllocatorIso&) = delete;
         PoolAllocatorIso(PoolAllocatorIso&&) = delete;
@@ -134,7 +135,7 @@ namespace memsys {
 
 #pragma region Implementation
 
-    template<class T, usize Capacity> template<typename... Args>
+    template<class T, size_t Capacity> template<typename... Args>
     T* PoolAllocatorIso<T, Capacity>::Create(Args&&... args) {
         if (!_free) return nullptr;
 
@@ -159,13 +160,13 @@ namespace memsys {
         return nullptr;
     }
 
-    template<class T, usize Capacity>
+    template<class T, size_t Capacity>
     bool PoolAllocatorIso<T, Capacity>::Destroy(T* ptr) {
         if (!ptr) return true; // not technically an error
         if (!is_pointer_owned(ptr, _start, _end)) return false;
 
         Chunk* chunk = nullptr;
-        for (usize i = 0; i < Capacity; ++i) {
+        for (size_t i = 0; i < Capacity; ++i) {
             if (reinterpret_cast<T*>(_pool[i].storage) == ptr) {
                 chunk = &_pool[i];
                 break;
@@ -187,9 +188,9 @@ namespace memsys {
         return true;
     }
 
-    template<class T, usize Capacity>
+    template<class T, size_t Capacity>
     void PoolAllocatorIso<T, Capacity>::Reset() noexcept {
-        for (usize i = 0; i < Capacity; ++i) {
+        for (size_t i = 0; i < Capacity; ++i) {
             Chunk* candidate = &_pool[i];
             bool isFree = false;
             for (Chunk* freeChunk = _free; freeChunk; freeChunk = freeChunk->next) {
@@ -203,7 +204,7 @@ namespace memsys {
         }
 
         _free = &_pool.front();
-        for (usize i = 0; i + 1 < Capacity; ++i)
+        for (size_t i = 0; i + 1 < Capacity; ++i)
             _pool[i].next = &_pool[i + 1];
         _pool.back().next = nullptr;
 

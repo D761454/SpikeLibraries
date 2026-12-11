@@ -47,7 +47,7 @@ namespace podio {
 	inline bool write_pod(std::ofstream& os, const T& obj) {
 		static_assert(is_pod_writable_v<T>, "write_pod requires trivially copyable, standard-layout type");
 		if (!os) throw std::runtime_error("Output stream is not open");
-		os.write(reinterpret_cast<char const*>(&obj), sizeof(T));
+		os.write(reinterpret_cast<const char*>(&obj), sizeof(T));
 		if (!os) throw std::runtime_error("Failed to write to file");
 		return static_cast<bool>(os);
 	}
@@ -72,7 +72,7 @@ namespace podio {
 		static_assert(is_pod_writable_v<T>, "write_pods requires trivially copyable, standard-layout type");
 		if (!os) throw std::runtime_error("Output stream is not open");
 		if (objArr.empty()) return static_cast<bool>(os);
-		os.write(reinterpret_cast<char const*>(objArr.data()), static_cast<std::streamsize>(objArr.size_bytes()));
+		os.write(reinterpret_cast<const char*>(objArr.data()), static_cast<std::streamsize>(objArr.size_bytes()));
 		if (!os) throw std::runtime_error("Failed to write to file");
 		return static_cast<bool>(os);
 	}

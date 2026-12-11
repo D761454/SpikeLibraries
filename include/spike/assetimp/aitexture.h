@@ -48,9 +48,8 @@ File Summary:
 
 #include <memory>
 #include <utility>
-
-#include "spike/def_aliases.h"
-#include "spike/stl_aliases.h"
+#include <cstdint>
+#include <string>
 
 namespace imp {
 	template<typename T>
@@ -65,14 +64,14 @@ namespace imp {
 	using StbImagePtr = std::unique_ptr<T, STBImageDeleter<T>>;
 
 	struct Texture {
-		i32 width;
-		i32 height;
-		i32 channels;
+		int32_t width;
+		int32_t height;
+		int32_t channels;
 		bool sRGB;
 		bool flippedY;
-		StbImagePtr<u8> pixelDataSDR;
-		StbImagePtr<f32> pixelDataHDR;
-		string fileName;
+		StbImagePtr<uint8_t> pixelDataSDR;
+		StbImagePtr<float> pixelDataHDR;
+		std::string fileName;
 
 		Texture() noexcept :
 			width(0), height(0),

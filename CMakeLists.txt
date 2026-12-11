@@ -8,6 +8,7 @@ option(SPIKE_LIBRARIES_BUILD_ALL_LIBRARIES "Build the SpikeLibraries components"
 option(SPIKE_LIBRARIES_BUILD_DEBUGGER "Build the Debug library" ON)
 option(SPIKE_LIBRARIES_BUILD_MEMORY_SYSTEM "Build the Memory System library" ON)
 option(SPIKE_LIBRARIES_BUILD_SML "Build the Spike Maths library" ON)
+option(SPIKE_LIBRARIES_BUILD_SIM "Build the Spike Input Manager library" ON)
 option(SPIKE_LIBRARIES_BUILD_ASSET_IMPORTER "Build the Asset Importer library" ON)
 option(SPIKE_LIBRARIES_BUILD_FILE_ACCESSOR "Build the File System library" ON)
 option(SPIKE_LIBRARIES_BUILD_IO_COMP "Build the Compression library" ON)
@@ -112,7 +113,14 @@ FetchContent_Declare(
 )
 FetchContent_MakeAvailable(yaml-cpp)
 
-set_target_properties(zlibstatic libzstd_static jsoncpp_static yaml-cpp PROPERTIES
+FetchContent_Declare(
+    glfw
+    GIT_REPOSITORY https://github.com/glfw/glfw.git
+    GIT_TAG        3.5.1
+)
+FetchContent_MakeAvailable(glfw)
+
+set_target_properties(zlibstatic libzstd_static jsoncpp_static yaml-cpp glfw PROPERTIES
 	FOLDER "ThirdParty"
 )
 
@@ -196,6 +204,16 @@ else()
                 add_subdirectory("src/spike/sml")
             else()
                 message(STATUS "Skipping spike maths library: no src/spike/sml/CMakeLists.txt")
+            endif()
+        endif()
+	endif()
+	if (SPIKE_LIBRARIES_BUILD_SIM)
+		if(IS_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/include/spike/sim")
+            set(_component_cmake "${CMAKE_CURRENT_SOURCE_DIR}/src/spike/sim/CMakeLists.txt")
+            if(EXISTS "${_component_cmake}")
+                add_subdirectory("src/spike/sim")
+            else()
+                message(STATUS "Skipping spike input manager library: no src/spike/sim/CMakeLists.txt")
             endif()
         endif()
 	endif()

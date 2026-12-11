@@ -33,16 +33,13 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 ----------------------------------------------------------------------
 */
 
-#include "spike/sml/quaternion.h"
+#include <spike/sml/quaternion.h>
 
 #include <string>
 
-#include "spike/def_aliases.h"
-#include "spike/stl_aliases.h"
-
-#include "spike/sml/vector3.h"
-#include "spike/sml/matrix4.h"
-#include "spike/sml/sml_core.h"
+#include <spike/sml/vector3.h>
+#include <spike/sml/matrix4.h>
+#include <spike/sml/sml_core.h>
 
 // uses ZYX Formula
 
@@ -50,21 +47,21 @@ namespace sml {
 	quaternion quaternion::identity = quaternion(0.0f, 0.0f, 0.0f, 1.0f);
 
 	quaternion::quaternion(const vector3& euler, const bool degrees) noexcept {
-		f32 rx = euler.x, ry = euler.y, rz = euler.z;
+		float rx = euler.x, ry = euler.y, rz = euler.z;
 
 		if (degrees) {
-			rx = (f32)(rx * sml::Deg2Rad);
-			ry = (f32)(ry * sml::Deg2Rad);
-			rz = (f32)(rz * sml::Deg2Rad);
+			rx = (float)(rx * sml::Deg2Rad);
+			ry = (float)(ry * sml::Deg2Rad);
+			rz = (float)(rz * sml::Deg2Rad);
 		}
 
-		f32 c1 = sml::cos(rz / 2.0f);
-		f32 c2 = sml::cos(ry / 2.0f);
-		f32 c3 = sml::cos(rx / 2.0f);
+		float c1 = sml::cos(rz / 2.0f);
+		float c2 = sml::cos(ry / 2.0f);
+		float c3 = sml::cos(rx / 2.0f);
 
-		f32 s1 = sml::sin(rz / 2.0f);
-		f32 s2 = sml::sin(ry / 2.0f);
-		f32 s3 = sml::sin(rx / 2.0f);
+		float s1 = sml::sin(rz / 2.0f);
+		float s2 = sml::sin(ry / 2.0f);
+		float s3 = sml::sin(rx / 2.0f);
 
 		x = (c1 * c2 * s3) - (s1 * s2 * c3);
 		y = (c1 * s2 * c3) + (s1 * c2 * s3);
@@ -72,8 +69,8 @@ namespace sml {
 		w = (c1 * c2 * c3) + (s1 * s2 * s3);
 	}
 
-	quaternion::quaternion(f32 angle, const vector3& axis) noexcept {
-		f32 rad = angle * (f32)sml::Deg2Rad;
+	quaternion::quaternion(float angle, const vector3& axis) noexcept {
+		float rad = angle * (float)sml::Deg2Rad;
 
 		vector3 n = axis;
 		if (n.Magnitude() == 0.0f) {
@@ -81,7 +78,7 @@ namespace sml {
 			return;
 		}
 		n = n.Normalized();
-		f32 s = sml::sin(rad * 0.5f);
+		float s = sml::sin(rad * 0.5f);
 
 		x = n.x * s;
 		y = n.y * s;
@@ -89,41 +86,45 @@ namespace sml {
 		w = sml::cos(rad * 0.5f);
 	}
 
-	const f32 quaternion::Length() const noexcept {
-		return sml::sqrt(SQUARE(x) + SQUARE(y) + SQUARE(z) + SQUARE(w));
+	float quaternion::Length() const noexcept {
+		return sml::sqrt((x * x) + (y * y) + (z * z) + (w * w));
+	}
+
+	float quaternion::LengthSquared() const noexcept {
+		return (x * x) + (y * y) + (z * z) + (w * w);
 	}
 
 	quaternion quaternion::Normalized() const noexcept {
-		f32 d = Length();
+		float d = Length();
 		if (d == 0.0f) return quaternion::identity;
-		f32 invMag = 1.f / d;
+		float invMag = 1.f / d;
 		return { x * invMag, y * invMag, z * invMag, w * invMag };
 	}
 
 	vector3 quaternion::EulerAngles(const bool degrees) const noexcept {
 		vector3 v;
-		f32 x = this->x, y = this->y, z = this->z, w = this->w;
+		float x = this->x, y = this->y, z = this->z, w = this->w;
 
-		f32 r11 = 2 * (x * y + w * z);
-		f32 r12 = w * w + x * x - y * y - z * z;
-		f32 r21 = -2 * (x * z - w * y);
-		f32 r31 = 2 * (y * z + w * x);
-		f32 r32 = w * w - x * x - y * y + z * z;
+		float r11 = 2 * (x * y + w * z);
+		float r12 = w * w + x * x - y * y - z * z;
+		float r21 = -2 * (x * z - w * y);
+		float r31 = 2 * (y * z + w * x);
+		float r32 = w * w - x * x - y * y + z * z;
 
 		v.x = sml::atan2(r31, r32);
 		v.y = sml::asin(sml::clamp(r21, -1.0f, 1.0f));
 		v.z = sml::atan2(r11, r12);
 
 		if (degrees) {
-			v.x = (f32)(v.x * sml::Rad2Deg);
-			v.y = (f32)(v.y * sml::Rad2Deg);
-			v.z = (f32)(v.z * sml::Rad2Deg);
+			v.x = (float)(v.x * sml::Rad2Deg);
+			v.y = (float)(v.y * sml::Rad2Deg);
+			v.z = (float)(v.z * sml::Rad2Deg);
 		}
 
 		return v;
 	}
 
-	static f32 nornmalize_angle(f32 angle) {
+	static float nornmalize_angle(float angle) {
 		while (angle > 180.f)  angle -= 360.f;
 		while (angle < -180.f) angle += 360.f;
 		return angle;
@@ -160,8 +161,8 @@ namespace sml {
 
 	void quaternion::ToAngleAxis(float& angle, vector3& axis) const noexcept {
 		quaternion q = this->Normalized();
-		f32 w = q[3];
-		f32 s = sml::sqrt(1.0f - w * w);
+		float w = q[3];
+		float s = sml::sqrt(1.0f - w * w);
 		if (s < 1e-6f) {
 			angle = 0.0f;
 			axis = vector3::front;
@@ -170,18 +171,18 @@ namespace sml {
 			angle = 2.0f * sml::acos(w);
 			axis = { q[0] / s, q[1] / s, q[2] / s };
 		}
-		angle = angle * (f32)sml::Rad2Deg;
+		angle = angle * (float)sml::Rad2Deg;
 	}
 
 	matrix4 quaternion::ToMatrix4() const noexcept {
 		return matrix4::Rotate(*this);
 	}
 
-	f32 quaternion::Angle(const quaternion& lhs, const quaternion& rhs) noexcept {
-		return (f32)(sml::acos(sml::clamp(Dot(lhs.Normalized(), rhs.Normalized()), -1.0f, 1.0f)) * sml::Rad2Deg);
+	float quaternion::Angle(const quaternion& lhs, const quaternion& rhs) noexcept {
+		return (float)(sml::acos(sml::clamp(Dot(lhs.Normalized(), rhs.Normalized()), -1.0f, 1.0f)) * sml::Rad2Deg);
 	}
 
-	f32 quaternion::Dot(const quaternion& a, const quaternion& b) noexcept {
+	float quaternion::Dot(const quaternion& a, const quaternion& b) noexcept {
 		return ((a[0] * b[0]) + (a[1] * b[1]) + (a[2] * b[2]) + (a[3] * b[3]));
 	}
 
@@ -197,23 +198,23 @@ namespace sml {
 		return Conjugate(rotation.Normalized());
 	}
 
-	quaternion quaternion::Euler(f32 ix, f32 iy, f32 iz, const bool degrees) noexcept {
+	quaternion quaternion::Euler(float ix, float iy, float iz, const bool degrees) noexcept {
 		// ZYX format
-		f32 rx = ix, ry = iy, rz = iz;
+		float rx = ix, ry = iy, rz = iz;
 
 		if (degrees) {
-			rx = (f32)(rx * sml::Deg2Rad);
-			ry = (f32)(ry * sml::Deg2Rad);
-			rz = (f32)(rz * sml::Deg2Rad);
+			rx = (float)(rx * sml::Deg2Rad);
+			ry = (float)(ry * sml::Deg2Rad);
+			rz = (float)(rz * sml::Deg2Rad);
 		}
 
-		f32 c1 = sml::cos(rz / 2.0f);
-		f32 c2 = sml::cos(ry / 2.0f);
-		f32 c3 = sml::cos(rx / 2.0f);
+		float c1 = sml::cos(rz / 2.0f);
+		float c2 = sml::cos(ry / 2.0f);
+		float c3 = sml::cos(rx / 2.0f);
 
-		f32 s1 = sml::sin(rz / 2.0f);
-		f32 s2 = sml::sin(ry / 2.0f);
-		f32 s3 = sml::sin(rx / 2.0f);
+		float s1 = sml::sin(rz / 2.0f);
+		float s2 = sml::sin(ry / 2.0f);
+		float s3 = sml::sin(rx / 2.0f);
 
 		return {
 			(c1 * c2 * s3) - (s1 * s2 * c3),
@@ -227,8 +228,8 @@ namespace sml {
 		return Euler(euler.x, euler.y, euler.z, degrees);
 	}
 
-	quaternion quaternion::Lerp(const quaternion& a, const quaternion& b, f32 t) noexcept {
-		const f32 dot = Dot(a, b);
+	quaternion quaternion::Lerp(const quaternion& a, const quaternion& b, float t) noexcept {
+		const float dot = Dot(a, b);
 		quaternion b2 = b;
 		if (dot < 0.0f) b2 = Negate(b);
 		return Normalize(
@@ -241,11 +242,11 @@ namespace sml {
 		);
 	}
 
-	quaternion quaternion::Slerp(const quaternion& a, const quaternion& b, f32 t) noexcept {
+	quaternion quaternion::Slerp(const quaternion& a, const quaternion& b, float t) noexcept {
 		if (t <= 0.0f) return a;
 		if (t >= 1.0f) return b;
 
-		f32 cosTheta = Dot(a, b);
+		float cosTheta = Dot(a, b);
 		quaternion end = b;
 
 		// if dot < 0, use shortest path
@@ -257,10 +258,10 @@ namespace sml {
 		// If quaternions are close, use linear interpolation
 		if (cosTheta > 0.9995f) return Lerp(a, end, t);
 
-		f32 theta = sml::acos(cosTheta);
-		f32 sinTheta = sml::sin(theta);
-		f32 w1 = sml::sin((1.0f - t) * theta) / sinTheta;
-		f32 w2 = sml::sin(t * theta) / sinTheta;
+		float theta = sml::acos(cosTheta);
+		float sinTheta = sml::sin(theta);
+		float w1 = sml::sin((1.0f - t) * theta) / sinTheta;
+		float w2 = sml::sin(t * theta) / sinTheta;
 
 		quaternion ret(
 			a[0] * w1 + end[0] * w2,
@@ -279,35 +280,35 @@ namespace sml {
 		vector3 u = vector3::Cross(f, r);
 
 		// Rotation matrix with columns [r u f]
-		f32 m00 = r.x, m01 = u.x, m02 = f.x;
-		f32 m10 = r.y, m11 = u.y, m12 = f.y;
-		f32 m20 = r.z, m21 = u.z, m22 = f.z;
+		float m00 = r.x, m01 = u.x, m02 = f.x;
+		float m10 = r.y, m11 = u.y, m12 = f.y;
+		float m20 = r.z, m21 = u.z, m22 = f.z;
 
-		f32 trace = m00 + m11 + m22;
-		f32 x, y, z, w;
+		float trace = m00 + m11 + m22;
+		float x, y, z, w;
 		if (trace > 0.0f) {
-			f32 s = sml::sqrt(trace + 1.0f) * 2.0f; // s = 4*w
+			float s = sml::sqrt(trace + 1.0f) * 2.0f; // s = 4*w
 			w = 0.25f * s;
 			x = (m21 - m12) / s;
 			y = (m02 - m20) / s;
 			z = (m10 - m01) / s;
 		}
 		else if ((m00 > m11) && (m00 > m22)) {
-			f32 s = sml::sqrt(1.0f + m00 - m11 - m22) * 2.0f;
+			float s = sml::sqrt(1.0f + m00 - m11 - m22) * 2.0f;
 			w = (m21 - m12) / s;
 			x = 0.25f * s;
 			y = (m01 + m10) / s;
 			z = (m02 + m20) / s;
 		}
 		else if (m11 > m22) {
-			f32 s = sml::sqrt(1.0f + m11 - m00 - m22) * 2.0f;
+			float s = sml::sqrt(1.0f + m11 - m00 - m22) * 2.0f;
 			w = (m02 - m20) / s;
 			x = (m01 + m10) / s;
 			y = 0.25f * s;
 			z = (m12 + m21) / s;
 		}
 		else {
-			f32 s = sml::sqrt(1.0f + m22 - m00 - m11) * 2.0f;
+			float s = sml::sqrt(1.0f + m22 - m00 - m11) * 2.0f;
 			w = (m10 - m01) / s;
 			x = (m02 + m20) / s;
 			y = (m12 + m21) / s;
@@ -317,7 +318,7 @@ namespace sml {
 	}
 
 	quaternion quaternion::Normalize(const quaternion& v) noexcept {
-		f32 d = v.Length();
+		float d = v.Length();
 		if (d == 0.0f) return quaternion::identity;
 		return { v[0] / d, v[1] / d, v[2] / d, v[3] / d };
 	}
@@ -326,7 +327,7 @@ namespace sml {
 		vector3 f = from.Normalized();
 		vector3 t = to.Normalized();
 
-		f32 cosTheta = vector3::Dot(f, t);
+		float cosTheta = vector3::Dot(f, t);
 		if (cosTheta > 0.999999f) return quaternion::identity;
 
 		if (cosTheta < -0.999999f) {
@@ -342,26 +343,26 @@ namespace sml {
 		return q.Normalized();
 	}
 
-	void quaternion::Interpolate(quaternion& out, const quaternion& a, const quaternion& b, f32 d) noexcept {
-		f32 cosom = Dot(a, b);
+	void quaternion::Interpolate(quaternion& out, const quaternion& a, const quaternion& b, float d) noexcept {
+		float cosom = Dot(a, b);
 
 		quaternion end = b;
-		if (cosom < static_cast<f32>(0.0)) {
+		if (cosom < static_cast<float>(0.0)) {
 			cosom = -cosom;
 			end = Negate(end);
 		}
 
-		f32 sclp, sclq;
+		float sclp, sclq;
 
-		if ((static_cast<f32>(1.0) - cosom) > kEpsilon) {
-			f32 omega, sinom;
+		if ((static_cast<float>(1.0) - cosom) > kEpsilon) {
+			float omega, sinom;
 			omega = sml::acos(cosom);
 			sinom = sml::sin(omega);
-			sclp = sml::sin((static_cast<f32>(1.0) - d) * omega) / sinom;
+			sclp = sml::sin((static_cast<float>(1.0) - d) * omega) / sinom;
 			sclq = sml::sin(d * omega) / sinom;
 		}
 		else {
-			sclp = static_cast<f32>(1.0) - d;
+			sclp = static_cast<float>(1.0) - d;
 			sclq = d;
 		}
 
@@ -382,8 +383,8 @@ namespace sml {
 	}
 
 	quaternion quaternion::operator*(const quaternion& other) const {
-		f32 x1 = x, y1 = y, z1 = z, w1 = w;
-		f32 x2 = other.x, y2 = other.y, z2 = other.z, w2 = other.w;
+		float x1 = x, y1 = y, z1 = z, w1 = w;
+		float x2 = other.x, y2 = other.y, z2 = other.z, w2 = other.w;
 
 		return {
 			w1 * x2 + x1 * w2 + y1 * z2 - z1 * y2,
@@ -401,7 +402,7 @@ namespace sml {
 		return x != other.x || y != other.y || z != other.z || w != other.w;
 	}
 
-	string quaternion::ToString() const noexcept {
+	std::string quaternion::ToString() const noexcept {
 		return "{" + std::to_string(x) + ", " + std::to_string(y) + ", " + std::to_string(z) + ", " + std::to_string(w) + "}";
 	}
 }
