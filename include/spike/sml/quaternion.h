@@ -49,12 +49,11 @@ File Summary:
 */
 
 #include <cassert>
+#include <cstdint>
+#include <string>
 
-#include "spike/def_aliases.h"
-#include "spike/stl_aliases.h"
-
-#include "spike/sml/vector3.h"
-#include "spike/sml/vector4.h"
+#include "vector3.h"
+#include "vector4.h"
 
 namespace sml {
 	/// <summary>
@@ -72,13 +71,14 @@ namespace sml {
 	/// </summary>
 	struct quaternion {
 	private:
-		f32 x, y, z, w;
+		float x, y, z, w;
 
 		/// <summary>
 		/// Calculates the length (magnitude) of this quaternion.
 		/// </summary>
 		/// <returns>length of the quaternion</returns>
-		const f32 Length() const noexcept;
+		float Length() const noexcept;
+		float LengthSquared() const noexcept;
 
 	public:
 		/// <summary>
@@ -94,15 +94,15 @@ namespace sml {
 		/// </summary>
 		/// <param name="angle">rotation angle in degrees</param>
 		/// <param name="axis">axis of rotation (should be normalized)</param>
-		quaternion(f32 angle, const vector3& axis) noexcept;
-		quaternion(f32 ix, f32 iy, f32 iz, f32 iw) noexcept : x(ix), y(iy), z(iz), w(iw) {}
+		quaternion(float angle, const vector3& axis) noexcept;
+		quaternion(float ix, float iy, float iz, float iw) noexcept : x(ix), y(iy), z(iz), w(iw) {}
 
 		quaternion(const quaternion& other) = default;
 		quaternion(quaternion&& other) = default;
 		quaternion& operator=(const quaternion& other) = default;
 		quaternion& operator=(quaternion&& other) = default;
 
-		inline f32 operator[](i32 i) const {
+		inline float operator[](int32_t i) const {
 			assert(i < 4 && "Index Out of Range! quaternion data in range 0-3.");
 
 			switch (i) {
@@ -114,7 +114,7 @@ namespace sml {
 			}
 		}
 
-		inline f32& operator[](i32 i) {
+		inline float& operator[](int32_t i) {
 			assert(i < 4 && "Index Out of Range! quaternion data in range 0-3.");
 
 			switch (i) {
@@ -154,7 +154,7 @@ namespace sml {
 		/// <param name="iy">Y component</param>
 		/// <param name="iz">Z component</param>
 		/// <param name="iw">W component</param>
-		inline void Set(f32 ix, f32 iy, f32 iz, f32 iw) noexcept { x = ix; y = iy; z = iz; w = iw; }
+		inline void Set(float ix, float iy, float iz, float iw) noexcept { x = ix; y = iy; z = iz; w = iw; }
 
 		/// <summary>
 		/// Creates a rotation with the specified forward and upwards directions.
@@ -168,7 +168,7 @@ namespace sml {
 		/// </summary>
 		/// <param name="angle">output rotation angle in degrees</param>
 		/// <param name="axis">output rotation axis</param>
-		void ToAngleAxis(f32& angle, vector3& axis) const noexcept;
+		void ToAngleAxis(float& angle, vector3& axis) const noexcept;
 
 		/// <summary>
 		/// Returns the angle in degrees between two rotations.
@@ -176,7 +176,7 @@ namespace sml {
 		/// <param name="lhs">first quaternion</param>
 		/// <param name="rhs">second quaternion</param>
 		/// <returns>angle between rotations in degrees</returns>
-		static f32 Angle(const quaternion& lhs, const quaternion& rhs) noexcept;
+		static float Angle(const quaternion& lhs, const quaternion& rhs) noexcept;
 
 		/// <summary>
 		/// Calculates the dot product between two quaternions.
@@ -184,7 +184,7 @@ namespace sml {
 		/// <param name="a">first quaternion</param>
 		/// <param name="b">second quaternion</param>
 		/// <returns>dot product scalar value</returns>
-		static f32 Dot(const quaternion& a, const quaternion& b) noexcept;
+		static float Dot(const quaternion& a, const quaternion& b) noexcept;
 
 		/// <summary>
 		/// Returns the Conjugate of the quaternion (all vector components negated).
@@ -215,7 +215,7 @@ namespace sml {
 		/// <param name="iz">rotation around Z axis</param>
 		/// <param name="degrees">if true input is in degrees, otherwise radians</param>
 		/// <returns>quaternion representing the rotation</returns>
-		static quaternion Euler(f32 ix, f32 iy, f32 iz, const bool degrees = true) noexcept;
+		static quaternion Euler(float ix, float iy, float iz, const bool degrees = true) noexcept;
 
 		/// <summary>
 		/// Converts input Euler angles specified as a vector3 to a quaternion.
@@ -232,7 +232,7 @@ namespace sml {
 		/// <param name="b">end rotation</param>
 		/// <param name="t">interpolation factor (typically in range [0, 1])</param>
 		/// <returns>normalized interpolated quaternion</returns>
-		static quaternion Lerp(const quaternion& a, const quaternion& b, f32 t) noexcept;
+		static quaternion Lerp(const quaternion& a, const quaternion& b, float t) noexcept;
 
 		/// <summary>
 		/// Spherical linear interpolation between a and b (Shortest path).
@@ -241,7 +241,7 @@ namespace sml {
 		/// <param name="b">end rotation</param>
 		/// <param name="t">interpolation factor (typically in range [0, 1])</param>
 		/// <returns>interpolated quaternion via spherical linear interpolation</returns>
-		static quaternion Slerp(const quaternion& a, const quaternion& b, f32 t) noexcept;
+		static quaternion Slerp(const quaternion& a, const quaternion& b, float t) noexcept;
 
 		/// <summary>
 		/// Creates a rotation with the specified forward and upwards directions.
@@ -274,7 +274,7 @@ namespace sml {
 		/// <param name="a">start rotation</param>
 		/// <param name="b">end rotation</param>
 		/// <param name="d">interpolation distance</param>
-		static void Interpolate(quaternion& out, const quaternion& a, const quaternion& b, f32 d) noexcept;
+		static void Interpolate(quaternion& out, const quaternion& a, const quaternion& b, float d) noexcept;
 
 		/// <summary>
 		/// Converts this quaternion to a 4x4 rotation matrix.
@@ -289,10 +289,10 @@ namespace sml {
 		bool operator!=(const quaternion& other) const;
 
 		/// <summary>
-		/// Returns a formatted string for this quaternion.
+		/// Returns a formatted std::string for this quaternion.
 		/// </summary>
-		/// <returns>string representation of this quaternion</returns>
-		string ToString() const noexcept;
+		/// <returns>std::string representation of this quaternion</returns>
+		std::string ToString() const noexcept;
 	};
 }
 

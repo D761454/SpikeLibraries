@@ -45,19 +45,20 @@ File Summary:
 ----------------------------------------------------------------------
 */
 
+#include <cstdint>
+#include <cstdarg>
 #include <cassert>
 #include <string_view>
 
-#include "spike/def_aliases.h"
-#include "spike/error.hpp"
+#include <spike/error.hpp>
 
 namespace memsys {
-	inline constexpr const bool is_power_of_two(const usize value) noexcept {
+	inline constexpr const bool is_power_of_two(const size_t value) noexcept {
 		return value > 0 && (value & (value - 1)) == 0;
 	}
 
-	inline constexpr bool checked_add(usize left, usize right, usize& result) noexcept {
-		if (right > static_cast<usize>(-1) - left) return false;
+	inline constexpr bool checked_add(size_t left, size_t right, size_t& result) noexcept {
+		if (right > static_cast<size_t>(-1) - left) return false;
 		result = left + right;
 		return true;
 	}
@@ -69,7 +70,7 @@ namespace memsys {
 	/// <param name="value">size of the object to align</param>
 	/// <param name="alignment">alignemnt required by the object</param>
 	/// <returns>memory space required to house the object while respecting alignment</returns>
-	inline constexpr const usize align_up(usize value, usize alignment) {
+	inline constexpr const size_t align_up(size_t value, size_t alignment) {
 		assert(is_power_of_two(alignment) && "Alignment must be power of 2, or 1");
 		return (value + alignment - 1) & ~(alignment - 1);
 	}
@@ -81,11 +82,11 @@ namespace memsys {
 	/// <param name="alignment">desired alignment for an object at ptr</param>
 	/// <param name="outSize">amount of bytes needed to shift ptr by to correctly align it</param>
 	/// <returns>if the adjustment was valid</returns>
-	[[nodiscard]] inline errlib::Error get_adjustment(uptr ptr, usize alignment, usize& outSize) {
+	[[nodiscard]] inline errlib::Error get_adjustment(uintptr_t ptr, size_t alignment, size_t& outSize) {
 		if (!is_power_of_two(alignment))
 			return errlib::Error::FromCode(errlib::ErrorCode_invalidArgument, "Alignment must be a power of 2, or 1");
 
-		usize adjustment = alignment - (ptr & (alignment - 1));
+		size_t adjustment = alignment - (ptr & (alignment - 1));
 		if (adjustment == alignment) outSize = 0;
 		else outSize = adjustment;
 		return errlib::Error();
@@ -98,27 +99,27 @@ namespace memsys {
 	/// <param name="alignment">desired alignment for an object at ptr</param>
 	/// <param name="outPtr">returned aligned pointer</param>
 	/// <returns>if the alignment was valid</returns>
-	[[nodiscard]] inline errlib::Error align_forward(uptr ptr, usize alignment, uptr& outPtr) {
+	[[nodiscard]] inline errlib::Error align_forward(uintptr_t ptr, size_t alignment, uintptr_t& outPtr) {
 		if (!is_power_of_two(alignment))
 			return errlib::Error::FromCode(errlib::ErrorCode_invalidArgument, "Alignment must be a power of 2, or 1");
 
-		usize adjustment = alignment - (ptr & (alignment - 1));
+		size_t adjustment = alignment - (ptr & (alignment - 1));
 		if (adjustment == alignment) outPtr = ptr;
 		else outPtr = ptr + adjustment;
 		return errlib::Error();
 	}
 
 #if _DEBUG
-	inline constexpr u32 kCheckVal = 0xDEADBEEF; // 3735928559U
+	inline constexpr uint32_t kCheckVal = 0xDEADBEEF; // 3735928559U
 #endif
 
 	struct MemoryHeader {
-		usize size;
+		size_t size;
 #if _DEBUG
-		const u32 checkVal = kCheckVal;
+		const uint32_t checkVal = kCheckVal;
 #endif
 
-		MemoryHeader(usize size) noexcept : size(size) {}
+		MemoryHeader(size_t size) noexcept : size(size) {}
 		~MemoryHeader() = default;
 	};
 
@@ -129,11 +130,11 @@ namespace memsys {
 	/// <param name="start">lower bound for the range check</param>
 	/// <param name="end">upper bound for the range check</param>
 	/// <returns>if the pointer is located between start and end</returns>
-	inline bool is_pointer_owned(const void* ptr, const uptr start, const uptr end) {
+	inline bool is_pointer_owned(const void* ptr, const uintptr_t start, const uintptr_t end) {
 		if (!ptr) return false;
 		assert(start != end && "Cannot check ownership within a memory region of range 0 (start == end)");
 
-		const uptr objAddr = reinterpret_cast<uptr>(ptr);
+		const uintptr_t objAddr = reinterpret_cast<uintptr_t>(ptr);
 		return (objAddr >= start && objAddr < end);
 	}
 

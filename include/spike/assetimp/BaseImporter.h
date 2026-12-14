@@ -48,10 +48,10 @@ File Summary:
 */
 
 #include <set>
+#include <cstdint>
+#include <string>
 
-#include "spike/def_aliases.h"
-#include "spike/stl_aliases.h"
-#include "spike/error.hpp"
+#include <spike/error.hpp>
 
 namespace imp {
 	struct Collection;
@@ -65,35 +65,35 @@ namespace imp {
 		BaseImporter() noexcept;
 		virtual ~BaseImporter() = default;
 
-		inline void SetFlags(u32 flags) { ppFlags = flags; }
+		inline void SetFlags(uint32_t flags) { impFlags = flags; }
 
 		/// <summary>
 		/// checks the file extension against the extensions list within the importer, determining if the importer is designed to parse the file
 		/// </summary>
 		/// <param name="file">file to check against</param>
 		/// <returns>if the file can be parsed by this importer</returns>
-		bool CanParse(const string& file) const;
+		bool CanParse(const std::string& file) const;
 
 		/// <summary>
 		/// Called to import assets from a file, returning the result as an asset collection.
 		/// </summary>
 		/// <param name="file">path to file to read</param>
 		/// <returns>asset collection holding all imported assets, or nullptr on failure</returns>
-		Collection* ReadFile(const string& file);
+		Collection* ReadFile(const std::string& file);
 
 		/// <summary>Returns the error from the most recent read attempt.</summary>
 		const errlib::Error& GetLastError() const noexcept { return lastError; }
 
 		/// <summary>Checks whether this importer supports the provided extension.</summary>
-		bool SupportsExtension(const string& extn) const;
+		bool SupportsExtension(const std::string& extn) const;
 
 	protected:
-		virtual errlib::Error InternReadFile(const string& file, Collection* scene) = 0;
+		virtual errlib::Error InternReadFile(const std::string& file, Collection* scene) = 0;
 
-		std::set<string> extensions;
+		std::set<std::string> extensions;
 		errlib::Error lastError;
 
-		u32 ppFlags;
+		uint32_t impFlags;
 	};
 }
 

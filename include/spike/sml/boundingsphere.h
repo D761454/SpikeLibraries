@@ -46,21 +46,20 @@ File Summary:
 ----------------------------------------------------------------------
 */
 
-#include "spike/def_aliases.h"
-#include "spike/stl_aliases.h"
+#include <string>
 
-#include "spike/sml/vector3.h"
+#include "vector3.h"
 
 namespace sml {
 	/// <summary>
 	/// Bounding sphere defined by position and radius.
 	/// </summary>
 	struct BoundingSphere {
-		f32	radius;
+		float radius;
 		sml::vector3 position;
 
 		BoundingSphere() noexcept : position(), radius(1.f) {}
-		BoundingSphere(const sml::vector3& pos, f32 r) noexcept : position(pos), radius(r) {}
+		BoundingSphere(const sml::vector3& pos, float r) noexcept : position(pos), radius(r) {}
 
 		// enusure POD
 		BoundingSphere(const BoundingSphere& other) = default;
@@ -69,10 +68,10 @@ namespace sml {
 		BoundingSphere& operator=(BoundingSphere&& other) = default;
 
 		/// <summary>
-		/// Returns a formatted string for this bounding sphere.
+		/// Returns a formatted std::string for this bounding sphere.
 		/// </summary>
-		/// <returns>string representation of this bounding sphere</returns>
-		string ToString() const noexcept;
+		/// <returns>std::string representation of this bounding sphere</returns>
+		std::string ToString() const noexcept;
 	};
 }
 

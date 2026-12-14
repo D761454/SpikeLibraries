@@ -47,13 +47,13 @@ File Summary:
 ----------------------------------------------------------------------
 */
 
+#include <cstdint>
+#include <string>
 #include <vector>
 
-#include "spike/def_aliases.h"
-#include "spike/stl_aliases.h"
-#include "spike/error.hpp"
+#include <spike/error.hpp>
 
-#include "spike/assetimp/aicollection.h"
+#include "aicollection.h"
 
 namespace imp {
 	class BaseImporter;
@@ -71,13 +71,13 @@ namespace imp {
 
 		~Importer();
 
-		inline void SetFlags(u32 flags) { pp = flags; }
+		inline void SetFlags(uint32_t flags) { impFlags = flags; }
 
 		/// <summary>Reads an asset file using the currently configured flags.</summary>
-		const Collection* ReadFile(const string& path);
+		const Collection* ReadFile(const std::string& path);
 
 		/// <summary>Reads an asset file using the provided post-processing flags.</summary>
-		const Collection* ReadFile(const string& path, u32 flags);
+		const Collection* ReadFile(const std::string& path, uint32_t flags);
 
 		/// <summary>Returns the error from the most recent read attempt.</summary>
 		const errlib::Error& GetLastError() const noexcept { return lastError; }
@@ -95,15 +95,15 @@ namespace imp {
 		/// </summary>
 		/// <param name="extn">extension to check</param>
 		/// <returns>if an importer is registered that can import files with the extension</returns>
-		bool IsExtensionSupported(const string& extn) const;
+		bool IsExtensionSupported(const std::string& extn) const;
 
-		inline const usize GetImporterCount() const { return importers.size(); }
+		inline const size_t GetImporterCount() const { return importers.size(); }
 
 	protected:
 		std::vector<BaseImporter*> importers;
 		Collection* scene;
 		errlib::Error lastError;
-		u32 pp = 0;
+		uint32_t impFlags = 0;
 	};
 }
 

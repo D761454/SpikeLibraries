@@ -40,7 +40,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 ----------------------------------------------------------------------
 
 File Summary:
-	Holds the methoda and auxilary data required to allow users to 
+	Holds the methods and auxilary data required to allow users to 
 	compress and decompress data to/from buffers and files.
 
 ----------------------------------------------------------------------
@@ -49,29 +49,38 @@ File Summary:
 #include <fstream>
 #include <limits>
 #include <memory>
-#include <string>
+#include <string_view>
 #include <type_traits>
 #include <vector>
 #include <ios>
-
-#include "spike/def_aliases.h"
-#include "spike/podio.hpp"
-#include "spike/nivector.h"
+#include <cstdint>
+#include <stdexcept>
 
 namespace iocomp {
-	enum CompressionMethod_ : u32 {
-		CompressionMethod_none = 0,	// raw text - YAML or uncompressed binary
-		CompressionMethod_zlib = 1,	// portable
-		CompressionMethod_lz4 = 2,	// reserved; currently unsupported
-		CompressionMethod_zstd = 3	// best compromise speed / ratio - recommended for final builds
+	namespace {
+		template <typename T>
+		class NoInitAllocator : public std::allocator<T> {
+			template <typename U>
+			struct rebind { using other = NoInitAllocator<U>; };
+
+			template <typename U, typename... Args>
+			void construct(U* p, Args&&...) noexcept {}
+		};
+	}
+
+	enum class CompressionMethod : uint32_t {
+		none = 0,	// raw text - YAML or uncompressed binary
+		zlib = 1,	// portable
+		lz4 = 2,	// reserved; currently unsupported
+		zstd = 3	// best compromise speed / ratio - recommended for final builds
 	};
 
-	inline std::string to_string(CompressionMethod_ method) {
+	constexpr inline std::string_view to_string(CompressionMethod method) {
 		switch (method) {
-		case CompressionMethod_none: return "NONE";
-		case CompressionMethod_zlib: return "ZLIB";
-		case CompressionMethod_lz4: return "LZ4";
-		case CompressionMethod_zstd: return "ZSTD";
+		case CompressionMethod::none: return "NONE";
+		case CompressionMethod::zlib: return "ZLIB";
+		case CompressionMethod::lz4: return "LZ4";
+		case CompressionMethod::zstd: return "ZSTD";
 		default: return "UNKNOWN";
 		}
 	}
@@ -82,26 +91,26 @@ namespace iocomp {
 	/// <param name="data">pointer to the byte buffer to calculate for</param>
 	/// <param name="len">length of the byte buffer</param>
 	/// <returns>crc32 value corresponding with the buffer</returns>
-	const u32 crc32(const u8* data, usize len);
+	const uint32_t crc32(const uint8_t* data, size_t len);
 	
 	/// <summary>
 	/// Struct used to hold relevant data used to decompress and validate decompression of a compressed data blob
 	/// </summary>
 	struct CompressedDataHeader {
-		CompressionMethod_ compressionMethod;
-		u32 crc32;
-		u64 uncompressedSize;
-		u64 compressedSize;
-		u64 dataOffset;
+		CompressionMethod compressionMethod;
+		uint32_t crc32;
+		uint64_t uncompressedSize;
+		uint64_t compressedSize;
+		uint64_t dataOffset;
 
 		CompressedDataHeader() noexcept :
-			compressionMethod(CompressionMethod_none),
+			compressionMethod(CompressionMethod::none),
 			crc32(0),
 			uncompressedSize(0),
 			compressedSize(0),
 			dataOffset(0) {}
 
-		CompressedDataHeader(const CompressionMethod_ compMethod, const u32 crc32, const u64 rawSize, const u64 compressedSize, const u64 offset = 0) noexcept :
+		CompressedDataHeader(const CompressionMethod compMethod, const uint32_t crc32, const uint64_t rawSize, const uint64_t compressedSize, const uint64_t offset = 0) noexcept :
 			compressionMethod(compMethod),
 			crc32(crc32),
 			uncompressedSize(rawSize),
@@ -115,6 +124,8 @@ namespace iocomp {
 	class IOComp {
 		struct ContextZSTD;
 		static ContextZSTD _zstdCtx;
+
+		static size_t Bound(const size_t& size, const CompressionMethod& compressionMethod);
 
 	public:
 		/// <summary>
@@ -132,7 +143,7 @@ namespace iocomp {
 		/// <param name="dstCapacity">available size of the destination buffer in bytes; use the codec's bound when compressing</param>
 		/// <param name="compressionMethod">compression method to use on the data</param>
 		/// <returns>size of the compressed data, or 0 if the input, method, or destination is invalid or too small</returns>
-		static u64 Compress(const void* src, const u64& srcSize, void* dst, const u64& dstCapacity, const CompressionMethod_& compressionMethod);
+		static size_t Compress(const void* src, const size_t& srcSize, void* dst, const size_t& dstCapacity, const CompressionMethod& compressionMethod);
 
 		/// <summary>
 		/// Compresses a chunk of memory to a byte array using the corresponding compression method
@@ -142,7 +153,27 @@ namespace iocomp {
 		/// <param name="dst">byte array to hold the compressed data</param>
 		/// <param name="compressionMethod">compression method to use on the data</param>
 		/// <returns>size of the compressed data</returns>
-		static u64 Compress(const void* src, const u64& srcSize, niVector<u8>& dst, const CompressionMethod_& compressionMethod);
+		template<class _Alloc = std::allocator<uint8_t>>
+		static size_t Compress(const void* src, const size_t& srcSize, std::vector<uint8_t, _Alloc>& dst, const CompressionMethod& compressionMethod) {
+			if (!src || srcSize == 0) {
+				dst.clear();
+				return 0;
+			}
+
+			size_t bound = Bound(srcSize, compressionMethod);
+			if (bound > dst.max_size()) return 0;
+			dst.resize(bound);
+
+			size_t compressedSize = Compress(src, srcSize, dst.data(), bound, compressionMethod);
+
+			if (compressedSize == 0) {
+				dst.clear();
+				return 0;
+			}
+
+			dst.resize(compressedSize);
+			return compressedSize;
+		}
 
 		/// <summary>
 		/// Decompresses a compressed chunk of data to a buffer
@@ -154,7 +185,7 @@ namespace iocomp {
 		/// <param name="expectedCrc32">expected crc32 for the decompressed data, used for corruption detection</param>
 		/// <param name="compressionMethod">compression method used to decompress the data, should be the same used to compress the data</param>
 		/// <returns>size of the decompressed data</returns>
-		static u64 Decompress(const void* src, const u64& srcSize, void* dst, const u64& expectedSize, const u32& expectedCrc32, const CompressionMethod_& compressionMethod);
+		static size_t Decompress(const void* src, const size_t& srcSize, void* dst, const size_t& expectedSize, const uint32_t& expectedCrc32, const CompressionMethod& compressionMethod);
 
 		/// <summary>
 		/// Decompresses a compressed chunk of data to an array of objects of type T, such as compressed vectors of structs
@@ -167,23 +198,23 @@ namespace iocomp {
 		/// <param name="expectedCrc32">expected crc32 for the decompressed data, used for corruption detection</param>
 		/// <param name="compressionMethod">compression method used to decompress the data, should be the same used to compress the data</param>
 		/// <returns>size of the decompressed data</returns>
-		template<typename T>
-		static u64 Decompress(const void* src, const u64& srcSize, niVector<T>& dst, const u64& expectedSize, const u32& expectedCrc32, const CompressionMethod_& compressionMethod) {
+		template<typename T, class _Alloc = std::allocator<T>>
+		static size_t Decompress(const void* src, const size_t& srcSize, std::vector<T, _Alloc>& dst, const size_t& expectedSize, const uint32_t& expectedCrc32, const CompressionMethod& compressionMethod) {
 			static_assert(std::is_trivially_copyable_v<T>, "Decompressing into a vector requires trivially copyable elements");
-			if (expectedSize == 0 || expectedSize % sizeof(T) != 0 || expectedSize > std::numeric_limits<usize>::max()) {
+			if (expectedSize == 0 || expectedSize % sizeof(T) != 0) {
 				dst.clear();
 				return 0;
 			}
 
-			const usize elementCount = static_cast<usize>(expectedSize / sizeof(T));
+			const size_t elementCount = expectedSize / sizeof(T);
 			if (elementCount > dst.max_size()) {
 				dst.clear();
 				return 0;
 			}
 
-			niVector<T> decoded;
+			std::vector<T, _Alloc> decoded;
 			decoded.resize(elementCount);
-			const u64 decodedSize = Decompress(src, srcSize, decoded.data(), expectedSize, expectedCrc32, compressionMethod);
+			const size_t decodedSize = Decompress(src, srcSize, decoded.data(), expectedSize, expectedCrc32, compressionMethod);
 			if (decodedSize != expectedSize) {
 				dst.clear();
 				return 0;
@@ -194,8 +225,8 @@ namespace iocomp {
 	};
 
 	namespace internal {
-		inline bool is_supported_method(CompressionMethod_ method) noexcept {
-			return method == CompressionMethod_none || method == CompressionMethod_zlib || method == CompressionMethod_zstd;
+		inline bool is_supported_method(CompressionMethod method) noexcept {
+			return method == CompressionMethod::none || method == CompressionMethod::zlib || method == CompressionMethod::zstd;
 		}
 
 		class InputPositionGuard {
@@ -230,7 +261,7 @@ namespace iocomp {
 			bool _active = true;
 		};
 
-		inline bool file_size(std::ifstream& stream, std::streampos restorePosition, u64& size) {
+		inline bool file_size(std::ifstream& stream, std::streampos restorePosition, uint64_t& size) {
 			stream.clear();
 			stream.seekg(0, std::ios::end);
 			if (!stream.good()) return false;
@@ -238,42 +269,48 @@ namespace iocomp {
 			if (end == std::streampos(-1)) return false;
 			const std::streamoff endOffset = static_cast<std::streamoff>(end);
 			if (endOffset < 0) return false;
-			size = static_cast<u64>(endOffset);
+			size = static_cast<uint64_t>(endOffset);
 			stream.clear();
 			stream.seekg(restorePosition);
 			return stream.good();
 		}
 
-		inline bool read_header(std::ifstream& stream, CompressedDataHeader& header, std::streampos& afterHeader, u64& fileSize) {
-			if (!stream.good() || !podio::read_pod(stream, header)) return false;
+		inline bool read_header(std::ifstream& stream, CompressedDataHeader& header, std::streampos& afterHeader, uint64_t& fileSize) {
+			static_assert(std::is_trivially_copyable_v<CompressedDataHeader> && std::is_standard_layout_v<CompressedDataHeader>, "read_header requires trivially copyable, standard-layout type for CompressedDataHeader! CompressedDataHeader may have been modified!");
+
+			if (!stream.good()) return false;
+			stream.read(reinterpret_cast<char*>(&header), sizeof(header));
+			if (!static_cast<bool>(stream)) return false;
+
 			afterHeader = stream.tellg();
 			if (afterHeader == std::streampos(-1)) return false;
 			return file_size(stream, afterHeader, fileSize);
 		}
 
-		inline bool validate_payload(const CompressedDataHeader& header, u64 fileSize, u64 minimumOffset) noexcept {
+		inline bool validate_payload(const CompressedDataHeader& header, uint64_t fileSize, uint64_t minimumOffset) noexcept {
 			return is_supported_method(header.compressionMethod) && header.compressedSize > 0 && header.uncompressedSize > 0
 				&& header.dataOffset >= minimumOffset && header.dataOffset <= fileSize
 				&& header.compressedSize <= fileSize - header.dataOffset
-				&& header.dataOffset <= static_cast<u64>(std::numeric_limits<std::streamoff>::max())
-				&& header.compressedSize <= static_cast<u64>(std::numeric_limits<std::streamsize>::max());
+				&& header.dataOffset <= static_cast<uint64_t>(std::numeric_limits<std::streamoff>::max())
+				&& header.compressedSize <= static_cast<uint64_t>(std::numeric_limits<std::streamsize>::max());
 		}
 
-		inline bool read_payload(std::ifstream& stream, const CompressedDataHeader& header, u64 fileSize, u64 minimumOffset, niVector<u8>& compressed) {
+		template<class _Alloc = std::allocator<uint8_t>>
+		inline bool read_payload(std::ifstream& stream, const CompressedDataHeader& header, uint64_t fileSize, uint64_t minimumOffset, std::vector<uint8_t, _Alloc>& compressed) {
 			if (!validate_payload(header, fileSize, minimumOffset) || header.compressedSize > compressed.max_size()) return false;
 
 			stream.clear();
 			stream.seekg(static_cast<std::streamoff>(header.dataOffset), std::ios::beg);
 			if (!stream.good()) return false;
-			compressed.resize(static_cast<usize>(header.compressedSize));
+			compressed.resize(static_cast<size_t>(header.compressedSize));
 			stream.read(reinterpret_cast<char*>(compressed.data()), static_cast<std::streamsize>(header.compressedSize));
-			return stream.good() && static_cast<u64>(stream.gcount()) == header.compressedSize;
+			return stream.good() && static_cast<uint64_t>(stream.gcount()) == header.compressedSize;
 		}
 
-		inline bool seek_payload_end(std::ifstream& stream, const CompressedDataHeader& header, u64 fileSize, u64 minimumOffset) {
+		inline bool seek_payload_end(std::ifstream& stream, const CompressedDataHeader& header, uint64_t fileSize, uint64_t minimumOffset) {
 			if (!validate_payload(header, fileSize, minimumOffset)) return false;
-			const u64 endOffset = header.dataOffset + header.compressedSize;
-			if (endOffset > static_cast<u64>(std::numeric_limits<std::streamoff>::max())) return false;
+			const uint64_t endOffset = header.dataOffset + header.compressedSize;
+			if (endOffset > static_cast<uint64_t>(std::numeric_limits<std::streamoff>::max())) return false;
 			stream.clear();
 			stream.seekg(static_cast<std::streamoff>(endOffset), std::ios::beg);
 			return stream.good();
@@ -288,22 +325,29 @@ namespace iocomp {
 	/// <param name="srcSize">size of the data to compress (in bytes)</param>
 	/// <param name="compressionMethod">compression method to use on the data</param>
 	/// <returns>if the write was successful</returns>
-	[[nodiscard]] static bool compress_to_file(std::ofstream& ofs, const void* source, const usize& srcSize, CompressionMethod_& compressionMethod) {
-		if (!ofs.good() || !source || srcSize == 0 || !internal::is_supported_method(compressionMethod)) return false;
-		if (compressionMethod == CompressionMethod_zstd && !IOComp::ZSTD()) compressionMethod = CompressionMethod_zlib;
+	[[nodiscard]] static bool compress_to_file(std::ofstream& ofs, const void* source, const size_t& srcSize, CompressionMethod& compressionMethod) {
+		static_assert(std::is_trivially_copyable_v<CompressedDataHeader> && std::is_standard_layout_v<CompressedDataHeader>, "compress_to_file requires trivially copyable, standard-layout type for CompressedDataHeader! CompressedDataHeader may have been modified!");
 
-		niVector<u8> compressed;
-		const u64 compressedSize = IOComp::Compress(source, static_cast<u64>(srcSize), compressed, compressionMethod);
-		if (compressedSize == 0 || compressedSize > static_cast<u64>(std::numeric_limits<std::streamsize>::max())) return false;
+		if (!ofs.good() || !source || srcSize == 0 || !internal::is_supported_method(compressionMethod)) return false;
+		if (compressionMethod == CompressionMethod::zstd && !IOComp::ZSTD()) compressionMethod = CompressionMethod::zlib;
+
+		std::vector<uint8_t> compressed;
+		const size_t compressedSize = IOComp::Compress(source, srcSize, compressed, compressionMethod);
+		if (compressedSize == 0 || compressedSize > static_cast<size_t>(std::numeric_limits<std::streamsize>::max())) return false;
 		const std::streampos position = ofs.tellp();
 		if (position == std::streampos(-1)) return false;
 		const std::streamoff offset = static_cast<std::streamoff>(position);
-		constexpr u64 maxOffset = static_cast<u64>(std::numeric_limits<std::streamoff>::max());
-		if (offset < 0 || static_cast<u64>(offset) > maxOffset - sizeof(CompressedDataHeader)
-			|| compressedSize > maxOffset - static_cast<u64>(offset) - sizeof(CompressedDataHeader)) return false;
+		constexpr uint64_t maxOffset = static_cast<uint64_t>(std::numeric_limits<std::streamoff>::max());
+		if (offset < 0 || static_cast<uint64_t>(offset) > maxOffset - sizeof(CompressedDataHeader)
+			|| compressedSize > maxOffset - static_cast<uint64_t>(offset) - sizeof(CompressedDataHeader)) return false;
 
-		CompressedDataHeader header(compressionMethod, crc32(reinterpret_cast<const u8*>(source), srcSize), srcSize, compressedSize, static_cast<u64>(offset) + sizeof(CompressedDataHeader));
-		if (!podio::write_pod(ofs, header)) return false;
+		CompressedDataHeader header(compressionMethod, crc32(reinterpret_cast<const uint8_t*>(source), srcSize), static_cast<uint64_t>(srcSize), static_cast<uint64_t>(compressedSize), static_cast<uint64_t>(offset) + sizeof(CompressedDataHeader));
+		if (!ofs) throw std::runtime_error("Output stream is not open");
+		ofs.write(reinterpret_cast<const char*>(&header), sizeof(header));
+		if (!ofs) throw std::runtime_error("Failed to write to file");
+		if (!static_cast<bool>(ofs)) return false;
+
+
 		ofs.write(reinterpret_cast<const char*>(compressed.data()), static_cast<std::streamsize>(compressedSize));
 		return ofs.good();
 	}
@@ -317,8 +361,8 @@ namespace iocomp {
 	/// <param name="compressionMethod">compression method to use on the data</param>
 	/// <returns>if the write was successful</returns>
 	template<typename T>
-	[[nodiscard]] static bool compress_to_file(std::ofstream& ofs, const T* source, CompressionMethod_& compressionMethod) {
-		static_assert(podio::is_pod_writable_v<T>, "CompressToFile requires a trivially copyable, standard-layout type");
+	[[nodiscard]] static bool compress_to_file(std::ofstream& ofs, const T* source, CompressionMethod& compressionMethod) {
+		static_assert(std::is_trivially_copyable_v<T> && std::is_standard_layout_v<T>, "CompressToFile requires a trivially copyable, standard-layout type");
 		if (!source) return false;
 		return compress_to_file(ofs, static_cast<const void*>(source), sizeof(T), compressionMethod);
 	}
@@ -332,18 +376,18 @@ namespace iocomp {
 	/// <returns>object of type T if successful, else nullptr</returns>
 	template<typename T>
 	[[nodiscard]] static T* decompress_from_file(std::ifstream& ifs, bool seekBackToheader = false) {
-		static_assert(podio::is_pod_writable_v<T> && std::is_default_constructible_v<T>, "DecompressFromFile requires a default-constructible, trivially copyable, standard-layout type");
+		static_assert(std::is_trivially_copyable_v<T> && std::is_standard_layout_v<T> && std::is_default_constructible_v<T>, "DecompressFromFile requires a default-constructible, trivially copyable, standard-layout type");
 		internal::InputPositionGuard position(ifs);
 		if (!position.valid()) return nullptr;
 
 		CompressedDataHeader header;
 		std::streampos afterHeader;
-		u64 fileSize;
+		uint64_t fileSize;
 		if (!internal::read_header(ifs, header, afterHeader, fileSize) || header.uncompressedSize != sizeof(T)) return nullptr;
 		if (seekBackToheader) position.set_restore_position(afterHeader);
 
-		niVector<u8> compressed;
-		if (!internal::read_payload(ifs, header, fileSize, static_cast<u64>(static_cast<std::streamoff>(afterHeader)), compressed)) return nullptr;
+		std::vector<uint8_t, NoInitAllocator<uint8_t>> compressed;
+		if (!internal::read_payload(ifs, header, fileSize, static_cast<uint64_t>(static_cast<std::streamoff>(afterHeader)), compressed)) return nullptr;
 		std::unique_ptr<T> object(new T());
 		if (IOComp::Decompress(compressed.data(), header.compressedSize, object.get(), header.uncompressedSize, header.crc32, header.compressionMethod) != header.uncompressedSize) return nullptr;
 		if (seekBackToheader && !position.restore_position()) return nullptr;
@@ -359,19 +403,19 @@ namespace iocomp {
 	/// <param name="capacity">size of the destination buffer</param>
 	/// <param name="seekBackToheader">whether to seek back to the file position just after the header or to remain after the compressed blob</param>
 	/// <returns>if the read and decompression were successful</returns>
-	[[nodiscard]] static bool decompress_from_file(std::ifstream& ifs, void* dst, const u64 capacity, bool seekBackToheader = false) {
+	[[nodiscard]] static bool decompress_from_file(std::ifstream& ifs, void* dst, const size_t capacity, bool seekBackToheader = false) {
 		internal::InputPositionGuard position(ifs);
 		if (!position.valid() || !dst) return false;
 
 		CompressedDataHeader header;
 		std::streampos afterHeader;
-		u64 fileSize;
+		uint64_t fileSize;
 		if (!internal::read_header(ifs, header, afterHeader, fileSize) || header.uncompressedSize > capacity) return false;
 		if (seekBackToheader) position.set_restore_position(afterHeader);
 
-		niVector<u8> compressed;
-		if (!internal::read_payload(ifs, header, fileSize, static_cast<u64>(static_cast<std::streamoff>(afterHeader)), compressed)) return false;
-		if (IOComp::Decompress(compressed.data(), header.compressedSize, dst, header.uncompressedSize, header.crc32, header.compressionMethod) != header.uncompressedSize) return false;
+		std::vector<uint8_t, NoInitAllocator<uint8_t>> compressed;
+		if (!internal::read_payload(ifs, header, fileSize, static_cast<uint64_t>(static_cast<std::streamoff>(afterHeader)), compressed)) return false;
+		if (IOComp::Decompress(compressed.data(), static_cast<size_t>(header.compressedSize), dst, static_cast<size_t>(header.uncompressedSize), header.crc32, header.compressionMethod) != header.uncompressedSize) return false;
 		if (seekBackToheader && !position.restore_position()) return false;
 		position.commit();
 		return true;
@@ -385,22 +429,22 @@ namespace iocomp {
 	/// <param name="dst">object vector used to store the decompressed output</param>
 	/// <param name="seekBackToheader">whether to seek back to the file position just after the header or to remain after the compressed blob</param>
 	/// <returns>if the read and decompression were successful</returns>
-	template<typename T>
-	[[nodiscard]] static bool decompress_from_file(std::ifstream& ifs, niVector<T>& dst, bool seekBackToheader = false) {
+	template<typename T, class _Alloc = std::allocator<T>>
+	[[nodiscard]] static bool decompress_from_file(std::ifstream& ifs, std::vector<T, _Alloc>& dst, bool seekBackToheader = false) {
 		static_assert(std::is_trivially_copyable_v<T>, "Decompressing into a vector requires trivially copyable elements");
 		internal::InputPositionGuard position(ifs);
 		if (!position.valid()) return false;
 
 		CompressedDataHeader header;
 		std::streampos afterHeader;
-		u64 fileSize;
+		uint64_t fileSize;
 		if (!internal::read_header(ifs, header, afterHeader, fileSize)) return false;
 		if (seekBackToheader) position.set_restore_position(afterHeader);
 
-		niVector<u8> compressed;
-		if (!internal::read_payload(ifs, header, fileSize, static_cast<u64>(static_cast<std::streamoff>(afterHeader)), compressed)) return false;
-		niVector<T> decoded;
-		if (IOComp::Decompress(compressed.data(), header.compressedSize, decoded, header.uncompressedSize, header.crc32, header.compressionMethod) != header.uncompressedSize) return false;
+		std::vector<uint8_t, NoInitAllocator<uint8_t>> compressed;
+		if (!internal::read_payload(ifs, header, fileSize, static_cast<uint64_t>(static_cast<std::streamoff>(afterHeader)), compressed)) return false;
+		std::vector<T, _Alloc> decoded;
+		if (IOComp::Decompress(compressed.data(), static_cast<size_t>(header.compressedSize), decoded, static_cast<size_t>(header.uncompressedSize), header.crc32, header.compressionMethod) != header.uncompressedSize) return false;
 		if (seekBackToheader && !position.restore_position()) return false;
 		position.commit();
 		dst.swap(decoded);
@@ -415,15 +459,15 @@ namespace iocomp {
 	/// <param name="dst">pointer to the buffer to store the decompressed data</param>
 	/// <param name="capacity">size of the destination buffer in bytes</param>
 	/// <returns>if the read and decompression were successful</returns>
-	[[nodiscard]] static bool decompress_from_file(std::ifstream& ifs, const CompressedDataHeader& dataHeader, void* dst, u64 capacity) {
+	[[nodiscard]] static bool decompress_from_file(std::ifstream& ifs, const CompressedDataHeader& dataHeader, void* dst, size_t capacity) {
 		internal::InputPositionGuard position(ifs);
 		if (!position.valid() || !dst || dataHeader.uncompressedSize > capacity) return false;
-		u64 fileSize;
+		uint64_t fileSize;
 		if (!internal::file_size(ifs, position.position(), fileSize)) return false;
 
-		niVector<u8> compressed;
+		std::vector<uint8_t, NoInitAllocator<uint8_t>> compressed;
 		if (!internal::read_payload(ifs, dataHeader, fileSize, 0, compressed)) return false;
-		if (IOComp::Decompress(compressed.data(), dataHeader.compressedSize, dst, dataHeader.uncompressedSize, dataHeader.crc32, dataHeader.compressionMethod) != dataHeader.uncompressedSize) return false;
+		if (IOComp::Decompress(compressed.data(), static_cast<size_t>(dataHeader.compressedSize), dst, static_cast<size_t>(dataHeader.uncompressedSize), dataHeader.crc32, dataHeader.compressionMethod) != dataHeader.uncompressedSize) return false;
 		position.commit();
 		return true;
 	}
@@ -436,18 +480,18 @@ namespace iocomp {
 	/// <param name="dataHeader">header containing all required information to decompress the associated blob</param>
 	/// <param name="dst">object vector used to store the decompressed output</param>
 	/// <returns>if the read and decompression were successful</returns>
-	template<typename T>
-	[[nodiscard]] static bool decompress_from_file(std::ifstream& ifs, const CompressedDataHeader& dataHeader, niVector<T>& dst) {
+	template<typename T, class _Alloc = std::allocator<T>>
+	[[nodiscard]] static bool decompress_from_file(std::ifstream& ifs, const CompressedDataHeader& dataHeader, std::vector<T, _Alloc>& dst) {
 		static_assert(std::is_trivially_copyable_v<T>, "Decompressing into a vector requires trivially copyable elements");
 		internal::InputPositionGuard position(ifs);
 		if (!position.valid()) return false;
-		u64 fileSize;
+		uint64_t fileSize;
 		if (!internal::file_size(ifs, position.position(), fileSize)) return false;
 
-		niVector<u8> compressed;
+		std::vector<uint8_t, NoInitAllocator<uint8_t>> compressed;
 		if (!internal::read_payload(ifs, dataHeader, fileSize, 0, compressed)) return false;
-		niVector<T> decoded;
-		if (IOComp::Decompress(compressed.data(), dataHeader.compressedSize, decoded, dataHeader.uncompressedSize, dataHeader.crc32, dataHeader.compressionMethod) != dataHeader.uncompressedSize) return false;
+		std::vector<T, _Alloc> decoded;
+		if (IOComp::Decompress(compressed.data(), static_cast<size_t>(dataHeader.compressedSize), decoded, static_cast<size_t>(dataHeader.uncompressedSize), dataHeader.crc32, dataHeader.compressionMethod) != dataHeader.uncompressedSize) return false;
 		position.commit();
 		dst.swap(decoded);
 		return true;
@@ -464,9 +508,9 @@ namespace iocomp {
 
 		CompressedDataHeader header;
 		std::streampos afterHeader;
-		u64 fileSize;
+		uint64_t fileSize;
 		if (!internal::read_header(ifs, header, afterHeader, fileSize)
-			|| !internal::seek_payload_end(ifs, header, fileSize, static_cast<u64>(static_cast<std::streamoff>(afterHeader)))) return false;
+			|| !internal::seek_payload_end(ifs, header, fileSize, static_cast<uint64_t>(static_cast<std::streamoff>(afterHeader)))) return false;
 		position.commit();
 		return true;
 	}

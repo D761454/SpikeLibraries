@@ -33,14 +33,11 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 ----------------------------------------------------------------------
 */
 
-#include "spike/sml/rect.h"
+#include <spike/sml/rect.h>
 
 #include <string>
 
-#include "spike/def_aliases.h"
-#include "spike/stl_aliases.h"
-
-#include "spike/sml/vector2.h"
+#include <spike/sml/vector2.h>
 
 namespace sml {
 	Rect Rect::zero = {};
@@ -62,7 +59,7 @@ namespace sml {
 		return false;
 	}
 
-	Rect Rect::MinMaxRect(f32 xmin, f32 ymin, f32 xmax, f32 ymax) noexcept {
+	Rect Rect::MinMaxRect(float xmin, float ymin, float xmax, float ymax) noexcept {
 		return { xmin, ymin, xmax - xmin, ymax - ymin };
 	}
 
@@ -70,7 +67,7 @@ namespace sml {
 		return { min.x, min.y, max.x - min.x, max.y - min.y };
 	}
 
-	Rect Rect::operator*(const f32 scalar) const {
+	Rect Rect::operator*(const float scalar) const {
 		Rect t{ x, y, width, height };
 
 		t.height *= scalar;
@@ -96,7 +93,7 @@ namespace sml {
 		return (x != other.x || y != other.y || width != other.width || height != other.height);
 	}
 
-	string Rect::ToString() const noexcept {
+	std::string Rect::ToString() const noexcept {
 		return "{" + std::to_string(x) + ", " + std::to_string(y) + ", " + std::to_string(width) + ", " + std::to_string(height) + "}";
 	}
 }

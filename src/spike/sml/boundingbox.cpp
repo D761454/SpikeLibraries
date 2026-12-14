@@ -33,16 +33,14 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 ----------------------------------------------------------------------
 */
 
-#include "spike/sml/boundingbox.h"
+#include <spike/sml/boundingbox.h>
 
 #include <limits>
+#include <string>
 
-#include "spike/def_aliases.h"
-#include "spike/stl_aliases.h"
-
-#include "spike/sml/vector3.h"
-#include "spike/sml/ray.h"
-#include "spike/sml/sml_core.h"
+#include <spike/sml/vector3.h>
+#include <spike/sml/ray.h>
+#include <spike/sml/sml_core.h>
 
 // ============================================================================
 // Constructors
@@ -98,25 +96,25 @@ void sml::BoundingBox::Encapsulate(const sml::vector3& point) noexcept {
 	extents = (max - min) * 0.5f;
 }
 
-void sml::BoundingBox::Expand(f32 amount) noexcept {
+void sml::BoundingBox::Expand(float amount) noexcept {
 	extents *= amount;
 }
 
 bool sml::BoundingBox::IntersectRay(const Ray& ray) const {
 	const vector3& o = ray.origin, & d = ray.direction;
-	constexpr f32 kEps = 1e-8f;
-	constexpr f32 kFinf = std::numeric_limits<f32>::infinity();
+	constexpr float kEps = 1e-8f;
+	constexpr float kFinf = std::numeric_limits<float>::infinity();
 
-	auto slab = [&](f32 origin, f32 dir, f32 bmin, f32 bmax, f32& outMin, f32& outMax) -> bool {
+	auto slab = [&](float origin, float dir, float bmin, float bmax, float& outMin, float& outMax) -> bool {
 		if (sml::abs(dir) < kEps) {
 			if (origin < bmin || origin > bmax) return false;
 			outMin = -kFinf;
 			outMax = kFinf;
 			return true;
 		}
-		f32 invDir = 1.f / dir;
-		f32 t1 = (bmin - origin) * invDir;
-		f32 t2 = (bmax - origin) * invDir;
+		float invDir = 1.f / dir;
+		float t1 = (bmin - origin) * invDir;
+		float t2 = (bmax - origin) * invDir;
 		outMin = sml::min(t1, t2);
 		outMax = sml::max(t1, t2);
 		return true;
@@ -124,13 +122,13 @@ bool sml::BoundingBox::IntersectRay(const Ray& ray) const {
 
 	sml::vector3 min = Min(), max = Max();
 
-	f32 txMin, txMax, tyMin, tyMax, tzMin, tzMax;
+	float txMin, txMax, tyMin, tyMax, tzMin, tzMax;
 	if (!slab(o.x, d.x, min.x, max.x, txMin, txMax)) return false;
 	if (!slab(o.y, d.y, min.y, max.y, tyMin, tyMax)) return false;
 	if (!slab(o.z, d.z, min.z, max.z, tzMin, tzMax)) return false;
 
-	f32 tMin = sml::max(txMin, tyMin, tzMin);
-	f32 tMax = sml::min(txMax, tyMax, tzMax);
+	float tMin = sml::max(txMin, tyMin, tzMin);
+	float tMax = sml::min(txMax, tyMax, tzMax);
 
 	return (tMax >= tMin) && (tMax >= 0.0f);
 }
@@ -149,6 +147,6 @@ void sml::BoundingBox::SetMinMax(const sml::vector3& min, const sml::vector3& ma
 	extents = (max - min) * 0.5f;
 }
 
-string sml::BoundingBox::ToString() const noexcept {
+std::string sml::BoundingBox::ToString() const noexcept {
 	return "{Center: " + center.ToString() + ", Extents: " + extents.ToString() + "}";
 }

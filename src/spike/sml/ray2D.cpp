@@ -33,19 +33,18 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 ----------------------------------------------------------------------
 */
 
-#include "spike/sml/ray2D.h"
+#include <spike/sml/ray2D.h>
 
-#include "spike/def_aliases.h"
-#include "spike/stl_aliases.h"
+#include <string>
 
-#include "spike/sml/vector2.h"
+#include <spike/sml/vector2.h>
 
 namespace sml {
-	vector2 Ray2D::GetPoint(f32 dist) const noexcept {
+	vector2 Ray2D::GetPoint(float dist) const noexcept {
 		return origin + (direction * dist);
 	}
 
-	string Ray2D::ToString() const noexcept {
+	std::string Ray2D::ToString() const noexcept {
 		return "{Origin: " + origin.ToString() + "}, {Direction: " + direction.ToString() + "}";
 	}
 }

@@ -45,28 +45,28 @@ File Summary:
 ----------------------------------------------------------------------
 */
 
-#include "spike/sml/sml_core.h"
+#include "sml_core.h"
 
-#include "spike/sml/frustumplane.h"
+#include "frustumplane.h"
 
-#include "spike/sml/vector2.h"
-#include "spike/sml/vector3.h"
-#include "spike/sml/vector4.h"
+#include "vector2.h"
+#include "vector3.h"
+#include "vector4.h"
 
-#include "spike/sml/quaternion.h"
+#include "quaternion.h"
 
-#include "spike/sml/rect.h"
+#include "rect.h"
 
-#include "spike/sml/ray.h"
-#include "spike/sml/ray2D.h"
+#include "ray.h"
+#include "ray2D.h"
 
-#include "spike/sml/boundingsphere.h"
-#include "spike/sml/boundingbox.h"
+#include "boundingsphere.h"
+#include "boundingbox.h"
 
-#include "spike/sml/colour.h"
+#include "colour.h"
 
-#include "spike/sml/matrix2.h"
-#include "spike/sml/matrix3.h"
-#include "spike/sml/matrix4.h"
+#include "matrix2.h"
+#include "matrix3.h"
+#include "matrix4.h"
 
 #endif

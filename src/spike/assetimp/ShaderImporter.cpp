@@ -33,7 +33,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 ----------------------------------------------------------------------
 */
 
-#include "spike/assetimp/ShaderImporter.h"
+#include <spike/assetimp/ShaderImporter.h>
 
 #include <algorithm>
 #include <cctype>
@@ -44,34 +44,31 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include <string>
 #include <utility>
 
-#include "spike/error.hpp"
-#include "spike/warning.h"
-#include "spike/def_aliases.h"
-#include "spike/stl_aliases.h"
+#include <spike/error.hpp>
 
-#include "spike/assetimp/aicollection.h"
-#include "spike/assetimp/aishader.h"
-#include "spike/assetimp/BaseImporter.h"
+#include <spike/assetimp/aicollection.h>
+#include <spike/assetimp/aishader.h>
+#include <spike/assetimp/BaseImporter.h>
 
 namespace {
-	const imp::ShaderType_ get_stage_type(string& str) {
+	const imp::ShaderType get_stage_type(std::string& str) {
 		if (str == "VERTEX")
-			return imp::ShaderType_::ShaderType_vertex;
+			return imp::ShaderType::vertex;
 		else if (str == "FRAGMENT")
-			return imp::ShaderType_::ShaderType_fragment;
+			return imp::ShaderType::fragment;
 		else if (str == "GEOMETRY")
-			return imp::ShaderType_::ShaderType_geometry;
+			return imp::ShaderType::geometry;
 		else if (str == "TESS_CONTROL")
-			return imp::ShaderType_::ShaderType_tesc;
+			return imp::ShaderType::tesc;
 		else if (str == "TESS_EVAL")
-			return imp::ShaderType_::ShaderType_tese;
+			return imp::ShaderType::tese;
 		else if (str == "COMPUTE")
-			return imp::ShaderType_::ShaderType_compute;
+			return imp::ShaderType::compute;
 		else if (str == "MESH")
-			return imp::ShaderType_::ShaderType_mesh;
+			return imp::ShaderType::mesh;
 		else if (str == "TASK")
-			return imp::ShaderType_::ShaderType_task;
-		return imp::ShaderType_::ShaderType_unknown;
+			return imp::ShaderType::task;
+		return imp::ShaderType::unknown;
 	}
 }
 
@@ -81,7 +78,7 @@ imp::ShaderImporter::ShaderImporter() : BaseImporter(), sourcePath() {
 
 imp::ShaderImporter::~ShaderImporter() {}
 
-errlib::Error imp::ShaderImporter::InternReadFile(const string& file, Collection* scene) {
+errlib::Error imp::ShaderImporter::InternReadFile(const std::string& file, Collection* scene) {
 	std::ifstream ifs(file, std::ios::in | std::ios::binary);
 	if (!ifs.is_open()) {
 		return errlib::Error::FromCode(errlib::ErrorCode_missingFile, "Could not open shader file: " + file);
@@ -99,41 +96,41 @@ errlib::Error imp::ShaderImporter::InternReadFile(const string& file, Collection
 		return errlib::Error::FromCode(errlib::ErrorCode_invalidAsset, "Shader source is empty: " + file);
 	}
 
-	const string stageStartMarker = "// STAGE:";
-	string::size_type pos = 0;
-	while ((pos = sp.source.find(stageStartMarker, pos)) != string::npos) {
+	const std::string stageStartMarker = "// STAGE:";
+	std::string::size_type pos = 0;
+	while ((pos = sp.source.find(stageStartMarker, pos)) != std::string::npos) {
 		pos += stageStartMarker.size();
-		const usize start = sp.source.find_first_not_of(" \t", pos);
-		if (start == string::npos) {
+		const size_t start = sp.source.find_first_not_of(" \t", pos);
+		if (start == std::string::npos) {
 			return errlib::Error::FromCode(errlib::ErrorCode_invalidAsset, "Shader stage marker has no stage name.");
 		}
-		const usize end = sp.source.find_first_of("\r\n", start);
+		const size_t end = sp.source.find_first_of("\r\n", start);
 
-		string type = sp.source.substr(start, end == string::npos ? string::npos : end - start);
-		const usize last = type.find_last_not_of(" \t");
-		if (last != string::npos) type.resize(last + 1);
+		std::string type = sp.source.substr(start, end == std::string::npos ? std::string::npos : end - start);
+		const size_t last = type.find_last_not_of(" \t");
+		if (last != std::string::npos) type.resize(last + 1);
 		ShaderStage stage{ get_stage_type(type) };
-		if (stage.type == ShaderType_unknown) {
+		if (stage.type == ShaderType::unknown) {
 			return errlib::Error::FromCode(errlib::ErrorCode_invalidAsset, "Unsupported shader stage: " + type);
 		}
 		sp.shaders.push_back(stage);
-		pos = end == string::npos ? sp.source.size() : end;
+		pos = end == std::string::npos ? sp.source.size() : end;
 	}
 
 	const std::filesystem::path path(file);
 	if (sp.shaders.empty()) { // no markers found
-		string extension = path.extension().string();
+		std::string extension = path.extension().string();
 		std::transform(extension.begin(), extension.end(), extension.begin(), [](unsigned char ch) { return static_cast<char>(std::tolower(ch)); });
-		ShaderType_ stage = ShaderType_unknown;
-		if (extension == ".vert") stage = ShaderType_vertex;
-		else if (extension == ".frag") stage = ShaderType_fragment;
-		else if (extension == ".geom") stage = ShaderType_geometry;
-		else if (extension == ".tesc") stage = ShaderType_tesc;
-		else if (extension == ".tese") stage = ShaderType_tese;
-		else if (extension == ".comp") stage = ShaderType_compute;
-		else if (extension == ".mesh") stage = ShaderType_mesh;
-		else if (extension == ".task") stage = ShaderType_task;
-		if (stage == ShaderType_unknown) {
+		ShaderType stage = ShaderType::unknown;
+		if (extension == ".vert") stage = ShaderType::vertex;
+		else if (extension == ".frag") stage = ShaderType::fragment;
+		else if (extension == ".geom") stage = ShaderType::geometry;
+		else if (extension == ".tesc") stage = ShaderType::tesc;
+		else if (extension == ".tese") stage = ShaderType::tese;
+		else if (extension == ".comp") stage = ShaderType::compute;
+		else if (extension == ".mesh") stage = ShaderType::mesh;
+		else if (extension == ".task") stage = ShaderType::task;
+		if (stage == ShaderType::unknown) {
 			return errlib::Error::FromCode(errlib::ErrorCode_invalidAsset, "Shader source does not identify a shader stage.");
 		}
 		sp.shaders.push_back(ShaderStage{ stage });

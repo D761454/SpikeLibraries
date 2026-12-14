@@ -47,14 +47,12 @@ File Summary:
 
 #include <cmath>
 
-#include <spike/def_aliases.h>
-
 namespace imp {
 	struct vector3 {
-		f32 x, y, z;
+		float x, y, z;
 
 		vector3() noexcept : x(0.f), y(0.f), z(0.f) {}
-		vector3(f32 x, f32 y, f32 z) noexcept : x(x), y(y), z(z) {}
+		vector3(float x, float y, float z) noexcept : x(x), y(y), z(z) {}
 
 		vector3& operator+=(const vector3& other) {
 			x += other.x;
@@ -67,7 +65,7 @@ namespace imp {
 			return { x - other.x, y - other.y, z - other.z };
 		}
 
-		vector3 operator*(const f32 scalar) const {
+		vector3 operator*(const float scalar) const {
 			return { x * scalar, y * scalar, z * scalar };
 		}
 
@@ -80,7 +78,7 @@ namespace imp {
 		}
 	};
 
-	inline f32 dot(const imp::vector3& lhs, const imp::vector3& rhs) noexcept {
+	inline float dot(const imp::vector3& lhs, const imp::vector3& rhs) noexcept {
 		return lhs.x * rhs.x + lhs.y * rhs.y + lhs.z * rhs.z;
 	}
 
@@ -93,9 +91,9 @@ namespace imp {
 	}
 
 	inline imp::vector3 normalize(const imp::vector3& v) noexcept {
-		f32 lenSq = dot(v, v);
+		float lenSq = dot(v, v);
 		if (lenSq > 1e-8f) {
-			f32 invLen = 1.0f / std::sqrt(lenSq);
+			float invLen = 1.0f / std::sqrt(lenSq);
 			return v * invLen;
 		}
 		return { 0.0f, 0.0f, 0.0f };

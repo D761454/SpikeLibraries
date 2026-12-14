@@ -23,3 +23,7 @@ Makefile text eol=lf
 *.plist text eol=lf
 
 *.lib binary
+
+include/external/ linguist-vendored=true
+
+*.cmake linguist-detectable=false

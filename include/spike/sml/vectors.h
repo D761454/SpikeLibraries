@@ -11,8 +11,8 @@ File Summary:
 ----------------------------------------------------------------------
 */
 
-#include "spike/sml/vector2.h"
-#include "spike/sml/vector3.h"
-#include "spike/sml/vector4.h"
+#include "vector2.h"
+#include "vector3.h"
+#include "vector4.h"
 
 #endif

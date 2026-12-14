@@ -49,12 +49,12 @@ File Summary:
 #include <memory>
 #include <utility>
 #include <cstddef>
+#include <cstdarg>
 #include <string>
 
-#include "spike/def_aliases.h"
-#include "spike/error.hpp"
+#include <spike/error.hpp>
 
-#include "spike/memsys/Allocator.h"
+#include "Allocator.h"
 
 namespace memsys {
 	/// <summary>
@@ -65,14 +65,14 @@ namespace memsys {
 	/// </summary>
 	class LinearAllocator : Allocator {
 	private:
-		u64 _allocationCount;
-		usize _allocatedMemory;
+		size_t _allocationCount;
+		size_t _allocatedMemory;
 
 		const void* _memoryBase;
-		const usize _memorySize;
+		const size_t _memorySize;
 
 	public:
-		LinearAllocator(const void* memoryBase, const usize memorySize) : _memoryBase(memoryBase), _memorySize(memorySize), _allocationCount(0), _allocatedMemory(0) {
+		LinearAllocator(const void* memoryBase, const size_t memorySize) : _memoryBase(memoryBase), _memorySize(memorySize), _allocationCount(0), _allocatedMemory(0) {
 			if (!memoryBase)
 				Report("LinearAllocator: memory base is nullptr!");
 			if (memorySize == 0)
@@ -87,7 +87,7 @@ namespace memsys {
 		/// <param name="size">size of memory chunk to allocate</param>
 		/// <param name="alignment">alignment of object within memory chunk</param>
 		/// <returns>pointer to the memory chunk or nullptr if it could not be allocated</returns>
-		[[nodiscard]] void* Allocate(usize size, usize alignment = alignof(std::max_align_t));
+		[[nodiscard]] void* Allocate(size_t size, size_t alignment = alignof(std::max_align_t));
 
 		/// <summary>
 		/// Allocate a memory chunk of sizeof T, ensuring alignment of T is satisfied
@@ -104,7 +104,7 @@ namespace memsys {
 		/// <param name="alignment">alignment of object within memory chunk</param>
 		/// <returns>pointer to the memory chunk or nullptr if it could not be allocated, paired with an error 
 		/// output, allowing identification of the cause of an allocation failure</returns>
-		[[nodiscard]] std::pair<void*, errlib::Error> CheckedAllocate(usize size, usize alignment = alignof(std::max_align_t));
+		[[nodiscard]] std::pair<void*, errlib::Error> CheckedAllocate(size_t size, size_t alignment = alignof(std::max_align_t));
 
 		/// <summary>
 		/// Allocate a memory chunk of sizeof T, ensuring alignment of T is satisfied
@@ -124,9 +124,9 @@ namespace memsys {
 		}
 
 		inline const void* GetMemoryBase() const { return _memoryBase; }
-		inline const u64 GetAllocationCount() const noexcept { return _allocationCount; }
-		inline const usize GetAllocatedMemory() const noexcept { return _allocatedMemory; }
-		inline const usize GetMemorySize() const noexcept { return _memorySize; }
+		inline const size_t GetAllocationCount() const noexcept { return _allocationCount; }
+		inline const size_t GetAllocatedMemory() const noexcept { return _allocatedMemory; }
+		inline const size_t GetMemorySize() const noexcept { return _memorySize; }
 
 		LinearAllocator(const LinearAllocator&) = delete;
 		LinearAllocator(LinearAllocator&&) = delete;
@@ -137,17 +137,17 @@ namespace memsys {
 
 #pragma region Implementation
 
-	void* LinearAllocator::Allocate(usize size, usize alignment) {
+	void* LinearAllocator::Allocate(size_t size, size_t alignment) {
 		if (!_memoryBase || size <= 0)
 			return nullptr;
 
-		byte* currentAddress = reinterpret_cast<byte*>(const_cast<void*>(_memoryBase)) + _allocatedMemory;
+		unsigned char* currentAddress = reinterpret_cast<unsigned char*>(const_cast<void*>(_memoryBase)) + _allocatedMemory;
 
-		usize adjustment;
-		if (!get_adjustment(reinterpret_cast<uptr>(currentAddress), alignment, adjustment).ok())
+		size_t adjustment;
+		if (!get_adjustment(reinterpret_cast<uintptr_t>(currentAddress), alignment, adjustment).ok())
 			return nullptr;
 
-		usize allocationSize;
+		size_t allocationSize;
 		if (!checked_add(size, adjustment, allocationSize) || allocationSize > _memorySize - _allocatedMemory)
 			return nullptr;
 
@@ -164,15 +164,15 @@ namespace memsys {
 		if (!_memoryBase)
 			return nullptr;
 
-		const usize size = sizeof(T);
+		const size_t size = sizeof(T);
 
-		byte* currentAddress = reinterpret_cast<byte*>(const_cast<void*>(_memoryBase)) + _allocatedMemory;
+		unsigned char* currentAddress = reinterpret_cast<unsigned char*>(const_cast<void*>(_memoryBase)) + _allocatedMemory;
 
-		usize adjustment;
-		if (!get_adjustment(reinterpret_cast<uptr>(currentAddress), alignof(T), adjustment).ok())
+		size_t adjustment;
+		if (!get_adjustment(reinterpret_cast<uintptr_t>(currentAddress), alignof(T), adjustment).ok())
 			return nullptr;
 
-		usize allocationSize;
+		size_t allocationSize;
 		if (!checked_add(size, adjustment, allocationSize) || allocationSize > _memorySize - _allocatedMemory)
 			return nullptr;
 
@@ -193,17 +193,17 @@ namespace memsys {
 		return nullptr;
 	}
 
-	std::pair<void*, errlib::Error> LinearAllocator::CheckedAllocate(usize size, usize alignment) {
+	std::pair<void*, errlib::Error> LinearAllocator::CheckedAllocate(size_t size, size_t alignment) {
 		if (!_memoryBase || size <= 0)
 			return { nullptr, !_memoryBase ? errlib::Error::FromCode(errlib::ErrorCode_attemptingUseOfNullptr, "LinearAllocator.CheckedAllocate: memory base is nullptr!") : errlib::Error(errlib::ErrorCode_invalidArgument, "LinearAllocator.CheckedAllocate: allocation size must be > 0!") };
 
-		byte* currentAddress = reinterpret_cast<byte*>(const_cast<void*>(_memoryBase)) + _allocatedMemory;
+		unsigned char* currentAddress = reinterpret_cast<unsigned char*>(const_cast<void*>(_memoryBase)) + _allocatedMemory;
 
-		usize adjustment;
-		if (auto ex = get_adjustment(reinterpret_cast<uptr>(currentAddress), alignment, adjustment); !ex.ok())
+		size_t adjustment;
+		if (auto ex = get_adjustment(reinterpret_cast<uintptr_t>(currentAddress), alignment, adjustment); !ex.ok())
 			return { nullptr, ex };
 
-		usize allocationSize;
+		size_t allocationSize;
 		if (!checked_add(size, adjustment, allocationSize) || allocationSize > _memorySize - _allocatedMemory)
 			return { nullptr, errlib::Error::FromCode(errlib::ErrorCode_outOfMemory, "LinearAllocator.CheckedAllocate: attempting allocation of size: " + std::to_string(size) + " would overflow the allocators memory!") };
 
@@ -220,15 +220,15 @@ namespace memsys {
 		if (!_memoryBase)
 			return { nullptr, errlib::Error::FromCode(errlib::ErrorCode_attemptingUseOfNullptr, "LinearAllocator.CheckedAllocate: memory base is nullptr!") };
 
-		const usize size = sizeof(T);
+		const size_t size = sizeof(T);
 
-		byte* currentAddress = reinterpret_cast<byte*>(const_cast<void*>(_memoryBase)) + _allocatedMemory;
+		unsigned char* currentAddress = reinterpret_cast<unsigned char*>(const_cast<void*>(_memoryBase)) + _allocatedMemory;
 
-		usize adjustment;
-		if (auto ex = get_adjustment(reinterpret_cast<uptr>(currentAddress), alignof(T), adjustment); !ex.ok())
+		size_t adjustment;
+		if (auto ex = get_adjustment(reinterpret_cast<uintptr_t>(currentAddress), alignof(T), adjustment); !ex.ok())
 			return { nullptr, ex };
 
-		usize allocationSize;
+		size_t allocationSize;
 		if (!checked_add(size, adjustment, allocationSize) || allocationSize > _memorySize - _allocatedMemory)
 			return { nullptr, errlib::Error::FromCode(errlib::ErrorCode_outOfMemory, "LinearAllocator.CheckedAllocate: attempting allocation of size: " + std::to_string(size) + " would overflow the allocators memory!") };
 

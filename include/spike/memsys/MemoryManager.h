@@ -53,16 +53,18 @@ File Summary:
 ----------------------------------------------------------------------
 */
 
+#include <cstdarg>
 #include <list>
 #include <utility>
 #include <vector>
 
-#include "spike/def_aliases.h"
-
-#include "spike/memsys/Allocator.h"
+#include "Allocator.h"
 
 namespace memsys {
 	class StackAllocator;
+
+	inline constexpr size_t kMegaByte = 1048576;
+	inline constexpr size_t kGigaByte = 1073741824;
 
 	/// <summary>
 	/// primary memory manager class, overseeing the primary allocated memory for the program.
@@ -71,13 +73,13 @@ namespace memsys {
 	/// </summary>
 	class MemoryManager : Allocator {
 	private:
-		inline static const usize kTotalSize = kMegaByte * 128;
+		inline static const size_t kTotalSize = kMegaByte * 128;
 
 		StackAllocator* _allocator;
 		void* _globalMemoryBase;
 
-		uptr _start;
-		uptr _end;
+		uintptr_t _start;
+		uintptr_t _end;
 
 		std::vector<std::pair<const char*, void*>> _allocatedChunks;
 		std::list<void*> _freeChunks; // store memory to free that is not at the head of the stack
@@ -95,7 +97,7 @@ namespace memsys {
 		/// <param name="size">memory size requested</param>
 		/// <param name="id">user id to associate with the allocated chunk</param>
 		/// <returns>pointer to memory if there is space available, otherwise nullptr</returns>
-		[[nodiscard]] void* AllocateChunk(const usize size, const char* id = nullptr);
+		[[nodiscard]] void* AllocateChunk(const size_t size, const char* id = nullptr);
 
 		/// <summary>
 		/// Frees a previously allocated memory chunk.
@@ -117,7 +119,7 @@ namespace memsys {
 		/// Used to get the total allocated/used memory from the managers stack allocator.
 		/// </summary>
 		/// <returns>the total memory currently used within the managers stack allocator</returns>
-		const usize GetTotalAllocatedMemory() const noexcept;
+		const size_t GetTotalAllocatedMemory() const noexcept;
 	};
 
 	/// <summary>

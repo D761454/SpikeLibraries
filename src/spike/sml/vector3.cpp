@@ -33,15 +33,12 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 ----------------------------------------------------------------------
 */
 
-#include "spike/sml/vector3.h"
+#include <spike/sml/vector3.h>
 
 #include <string>
 
-#include "spike/def_aliases.h"
-#include "spike/stl_aliases.h"
-
-#include "spike/sml/vector2.h"
-#include "spike/sml/sml_core.h"
+#include <spike/sml/vector2.h>
+#include <spike/sml/sml_core.h>
 
 namespace sml {
 	const vector3 vector3::up = vector3(0.0f, 1.0f, 0.0f);
@@ -53,14 +50,18 @@ namespace sml {
 	const vector3 vector3::one = vector3(1.0f, 1.0f, 1.0f);
 	const vector3 vector3::zero = vector3(0.0f, 0.0f, 0.0f);
 
-	f32 vector3::Magnitude() const noexcept {
-		return sml::sqrt(SQUARE(x) + SQUARE(y) + SQUARE(z));
+	float vector3::Magnitude() const noexcept {
+		return sml::sqrt((x * x) + (y * y) + (z * z));
+	}
+
+	float vector3::MagnitudeSquared() const noexcept {
+		return (x * x) + (y * y) + (z * z);
 	}
 
 	vector3 vector3::Normalized() const noexcept {
-		f32 mag = this->Magnitude();
+		float mag = this->Magnitude();
 		if (mag == 0.f) return vector3();
-		f32 invMag = 1.f / mag;
+		float invMag = 1.f / mag;
 		return *this * invMag;
 	}
 
@@ -80,15 +81,15 @@ namespace sml {
 		};
 	}
 
-	f32 vector3::Dot(const vector3& lhs, const vector3& rhs) noexcept {
+	float vector3::Dot(const vector3& lhs, const vector3& rhs) noexcept {
 		return (lhs.x * rhs.x) + (lhs.y * rhs.y) + (lhs.z * rhs.z);
 	}
 
-	f32 vector3::Angle(const vector3& lhs, const vector3& rhs) noexcept {
+	float vector3::Angle(const vector3& lhs, const vector3& rhs) noexcept {
 		vector3 l = lhs.Normalized();
 		vector3 r = rhs.Normalized();
 
-		f32 d = vector3::Dot(l, r);
+		float d = vector3::Dot(l, r);
 
 		return sml::acos(d);
 	}
@@ -101,23 +102,29 @@ namespace sml {
 		};
 	}
 
-	f32 vector3::Distance(const vector3& lhs, const vector3& rhs) noexcept {
-		return sml::sqrt(
-			SQUARE(lhs.x - rhs.x) +
-			SQUARE(lhs.y - rhs.y) +
-			SQUARE(lhs.z - rhs.z)
-		);
+	float vector3::Distance(const vector3& lhs, const vector3& rhs) noexcept {
+		const float a = lhs.x - rhs.x;
+		const float b = lhs.y - rhs.y;
+		const float c = lhs.z - rhs.z;
+		return sml::sqrt((a * a) + (b * b) + (c * c));
+	}
+
+	float vector3::DistanceSquared(const vector3& lhs, const vector3& rhs) noexcept {
+		const float a = lhs.x - rhs.x;
+		const float b = lhs.y - rhs.y;
+		const float c = lhs.z - rhs.z;
+		return (a * a) + (b * b) + (c * c);
 	}
 
 	vector3 vector3::Normalize(const vector3& v) noexcept {
-		f32 mag = v.Magnitude();
+		float mag = v.Magnitude();
 		if (mag == 0.f) return vector3();
-		f32 invMag = 1.f / mag;
+		float invMag = 1.f / mag;
 
 		return v * invMag;
 	}
 
-	vector3 vector3::Lerp(const vector3& lhs, const vector3& rhs, f32 t) noexcept {
+	vector3 vector3::Lerp(const vector3& lhs, const vector3& rhs, float t) noexcept {
 		return (lhs * t) + (rhs * (1.f - t));
 	}
 
@@ -129,7 +136,7 @@ namespace sml {
 		return { x + other.x, y + other.y, z + other.z };
 	}
 
-	vector3 vector3::operator*(const f32 scalar) const {
+	vector3 vector3::operator*(const float scalar) const {
 		return { x * scalar, y * scalar, z * scalar };
 	}
 
@@ -145,9 +152,9 @@ namespace sml {
 		return { -x, -y, -z };
 	}
 
-	vector3 vector3::operator/(const f32 scalar) const {
+	vector3 vector3::operator/(const float scalar) const {
 		if (scalar == 0) return vector3();
-		const f32 d = 1.f / scalar;
+		const float d = 1.f / scalar;
 		return { x * d, y * d, z * d };
 	}
 
@@ -169,7 +176,7 @@ namespace sml {
 		return *this;
 	}
 
-	vector3& vector3::operator*=(const f32 scalar) {
+	vector3& vector3::operator*=(const float scalar) {
 		x *= scalar;
 		y *= scalar;
 		z *= scalar;
@@ -190,12 +197,12 @@ namespace sml {
 		return *this;
 	}
 
-	vector3& vector3::operator/=(const f32 scalar) {
+	vector3& vector3::operator/=(const float scalar) {
 		if (scalar == 0) {
 			x = y = z = 0;
 		}
 		else {
-			const f32 d = 1.f / scalar;
+			const float d = 1.f / scalar;
 			x *= d;
 			y *= d;
 			z *= d;
@@ -204,19 +211,19 @@ namespace sml {
 	}
 
 	bool vector3::operator>(const vector3& other) const {
-		return Magnitude() > other.Magnitude();
+		return MagnitudeSquared() > other.MagnitudeSquared();
 	}
 
 	bool vector3::operator<(const vector3& other) const {
-		return Magnitude() < other.Magnitude();
+		return MagnitudeSquared() < other.MagnitudeSquared();
 	}
 
 	bool vector3::operator>=(const vector3& other) const {
-		return Magnitude() >= other.Magnitude();
+		return MagnitudeSquared() >= other.MagnitudeSquared();
 	}
 
 	bool vector3::operator<=(const vector3& other) const {
-		return Magnitude() <= other.Magnitude();
+		return MagnitudeSquared() <= other.MagnitudeSquared();
 	}
 
 	bool vector3::operator==(const vector3& other) const {
@@ -239,7 +246,7 @@ namespace sml {
 		return { y, z };
 	}
 
-	string vector3::ToString() const noexcept {
+	std::string vector3::ToString() const noexcept {
 		return "{" + std::to_string(x) + ", " + std::to_string(y) + ", " + std::to_string(z) + "}";
 	}
 }
