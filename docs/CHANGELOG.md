@@ -1,12 +1,12 @@
-## SpikeLibraries v1.2.3
+## SpikeLibraries v1.3.0
 
 Reading this change-log is the recommended way to keep up to date with each libraries capabilities alongside the addition of any new libraries.
 
 Please refer to the [Wiki](https://github.com/D761454/SpikeLibraries/wiki) for details on using each library within your projects.
 
-## Changes in v1.2.3 (since [v1.2.2](https://github.com/D761454/SpikeLibraries/releases/v1.2.2))
+## Changes in v1.3.0 (since [v1.2.2](https://github.com/D761454/SpikeLibraries/releases/v1.2.2))
 
-This release contains a new import management library, making use of glfw with custom input mapping contexts to 
+This release contains a new input management library, making use of glfw with custom input mapping contexts to 
 enable users to handle inputs.
 
 Both M&K and Controller support is included, with the ability to handle single, doublt-tap, hold, chord, axis and scalar inputs.
@@ -26,4 +26,4 @@ If you need the fbx importer, you can download the [fbx sdks](https://aps.autode
 FBXSDK_ROOT environment variable pointing to the sdks directory. Doing so will allow cmake to locate the sdks and generate the 
 asset importer project with the working fbx importer.
 
-**Full Changelog**: https://github.com/D761454/SpikeLibraries/commits/v1.2.3
+**Full Changelog**: https://github.com/D761454/SpikeLibraries/commits/v1.3.0
