@@ -73,11 +73,6 @@ jobs:
             cpp_compiler: clang++
             build_type: Release
             archive_name: SpikeLibraries-macOS-clang-arm64.tar.gz
-          - os: macos-26-intel
-            c_compiler: clang
-            cpp_compiler: clang++
-            build_type: Release
-            archive_name: SpikeLibraries-macOS-intel-clang-arm64.tar.gz
 
     steps:
     - uses: actions/checkout@v4
