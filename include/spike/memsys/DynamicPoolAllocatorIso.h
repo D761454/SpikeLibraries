@@ -109,6 +109,9 @@ namespace memsys {
         template<class... Args>
         [[nodiscard]] T* Create(Args&&... args);
 
+        using ConstructFn = typename PoolAlloc::ConstructFn;
+        [[nodiscard]] T* CreateWith(ConstructFn constructAt, void* userData);
+
         /// <summary>
         /// Used to destroy an object, if the object is found within any of the memory pools
         /// </summary>
@@ -146,7 +149,7 @@ namespace memsys {
     template<class T, size_t Capacity> template<class... Args>
     T* DynamicPoolAllocatorIso<T, Capacity>::Create(Args&&... args) {
         for (Pool* pool : pools) {
-            if (pool && pool->allocatedObjects.size() < Capacity) {
+            if (pool && pool->allocator && pool->allocatedObjects.size() < Capacity) {
                 T* obj = pool->allocator->Create(std::forward<Args>(args)...);
 
                 if (!obj) return nullptr;
@@ -163,6 +166,33 @@ namespace memsys {
         Pool* pool = newPool.release();
         newPoolAlloc.release();
         T* obj = pool->allocator->Create(std::forward<Args>(args)...);
+        if (!obj) return nullptr;
+
+        pool->allocatedObjects.push_back(obj);
+        return obj;
+    }
+
+    template<class T, size_t Capacity>
+    T* DynamicPoolAllocatorIso<T, Capacity>::CreateWith(ConstructFn constructAt, void* userData) {
+        if (!constructAt) return nullptr;
+
+        for (Pool* pool : pools) {
+            if (pool && pool->allocator && pool->allocatedObjects.size() < Capacity) {
+                T* obj = pool->allocator->CreateWith(constructAt, userData);
+                if (!obj) return nullptr;
+
+                pool->allocatedObjects.push_back(obj);
+                return obj;
+            }
+        }
+
+        std::unique_ptr<PoolAlloc> newPoolAlloc(new PoolAlloc());
+        std::unique_ptr<Pool> newPool(new Pool(newPoolAlloc.get()));
+        pools.push_front(newPool.get());
+
+        Pool* pool = newPool.release();
+        newPoolAlloc.release();
+        T* obj = pool->allocator->CreateWith(constructAt, userData);
         if (!obj) return nullptr;
 
         pool->allocatedObjects.push_back(obj);

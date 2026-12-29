@@ -152,6 +152,9 @@ namespace memsys {
         template<typename... Args>
         [[nodiscard]] T* Create(Args&&... args);
 
+        using ConstructFn = void* (*)(void* dst, void* userData);
+        [[nodiscard]] T* CreateWith(ConstructFn constructAt, void* userData);
+
         /// <summary>
         /// Calls the destructor of T and adds the chunk to the free list.
         /// </summary>
@@ -180,7 +183,7 @@ namespace memsys {
 
     template<class T, size_t Capacity> template<typename... Args>
     T* PoolAllocator<T, Capacity>::Create(Args&&... args) {
-        if (!_free) return nullptr;
+        if (!IsValid() || !_free) return nullptr;
 
         Chunk* chunk = _free;
         _free = _free->next;
@@ -198,6 +201,39 @@ namespace memsys {
             --_allocationCount;
             _allocatedMemory = (_allocatedMemory >= kChunkSize) ? (_allocatedMemory - kChunkSize) : 0;
 
+            throw;
+        }
+    }
+
+    template<class T, size_t Capacity>
+    T* PoolAllocator<T, Capacity>::CreateWith(ConstructFn constructAt, void* userData) {
+        if (!IsValid() || !constructAt || !_free) return nullptr;
+
+        Chunk* chunk = _free;
+        _free = _free->next;
+
+        ++_allocationCount;
+        _allocatedMemory += kChunkSize;
+
+        try {
+            void* raw = chunk->storage;
+            void* constructed = constructAt(raw, userData);
+            if (!constructed) {
+                chunk->next = _free;
+                _free = chunk;
+
+                --_allocationCount;
+                _allocatedMemory = (_allocatedMemory >= kChunkSize) ? (_allocatedMemory - kChunkSize) : 0;
+                return nullptr;
+            }
+            return static_cast<T*>(constructed);
+        }
+        catch (...) {
+            chunk->next = _free;
+            _free = chunk;
+
+            --_allocationCount;
+            _allocatedMemory = (_allocatedMemory >= kChunkSize) ? (_allocatedMemory - kChunkSize) : 0;
             throw;
         }
     }
