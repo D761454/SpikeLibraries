@@ -200,7 +200,6 @@ namespace memsys {
 
             throw;
         }
-        return nullptr;
     }
 
     template<class T, size_t Capacity>

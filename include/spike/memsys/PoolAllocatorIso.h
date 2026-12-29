@@ -33,8 +33,8 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 ----------------------------------------------------------------------
 */
 
-#ifndef __MEMORY_SYSTEM_POOL_ALLOCATOR_H
-#define __MEMORY_SYSTEM_POOL_ALLOCATOR_H
+#ifndef __MEMORY_SYSTEM_POOL_ALLOCATOR_ISO_H
+#define __MEMORY_SYSTEM_POOL_ALLOCATOR_ISO_H
 
 /*
 ----------------------------------------------------------------------
@@ -157,7 +157,6 @@ namespace memsys {
 
             throw;
         }
-        return nullptr;
     }
 
     template<class T, size_t Capacity>
