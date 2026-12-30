@@ -54,11 +54,16 @@ File Summary:
 #include <cstddef>
 
 namespace memsys {
+	class MemoryManager;
+
 	/// <summary>
 	/// Inheriting from this class allows the inheritor to request and free memory from the
 	/// global memory manager.
 	/// </summary>
 	class MemoryUser {
+		friend class MemoryManager;
+		inline static MemoryManager* _manager = nullptr;
+
 	public:
 		/// <summary>
 		/// Used to acquire a chunk of memory of size from the memory manager, the chunk is labeled under the passed id for error checking
@@ -66,7 +71,7 @@ namespace memsys {
 		/// <param name="size">amount of memory requested / size of the memory chunk returned</param>
 		/// <param name="id">id to associate with the allocated memory chunk</param>
 		/// <returns>pointer to the base of the allocated memory chunk, if no space available, returns nullptr</returns>
-		[[nodiscard]] void* RequestMemoryChunk(const size_t size, const char* id = nullptr) const;
+		[[nodiscard]] void* RequestMemoryChunk(const size_t size, const size_t alignment = alignof(std::max_align_t), const char* id = nullptr) const;
 
 		/// <summary>
 		/// frees a memory chunk from the memory manager, allowing the chunk to be reused on future allocations

@@ -137,7 +137,7 @@ namespace memsys {
 			_end = reinterpret_cast<uintptr_t>(memoryBase) + memorySize;
 		}
 
-		~StackAllocator() { this->Reset(); }
+		~StackAllocator() { Reset(); }
 
 		/// <summary>
 		/// Allocate a memory chunk of size with the specified alignment

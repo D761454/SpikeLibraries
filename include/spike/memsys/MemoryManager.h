@@ -53,15 +53,14 @@ File Summary:
 ----------------------------------------------------------------------
 */
 
-#include <cstdarg>
-#include <list>
+#include <cstddef>
 #include <utility>
 #include <vector>
 
 #include "Allocator.h"
 
 namespace memsys {
-	class StackAllocator;
+	class ChunkAllocator;
 
 	inline constexpr size_t kMegaByte = 1048576;
 	inline constexpr size_t kGigaByte = 1073741824;
@@ -69,20 +68,13 @@ namespace memsys {
 	/// <summary>
 	/// primary memory manager class, overseeing the primary allocated memory for the program.
 	/// it can dish out memory chunks to users, allowing for these chunks to be managed by
-	/// different allocator types. The manager uses a linear allocator for its memory management.
+	/// different allocator types. The manager uses a chunk allocator for its memory management.
 	/// </summary>
 	class MemoryManager : Allocator {
 	private:
-		inline static const size_t kTotalSize = kMegaByte * 128;
-
-		StackAllocator* _allocator;
-		void* _globalMemoryBase;
-
-		uintptr_t _start;
-		uintptr_t _end;
-
 		std::vector<std::pair<const char*, void*>> _allocatedChunks;
-		std::list<void*> _freeChunks; // store memory to free that is not at the head of the stack
+
+		ChunkAllocator* _allocator;
 
 		MemoryManager(const MemoryManager&) = delete;
 		MemoryManager& operator=(const MemoryManager&) = delete;
@@ -97,7 +89,7 @@ namespace memsys {
 		/// <param name="size">memory size requested</param>
 		/// <param name="id">user id to associate with the allocated chunk</param>
 		/// <returns>pointer to memory if there is space available, otherwise nullptr</returns>
-		[[nodiscard]] void* AllocateChunk(const size_t size, const char* id = nullptr);
+		[[nodiscard]] void* AllocateChunk(const size_t size, const size_t alignment = alignof(std::max_align_t), const char* id = nullptr);
 
 		/// <summary>
 		/// Frees a previously allocated memory chunk.
@@ -111,22 +103,16 @@ namespace memsys {
 		void LogMemoryUsage() const;
 
 		/// <summary>
-		/// Checks if there are nay unfreed chunks in memory. Recommended for use on shutdown as a security check. If a chunk is still allocated and not marked for deletion, it will be logged.
+		/// Checks if there are any unfreed chunks in memory. Recommended for use on shutdown as a security check. If a chunk is still allocated and not marked for deletion, it will be logged.
 		/// </summary>
 		void IntegrityCheck() const;
 
 		/// <summary>
-		/// Used to get the total allocated/used memory from the managers stack allocator.
+		/// Used to get the total allocated/used memory from the managers chunk allocator.
 		/// </summary>
-		/// <returns>the total memory currently used within the managers stack allocator</returns>
+		/// <returns>the total memory currently used within the managers chunk allocator</returns>
 		const size_t GetTotalAllocatedMemory() const noexcept;
 	};
-
-	/// <summary>
-	/// Retrieve the singular instance of the memory manager
-	/// </summary>
-	/// <returns>the memory manager instance</returns>
-	MemoryManager& GetMemoryManager();
 }
 
 #endif

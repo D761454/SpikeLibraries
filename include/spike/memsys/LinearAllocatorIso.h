@@ -200,7 +200,6 @@ namespace memsys {
 
 			throw;
 		}
-		return nullptr;
 	}
 
 	std::pair<void*, errlib::Error> LinearAllocatorIso::CheckedAllocate(size_t size, size_t alignment) {

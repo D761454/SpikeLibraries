@@ -38,11 +38,11 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include <spike/memsys/MemoryManager.h>
 
 namespace memsys {
-	void* MemoryUser::RequestMemoryChunk(const size_t size, const char* id) const {
-		return GetMemoryManager().AllocateChunk(size, id);
+	void* MemoryUser::RequestMemoryChunk(const size_t size, const size_t alignment, const char* id) const {
+		return _manager ? _manager->AllocateChunk(size, alignment, id) : nullptr;
 	}
 
 	void MemoryUser::FreeMemoryChunk(void* ptr) const {
-		GetMemoryManager().FreeChunk(ptr);
+		if (_manager) _manager->FreeChunk(ptr);
 	}
 }

@@ -94,7 +94,7 @@ namespace memsys {
 
     public:
         explicit DynamicPoolAllocator(const char* id = nullptr) : id(id) {
-            void* memory = RequestMemoryChunk(kPoolSize, id);
+            void* memory = RequestMemoryChunk(kPoolSize, alignof(T), id);
             if (!memory) {
                 Report("DynamicPoolAllocator: could not get memory chunk for the first pool!");
                 return;
@@ -187,7 +187,7 @@ namespace memsys {
             }
         }
 
-        void* pa = RequestMemoryChunk(kPoolSize, id);
+        void* pa = RequestMemoryChunk(kPoolSize, alignof(T), id);
         if (!pa) {
             Report("DynamicPoolAllocator.Create: could not get memory chunk for a new pool!");
             return nullptr;
@@ -235,7 +235,7 @@ namespace memsys {
             }
         }
 
-        void* pa = RequestMemoryChunk(kPoolSize, id);
+        void* pa = RequestMemoryChunk(kPoolSize, alignof(T), id);
         if (!pa) {
             Report("DynamicPoolAllocator.CreateWith: could not get memory chunk for a new pool!");
             return nullptr;
